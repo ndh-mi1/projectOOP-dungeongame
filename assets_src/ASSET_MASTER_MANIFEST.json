@@ -1,0 +1,167 @@
+{
+  "status": "LOCKED",
+  "lockedAt": "2026-11-29",
+  "lockedBy": "TV1 (Nguyen Dinh Huy)",
+  "project": "Crystal Depths - Ham Nguc Pha Le (MI4090 K69)",
+  "generatedAt": "2026-11-29",
+  "renderStandard": {
+    "engine": "Unity 6 (6000.0.85f2) URP 2D",
+    "virtualResolution": [
+      480,
+      270
+    ],
+    "ppu": 32,
+    "filterMode": "Point",
+    "compression": "None",
+    "pixelGridRule": "strict_2x2_superpixel_binary_alpha"
+  },
+  "verifiedTotals": {
+    "upgradedEntityAndVfxSheets": 598,
+    "upgradedEntityAndVfxFrames": 4441,
+    "upgradedEnvironmentPropsBiomePngs": 736,
+    "retainedVoxelBaseEntries": 106,
+    "curatedRavenIcons": 25,
+    "audioFilesCC0": 29,
+    "vietnameseFontsOFL": 1,
+    "non_2x2_mismatches": 0,
+    "non_binary_alpha_blocks": 0,
+    "frozen_transitions": 0,
+    "missing_files": 0
+  },
+  "activeProductionPacks": {
+    "heroes": {
+      "manifest": "_staging_spritecook_2x2/heroes/heroes_atlas.json",
+      "sheets": 87,
+      "frames": 610,
+      "missing": 0,
+      "non_2x2": 0,
+      "non_binary_alpha": 0,
+      "frozen_transitions": 0
+    },
+    "boss_large": {
+      "manifest": "_staging_boss_and_large_2x2/boss_large_atlas.json",
+      "sheets": 213,
+      "frames": 1578,
+      "missing": 0,
+      "non_2x2": 0,
+      "non_binary_alpha": 0,
+      "frozen_transitions": 0
+    },
+    "creatures": {
+      "manifest": "_staging_creatures_2x2/creatures_2x2_atlas.json",
+      "sheets": 270,
+      "frames": 2076,
+      "missing": 0,
+      "non_2x2": 0,
+      "non_binary_alpha": 0,
+      "frozen_transitions": 0
+    },
+    "supplement": {
+      "manifest": "_supplement_voxel/supplement_atlas.json",
+      "sheets": 28,
+      "frames": 177,
+      "missing": 0,
+      "non_2x2": 0,
+      "non_binary_alpha": 0,
+      "frozen_transitions": 0
+    },
+    "environment_props_biomes": {
+      "manifest": "_staging_environment_2x2/environment_upgrade_manifest.json",
+      "totalPngs": 736,
+      "tilesetCount": 709,
+      "propsAnimCount": 19,
+      "propsTotalFrames": 47,
+      "biomePackCount": 6,
+      "shorelineMaskParity": "543/543",
+      "non_2x2": 0,
+      "non_binary_alpha": 0,
+      "frozen_transitions": 0
+    },
+    "retainedVoxelBase": {
+      "ui": {
+        "atlas": "voxel-dungeon-pack-full/ui/ui.json",
+        "entries": 36,
+        "non_2x2": 0,
+        "non_binary_alpha": 0
+      },
+      "items": {
+        "atlas": "voxel-dungeon-pack-full/items/atlas.json",
+        "entries": 31,
+        "non_2x2": 0,
+        "non_binary_alpha": 0
+      },
+      "loot": {
+        "atlas": "voxel-dungeon-pack-full/loot/atlas.json",
+        "entries": 22,
+        "non_2x2": 0,
+        "non_binary_alpha": 0
+      },
+      "fx": {
+        "atlas": "voxel-dungeon-pack-full/fx/atlas.json",
+        "entries": 17,
+        "non_2x2": 0,
+        "non_binary_alpha": 0
+      }
+    },
+    "ravenIcons": {
+      "manifest": "_supplement_voxel/raven_curated_map.json",
+      "curatedCount": 25,
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    "audioCC0": {
+      "manifest": "_audio_cc0/AUDIO_MANIFEST.json",
+      "bgmCount": 4,
+      "sfxCount": 25,
+      "ffprobeUsed": true
+    },
+    "fontOFL": {
+      "file": "_fonts_ofl/VT323-Regular.ttf",
+      "license": "_fonts_ofl/VT323_OFL.txt",
+      "vietnameseVerified": true
+    }
+  },
+  "excludedStyleMismatchPacks": [
+    "tiny-rpg-soldier-orc",
+    "tiny-swords",
+    "free-characters-animations",
+    "2d-pixel-dungeon-v2",
+    "_staging_hd/heroes (reserved for optional 1x1 Polish phase only)"
+  ],
+  "lockChecksums": {
+    "heroes_atlas": {
+      "path": "_staging_spritecook_2x2/heroes/heroes_atlas.json",
+      "sha256_16": "6ca008ba977b3e80"
+    },
+    "boss_large_atlas": {
+      "path": "_staging_boss_and_large_2x2/boss_large_atlas.json",
+      "sha256_16": "dbd76dc15386300c"
+    },
+    "creatures_2x2_atlas": {
+      "path": "_staging_creatures_2x2/creatures_2x2_atlas.json",
+      "sha256_16": "bd6aa8074ccf001a"
+    },
+    "supplement_atlas": {
+      "path": "_supplement_voxel/supplement_atlas.json",
+      "sha256_16": "e2d7fbf7c45f3c87"
+    },
+    "environment_upgrade_manifest": {
+      "path": "_staging_environment_2x2/environment_upgrade_manifest.json",
+      "sha256_16": "3a4f82f34111bb11"
+    },
+    "audio_manifest": {
+      "path": "_audio_cc0/AUDIO_MANIFEST.json",
+      "sha256_16": "06c51c9f024100fd"
+    },
+    "raven_curated_map": {
+      "path": "_supplement_voxel/raven_curated_map.json",
+      "sha256_16": "af7b3b90462953d5"
+    },
+    "font_vt323_ttf": {
+      "path": "_fonts_ofl/VT323-Regular.ttf",
+      "sha256_16": "cf4de751ada78cea"
+    }
+  }
+}

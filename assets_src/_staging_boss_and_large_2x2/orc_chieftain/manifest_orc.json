@@ -1,0 +1,459 @@
+{
+  "name": "Crystal Depths - Strict 2x2 Orc Chieftain Boss & Large Orc/Hobgoblin Pack",
+  "style": "strict_2x2_voxel_bevel",
+  "non_2x2_mismatches": 0,
+  "binary_alpha": true,
+  "totalSheets": 45,
+  "entries": [
+    {
+      "sheet": "orc_chieftain/orc_chieftain_down_idle.png",
+      "asset": "orc_chieftain",
+      "facing": "down",
+      "animation": "idle",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "d7b0865dac3d"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_down_walk.png",
+      "asset": "orc_chieftain",
+      "facing": "down",
+      "animation": "walk",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "296022fbb175"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_down_attack.png",
+      "asset": "orc_chieftain",
+      "facing": "down",
+      "animation": "attack",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "c1dc885e0c6e"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_down_hurt.png",
+      "asset": "orc_chieftain",
+      "facing": "down",
+      "animation": "hurt",
+      "w": 128,
+      "h": 128,
+      "frameCount": 3,
+      "sha12": "d240f3397b97"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_down_death.png",
+      "asset": "orc_chieftain",
+      "facing": "down",
+      "animation": "death",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "f5f9cac45433"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_side_idle.png",
+      "asset": "orc_chieftain",
+      "facing": "side",
+      "animation": "idle",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "1275ade25a42"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_side_walk.png",
+      "asset": "orc_chieftain",
+      "facing": "side",
+      "animation": "walk",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "698d35155e21"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_side_attack.png",
+      "asset": "orc_chieftain",
+      "facing": "side",
+      "animation": "attack",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "be760e6eab90"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_side_hurt.png",
+      "asset": "orc_chieftain",
+      "facing": "side",
+      "animation": "hurt",
+      "w": 128,
+      "h": 128,
+      "frameCount": 3,
+      "sha12": "ac75b5b9e7a3"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_side_death.png",
+      "asset": "orc_chieftain",
+      "facing": "side",
+      "animation": "death",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "d4b7b1934f34"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_up_idle.png",
+      "asset": "orc_chieftain",
+      "facing": "up",
+      "animation": "idle",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "262691aa2fc8"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_up_walk.png",
+      "asset": "orc_chieftain",
+      "facing": "up",
+      "animation": "walk",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "80c6e4115b82"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_up_attack.png",
+      "asset": "orc_chieftain",
+      "facing": "up",
+      "animation": "attack",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "4f603931c6db"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_up_hurt.png",
+      "asset": "orc_chieftain",
+      "facing": "up",
+      "animation": "hurt",
+      "w": 128,
+      "h": 128,
+      "frameCount": 3,
+      "sha12": "c027d795b42f"
+    },
+    {
+      "sheet": "orc_chieftain/orc_chieftain_up_death.png",
+      "asset": "orc_chieftain",
+      "facing": "up",
+      "animation": "death",
+      "w": 128,
+      "h": 128,
+      "frameCount": 8,
+      "sha12": "10573ca4d741"
+    },
+    {
+      "sheet": "orc/orc_down_idle.png",
+      "asset": "orc",
+      "facing": "down",
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "652412bf883d"
+    },
+    {
+      "sheet": "orc/orc_down_walk.png",
+      "asset": "orc",
+      "facing": "down",
+      "animation": "walk",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "621575ef31fd"
+    },
+    {
+      "sheet": "orc/orc_down_attack.png",
+      "asset": "orc",
+      "facing": "down",
+      "animation": "attack",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "60c1db22aef9"
+    },
+    {
+      "sheet": "orc/orc_down_hurt.png",
+      "asset": "orc",
+      "facing": "down",
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 3,
+      "sha12": "0331b9f6f2ff"
+    },
+    {
+      "sheet": "orc/orc_down_death.png",
+      "asset": "orc",
+      "facing": "down",
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "1a4584356dab"
+    },
+    {
+      "sheet": "orc/orc_side_idle.png",
+      "asset": "orc",
+      "facing": "side",
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "607b859bb501"
+    },
+    {
+      "sheet": "orc/orc_side_walk.png",
+      "asset": "orc",
+      "facing": "side",
+      "animation": "walk",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "8ac916e4c175"
+    },
+    {
+      "sheet": "orc/orc_side_attack.png",
+      "asset": "orc",
+      "facing": "side",
+      "animation": "attack",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "a457396240c9"
+    },
+    {
+      "sheet": "orc/orc_side_hurt.png",
+      "asset": "orc",
+      "facing": "side",
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 3,
+      "sha12": "558024b02589"
+    },
+    {
+      "sheet": "orc/orc_side_death.png",
+      "asset": "orc",
+      "facing": "side",
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "f1d73740b9be"
+    },
+    {
+      "sheet": "orc/orc_up_idle.png",
+      "asset": "orc",
+      "facing": "up",
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "c226ae5dfe96"
+    },
+    {
+      "sheet": "orc/orc_up_walk.png",
+      "asset": "orc",
+      "facing": "up",
+      "animation": "walk",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "cfb1fe444155"
+    },
+    {
+      "sheet": "orc/orc_up_attack.png",
+      "asset": "orc",
+      "facing": "up",
+      "animation": "attack",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "a2c9e1d4005f"
+    },
+    {
+      "sheet": "orc/orc_up_hurt.png",
+      "asset": "orc",
+      "facing": "up",
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 3,
+      "sha12": "94e7957084e0"
+    },
+    {
+      "sheet": "orc/orc_up_death.png",
+      "asset": "orc",
+      "facing": "up",
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "e3d9e7c5a18a"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_down_idle.png",
+      "asset": "hobgoblin",
+      "facing": "down",
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "36f1fed443f9"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_down_walk.png",
+      "asset": "hobgoblin",
+      "facing": "down",
+      "animation": "walk",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "4932b2fec727"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_down_attack.png",
+      "asset": "hobgoblin",
+      "facing": "down",
+      "animation": "attack",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "5b81743f6f83"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_down_hurt.png",
+      "asset": "hobgoblin",
+      "facing": "down",
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "8206bdfbdcb6"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_down_death.png",
+      "asset": "hobgoblin",
+      "facing": "down",
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "87f9e0a4c265"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_side_idle.png",
+      "asset": "hobgoblin",
+      "facing": "side",
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "a639b7a2c8fb"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_side_walk.png",
+      "asset": "hobgoblin",
+      "facing": "side",
+      "animation": "walk",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "c62ffe06e8c3"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_side_attack.png",
+      "asset": "hobgoblin",
+      "facing": "side",
+      "animation": "attack",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "2f0584cd8619"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_side_hurt.png",
+      "asset": "hobgoblin",
+      "facing": "side",
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "8d6940f1c6cc"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_side_death.png",
+      "asset": "hobgoblin",
+      "facing": "side",
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "1918e1d78042"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_up_idle.png",
+      "asset": "hobgoblin",
+      "facing": "up",
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "f9391d683f2c"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_up_walk.png",
+      "asset": "hobgoblin",
+      "facing": "up",
+      "animation": "walk",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "028f7455236f"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_up_attack.png",
+      "asset": "hobgoblin",
+      "facing": "up",
+      "animation": "attack",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "35a55924b1b5"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_up_hurt.png",
+      "asset": "hobgoblin",
+      "facing": "up",
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "d6cdb507306b"
+    },
+    {
+      "sheet": "hobgoblin/hobgoblin_up_death.png",
+      "asset": "hobgoblin",
+      "facing": "up",
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "sha12": "a7008352327a"
+    }
+  ]
+}

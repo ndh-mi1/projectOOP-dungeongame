@@ -1,0 +1,453 @@
+{
+  "name": "Crystal Depths - SpriteCook 2x2 Heroes Extra Actions & States Pack",
+  "frameSize": [
+    80,
+    80
+  ],
+  "anchor": [
+    0.5,
+    0.075
+  ],
+  "style": "strict_2x2_voxel_matched",
+  "non_2x2_mismatches": 0,
+  "animations": {
+    "knight_down_dash": {
+      "sheet": "knight/sheets/knight_down_dash.png",
+      "asset": "knight",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "dash",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        50,
+        50,
+        55,
+        55,
+        65,
+        80
+      ],
+      "sha12": "3baab2ea5732"
+    },
+    "knight_side_dash": {
+      "sheet": "knight/sheets/knight_side_dash.png",
+      "asset": "knight",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "dash",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        50,
+        50,
+        55,
+        55,
+        65,
+        80
+      ],
+      "sha12": "517897c2dc22"
+    },
+    "knight_up_dash": {
+      "sheet": "knight/sheets/knight_up_dash.png",
+      "asset": "knight",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "dash",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        50,
+        50,
+        55,
+        55,
+        65,
+        80
+      ],
+      "sha12": "9d8320684655"
+    },
+    "knight_down_cast": {
+      "sheet": "knight/sheets/knight_down_cast.png",
+      "asset": "knight",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "cast",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        85,
+        110,
+        140,
+        110,
+        85
+      ],
+      "sha12": "39b19a6cf927"
+    },
+    "knight_side_cast": {
+      "sheet": "knight/sheets/knight_side_cast.png",
+      "asset": "knight",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "cast",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        85,
+        110,
+        140,
+        110,
+        85
+      ],
+      "sha12": "8856261d9edc"
+    },
+    "knight_up_cast": {
+      "sheet": "knight/sheets/knight_up_cast.png",
+      "asset": "knight",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "cast",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        85,
+        110,
+        140,
+        110,
+        85
+      ],
+      "sha12": "77318ca1b412"
+    },
+    "knight_down_stunned": {
+      "sheet": "knight/sheets/knight_down_stunned.png",
+      "asset": "knight",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 80,
+      "h": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "407d95230bba"
+    },
+    "knight_side_stunned": {
+      "sheet": "knight/sheets/knight_side_stunned.png",
+      "asset": "knight",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 80,
+      "h": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "fc4c6317c23a"
+    },
+    "knight_up_stunned": {
+      "sheet": "knight/sheets/knight_up_stunned.png",
+      "asset": "knight",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 80,
+      "h": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "8c2b0c040539"
+    },
+    "mage_down_dash": {
+      "sheet": "mage/sheets/mage_down_dash.png",
+      "asset": "mage",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "dash",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        50,
+        50,
+        55,
+        55,
+        65,
+        80
+      ],
+      "sha12": "4ccad71f474f"
+    },
+    "mage_side_dash": {
+      "sheet": "mage/sheets/mage_side_dash.png",
+      "asset": "mage",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "dash",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        50,
+        50,
+        55,
+        55,
+        65,
+        80
+      ],
+      "sha12": "29924aa3e4bf"
+    },
+    "mage_up_dash": {
+      "sheet": "mage/sheets/mage_up_dash.png",
+      "asset": "mage",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "dash",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        50,
+        50,
+        55,
+        55,
+        65,
+        80
+      ],
+      "sha12": "efec39579a08"
+    },
+    "mage_down_stunned": {
+      "sheet": "mage/sheets/mage_down_stunned.png",
+      "asset": "mage",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 80,
+      "h": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "896761672126"
+    },
+    "mage_side_stunned": {
+      "sheet": "mage/sheets/mage_side_stunned.png",
+      "asset": "mage",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 80,
+      "h": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "9b81fb90e292"
+    },
+    "mage_up_stunned": {
+      "sheet": "mage/sheets/mage_up_stunned.png",
+      "asset": "mage",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 80,
+      "h": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "0eb81e04310e"
+    },
+    "dark_knight_down_dash": {
+      "sheet": "dark_knight/sheets/dark_knight_down_dash.png",
+      "asset": "dark_knight",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "dash",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        50,
+        50,
+        55,
+        55,
+        65,
+        80
+      ],
+      "sha12": "c1a8cd2a0a9d"
+    },
+    "dark_knight_side_dash": {
+      "sheet": "dark_knight/sheets/dark_knight_side_dash.png",
+      "asset": "dark_knight",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "dash",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        50,
+        50,
+        55,
+        55,
+        65,
+        80
+      ],
+      "sha12": "52ffec203960"
+    },
+    "dark_knight_up_dash": {
+      "sheet": "dark_knight/sheets/dark_knight_up_dash.png",
+      "asset": "dark_knight",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "dash",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        50,
+        50,
+        55,
+        55,
+        65,
+        80
+      ],
+      "sha12": "4740d6785795"
+    },
+    "dark_knight_down_cast": {
+      "sheet": "dark_knight/sheets/dark_knight_down_cast.png",
+      "asset": "dark_knight",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "cast",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        85,
+        110,
+        140,
+        110,
+        85
+      ],
+      "sha12": "592a3a7866e3"
+    },
+    "dark_knight_side_cast": {
+      "sheet": "dark_knight/sheets/dark_knight_side_cast.png",
+      "asset": "dark_knight",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "cast",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        85,
+        110,
+        140,
+        110,
+        85
+      ],
+      "sha12": "e0fb095b698d"
+    },
+    "dark_knight_up_cast": {
+      "sheet": "dark_knight/sheets/dark_knight_up_cast.png",
+      "asset": "dark_knight",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "cast",
+      "w": 80,
+      "h": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        85,
+        110,
+        140,
+        110,
+        85
+      ],
+      "sha12": "37f590f6eb23"
+    },
+    "dark_knight_down_stunned": {
+      "sheet": "dark_knight/sheets/dark_knight_down_stunned.png",
+      "asset": "dark_knight",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 80,
+      "h": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "2538d35c8325"
+    },
+    "dark_knight_side_stunned": {
+      "sheet": "dark_knight/sheets/dark_knight_side_stunned.png",
+      "asset": "dark_knight",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 80,
+      "h": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "1f5628033740"
+    },
+    "dark_knight_up_stunned": {
+      "sheet": "dark_knight/sheets/dark_knight_up_stunned.png",
+      "asset": "dark_knight",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 80,
+      "h": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "b7e6f371678a"
+    }
+  }
+}

@@ -1,0 +1,1233 @@
+{
+  "name": "Crystal Depths - Heavyweight Large Beasts 2x2 Pack",
+  "style": "strict_2x2_voxel_matched",
+  "non_2x2_mismatches": 0,
+  "entities": {
+    "scorpion": {
+      "ai": "ChargeAI",
+      "frameSize": [
+        112,
+        112
+      ],
+      "logicalSize": [
+        56,
+        56
+      ],
+      "anchor": [
+        0.5,
+        0.125
+      ]
+    },
+    "scorpion_red": {
+      "ai": "ChargeAI",
+      "frameSize": [
+        112,
+        112
+      ],
+      "logicalSize": [
+        56,
+        56
+      ],
+      "anchor": [
+        0.5,
+        0.125
+      ]
+    },
+    "mimic": {
+      "ai": "AmbushAI",
+      "frameSize": [
+        96,
+        96
+      ],
+      "logicalSize": [
+        48,
+        48
+      ],
+      "anchor": [
+        0.5,
+        0.0625
+      ]
+    },
+    "mimic_gold": {
+      "ai": "AmbushAI",
+      "frameSize": [
+        96,
+        96
+      ],
+      "logicalSize": [
+        48,
+        48
+      ],
+      "anchor": [
+        0.5,
+        0.0625
+      ]
+    }
+  },
+  "animations": {
+    "scorpion_down_idle": {
+      "sheet": "scorpion/scorpion_down_idle.png",
+      "asset": "scorpion",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "sha12": "c4daf693b3eb"
+    },
+    "scorpion_down_walk": {
+      "sheet": "scorpion/scorpion_down_walk.png",
+      "asset": "scorpion",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "sha12": "99810a7b7905"
+    },
+    "scorpion_down_attack": {
+      "sheet": "scorpion/scorpion_down_attack.png",
+      "asset": "scorpion",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 112,
+      "h": 112,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        90,
+        100,
+        75,
+        160,
+        110,
+        90
+      ],
+      "sha12": "6299079edbaa"
+    },
+    "scorpion_down_hurt": {
+      "sheet": "scorpion/scorpion_down_hurt.png",
+      "asset": "scorpion",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 112,
+      "h": 112,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "e588bdd8eb05"
+    },
+    "scorpion_down_death": {
+      "sheet": "scorpion/scorpion_down_death.png",
+      "asset": "scorpion",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "004e95c2b1a8"
+    },
+    "scorpion_side_idle": {
+      "sheet": "scorpion/scorpion_side_idle.png",
+      "asset": "scorpion",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "sha12": "7f71298c508b"
+    },
+    "scorpion_side_walk": {
+      "sheet": "scorpion/scorpion_side_walk.png",
+      "asset": "scorpion",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "walk",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "sha12": "74e617d10b62"
+    },
+    "scorpion_side_attack": {
+      "sheet": "scorpion/scorpion_side_attack.png",
+      "asset": "scorpion",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "attack",
+      "w": 112,
+      "h": 112,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        90,
+        100,
+        75,
+        160,
+        110,
+        90
+      ],
+      "sha12": "eebf01e49e75"
+    },
+    "scorpion_side_hurt": {
+      "sheet": "scorpion/scorpion_side_hurt.png",
+      "asset": "scorpion",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 112,
+      "h": 112,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "d6bdcdfddd75"
+    },
+    "scorpion_side_death": {
+      "sheet": "scorpion/scorpion_side_death.png",
+      "asset": "scorpion",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "dbb95a5fb46f"
+    },
+    "scorpion_up_idle": {
+      "sheet": "scorpion/scorpion_up_idle.png",
+      "asset": "scorpion",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "sha12": "421ae1b2c783"
+    },
+    "scorpion_up_walk": {
+      "sheet": "scorpion/scorpion_up_walk.png",
+      "asset": "scorpion",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "sha12": "7f88819b95f0"
+    },
+    "scorpion_up_attack": {
+      "sheet": "scorpion/scorpion_up_attack.png",
+      "asset": "scorpion",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 112,
+      "h": 112,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        90,
+        100,
+        75,
+        160,
+        110,
+        90
+      ],
+      "sha12": "9d8fb82edd4c"
+    },
+    "scorpion_up_hurt": {
+      "sheet": "scorpion/scorpion_up_hurt.png",
+      "asset": "scorpion",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 112,
+      "h": 112,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "60326088f275"
+    },
+    "scorpion_up_death": {
+      "sheet": "scorpion/scorpion_up_death.png",
+      "asset": "scorpion",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "4454ba1fa8b1"
+    },
+    "scorpion_red_down_idle": {
+      "sheet": "scorpion_red/scorpion_red_down_idle.png",
+      "asset": "scorpion_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "sha12": "bb8086b594c7"
+    },
+    "scorpion_red_down_walk": {
+      "sheet": "scorpion_red/scorpion_red_down_walk.png",
+      "asset": "scorpion_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "sha12": "dfa61b04f775"
+    },
+    "scorpion_red_down_attack": {
+      "sheet": "scorpion_red/scorpion_red_down_attack.png",
+      "asset": "scorpion_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 112,
+      "h": 112,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        90,
+        100,
+        75,
+        160,
+        110,
+        90
+      ],
+      "sha12": "7b103697e259"
+    },
+    "scorpion_red_down_hurt": {
+      "sheet": "scorpion_red/scorpion_red_down_hurt.png",
+      "asset": "scorpion_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 112,
+      "h": 112,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "0ca62ead4fc1"
+    },
+    "scorpion_red_down_death": {
+      "sheet": "scorpion_red/scorpion_red_down_death.png",
+      "asset": "scorpion_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "c05b278be4ca"
+    },
+    "scorpion_red_side_idle": {
+      "sheet": "scorpion_red/scorpion_red_side_idle.png",
+      "asset": "scorpion_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "sha12": "c7394a12650a"
+    },
+    "scorpion_red_side_walk": {
+      "sheet": "scorpion_red/scorpion_red_side_walk.png",
+      "asset": "scorpion_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "walk",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "sha12": "67cb599fb9bf"
+    },
+    "scorpion_red_side_attack": {
+      "sheet": "scorpion_red/scorpion_red_side_attack.png",
+      "asset": "scorpion_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "attack",
+      "w": 112,
+      "h": 112,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        90,
+        100,
+        75,
+        160,
+        110,
+        90
+      ],
+      "sha12": "779b9ea77b6e"
+    },
+    "scorpion_red_side_hurt": {
+      "sheet": "scorpion_red/scorpion_red_side_hurt.png",
+      "asset": "scorpion_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 112,
+      "h": 112,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "c41b825ce9e5"
+    },
+    "scorpion_red_side_death": {
+      "sheet": "scorpion_red/scorpion_red_side_death.png",
+      "asset": "scorpion_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "deb0d4e8a50e"
+    },
+    "scorpion_red_up_idle": {
+      "sheet": "scorpion_red/scorpion_red_up_idle.png",
+      "asset": "scorpion_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "sha12": "141b0856c132"
+    },
+    "scorpion_red_up_walk": {
+      "sheet": "scorpion_red/scorpion_red_up_walk.png",
+      "asset": "scorpion_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "sha12": "c8e1c6567483"
+    },
+    "scorpion_red_up_attack": {
+      "sheet": "scorpion_red/scorpion_red_up_attack.png",
+      "asset": "scorpion_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 112,
+      "h": 112,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        90,
+        100,
+        75,
+        160,
+        110,
+        90
+      ],
+      "sha12": "40a5bdbc65b0"
+    },
+    "scorpion_red_up_hurt": {
+      "sheet": "scorpion_red/scorpion_red_up_hurt.png",
+      "asset": "scorpion_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 112,
+      "h": 112,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "5facd12ff49a"
+    },
+    "scorpion_red_up_death": {
+      "sheet": "scorpion_red/scorpion_red_up_death.png",
+      "asset": "scorpion_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 112,
+      "h": 112,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "c4b7c8632669"
+    },
+    "mimic_down_idle": {
+      "sheet": "mimic/mimic_down_idle.png",
+      "asset": "mimic",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "31de08c7424d"
+    },
+    "mimic_down_hop": {
+      "sheet": "mimic/mimic_down_hop.png",
+      "asset": "mimic",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hop",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        80,
+        90,
+        100,
+        90,
+        80,
+        95,
+        110
+      ],
+      "sha12": "c4a5630da47a"
+    },
+    "mimic_down_bite": {
+      "sheet": "mimic/mimic_down_bite.png",
+      "asset": "mimic",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "bite",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        95,
+        85,
+        110,
+        130,
+        100,
+        100
+      ],
+      "sha12": "eb0b1c835a9d"
+    },
+    "mimic_down_hurt": {
+      "sheet": "mimic/mimic_down_hurt.png",
+      "asset": "mimic",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "a8071401d706"
+    },
+    "mimic_down_death": {
+      "sheet": "mimic/mimic_down_death.png",
+      "asset": "mimic",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "5040b9ba3a4b"
+    },
+    "mimic_side_idle": {
+      "sheet": "mimic/mimic_side_idle.png",
+      "asset": "mimic",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "f12b004b7ce3"
+    },
+    "mimic_side_hop": {
+      "sheet": "mimic/mimic_side_hop.png",
+      "asset": "mimic",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hop",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        80,
+        90,
+        100,
+        90,
+        80,
+        95,
+        110
+      ],
+      "sha12": "592714405cea"
+    },
+    "mimic_side_bite": {
+      "sheet": "mimic/mimic_side_bite.png",
+      "asset": "mimic",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "bite",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        95,
+        85,
+        110,
+        130,
+        100,
+        100
+      ],
+      "sha12": "863cc6925049"
+    },
+    "mimic_side_hurt": {
+      "sheet": "mimic/mimic_side_hurt.png",
+      "asset": "mimic",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "5a6983ae40a9"
+    },
+    "mimic_side_death": {
+      "sheet": "mimic/mimic_side_death.png",
+      "asset": "mimic",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "5619bc8c996c"
+    },
+    "mimic_up_idle": {
+      "sheet": "mimic/mimic_up_idle.png",
+      "asset": "mimic",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "1fc12dbb125e"
+    },
+    "mimic_up_hop": {
+      "sheet": "mimic/mimic_up_hop.png",
+      "asset": "mimic",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hop",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        80,
+        90,
+        100,
+        90,
+        80,
+        95,
+        110
+      ],
+      "sha12": "b994ee04a4c3"
+    },
+    "mimic_up_bite": {
+      "sheet": "mimic/mimic_up_bite.png",
+      "asset": "mimic",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "bite",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        95,
+        85,
+        110,
+        130,
+        100,
+        100
+      ],
+      "sha12": "b4b25120ece7"
+    },
+    "mimic_up_hurt": {
+      "sheet": "mimic/mimic_up_hurt.png",
+      "asset": "mimic",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "9a2c5cf38b94"
+    },
+    "mimic_up_death": {
+      "sheet": "mimic/mimic_up_death.png",
+      "asset": "mimic",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "b67f6348af73"
+    },
+    "mimic_gold_down_idle": {
+      "sheet": "mimic_gold/mimic_gold_down_idle.png",
+      "asset": "mimic_gold",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "43ed09b1f71d"
+    },
+    "mimic_gold_down_hop": {
+      "sheet": "mimic_gold/mimic_gold_down_hop.png",
+      "asset": "mimic_gold",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hop",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        80,
+        90,
+        100,
+        90,
+        80,
+        95,
+        110
+      ],
+      "sha12": "d45bfef9740e"
+    },
+    "mimic_gold_down_bite": {
+      "sheet": "mimic_gold/mimic_gold_down_bite.png",
+      "asset": "mimic_gold",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "bite",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        95,
+        85,
+        110,
+        130,
+        100,
+        100
+      ],
+      "sha12": "ec8991f2d826"
+    },
+    "mimic_gold_down_hurt": {
+      "sheet": "mimic_gold/mimic_gold_down_hurt.png",
+      "asset": "mimic_gold",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "3e3797f427e8"
+    },
+    "mimic_gold_down_death": {
+      "sheet": "mimic_gold/mimic_gold_down_death.png",
+      "asset": "mimic_gold",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "4e57dad1b3f3"
+    },
+    "mimic_gold_side_idle": {
+      "sheet": "mimic_gold/mimic_gold_side_idle.png",
+      "asset": "mimic_gold",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "a2035536ea90"
+    },
+    "mimic_gold_side_hop": {
+      "sheet": "mimic_gold/mimic_gold_side_hop.png",
+      "asset": "mimic_gold",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hop",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        80,
+        90,
+        100,
+        90,
+        80,
+        95,
+        110
+      ],
+      "sha12": "036886590f7a"
+    },
+    "mimic_gold_side_bite": {
+      "sheet": "mimic_gold/mimic_gold_side_bite.png",
+      "asset": "mimic_gold",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "bite",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        95,
+        85,
+        110,
+        130,
+        100,
+        100
+      ],
+      "sha12": "5b24b66d38d6"
+    },
+    "mimic_gold_side_hurt": {
+      "sheet": "mimic_gold/mimic_gold_side_hurt.png",
+      "asset": "mimic_gold",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "58bbc26c2935"
+    },
+    "mimic_gold_side_death": {
+      "sheet": "mimic_gold/mimic_gold_side_death.png",
+      "asset": "mimic_gold",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "42406c62341a"
+    },
+    "mimic_gold_up_idle": {
+      "sheet": "mimic_gold/mimic_gold_up_idle.png",
+      "asset": "mimic_gold",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "sha12": "50412b262dcc"
+    },
+    "mimic_gold_up_hop": {
+      "sheet": "mimic_gold/mimic_gold_up_hop.png",
+      "asset": "mimic_gold",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hop",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        80,
+        90,
+        100,
+        90,
+        80,
+        95,
+        110
+      ],
+      "sha12": "0bb2db3a21cf"
+    },
+    "mimic_gold_up_bite": {
+      "sheet": "mimic_gold/mimic_gold_up_bite.png",
+      "asset": "mimic_gold",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "bite",
+      "w": 96,
+      "h": 96,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        95,
+        85,
+        110,
+        130,
+        100,
+        100
+      ],
+      "sha12": "22c0d3be3125"
+    },
+    "mimic_gold_up_hurt": {
+      "sheet": "mimic_gold/mimic_gold_up_hurt.png",
+      "asset": "mimic_gold",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 96,
+      "h": 96,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        90,
+        100
+      ],
+      "sha12": "b6449d72857d"
+    },
+    "mimic_gold_up_death": {
+      "sheet": "mimic_gold/mimic_gold_up_death.png",
+      "asset": "mimic_gold",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "sha12": "36cfae3f2a54"
+    }
+  }
+}

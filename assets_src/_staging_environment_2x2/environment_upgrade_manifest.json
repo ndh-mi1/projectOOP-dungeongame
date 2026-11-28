@@ -1,0 +1,40 @@
+{
+  "name": "Crystal Depths - Upgraded 2x2 Dungeon Environment, Props & Biomes",
+  "style": "strict_2x2_superpixel_voxel_matched",
+  "pixelPurity": {
+    "totalPngsAudited": 736,
+    "non_2x2_mismatches": 0,
+    "non_binary_alpha_blocks": 0,
+    "binary_alpha": true
+  },
+  "environment": {
+    "tilesetImage": "environment/tileset.png",
+    "dimensions": [
+      512,
+      1440
+    ],
+    "tileCount": 709,
+    "shorelineMaskParityChecked": 543,
+    "floorMeanLuminance": {
+      "floor_stone": 60.91,
+      "floor_moss": 62.84
+    }
+  },
+  "props": {
+    "atlasImage": "props/atlas.png",
+    "dimensions": [
+      384,
+      1216
+    ],
+    "animationCount": 19,
+    "totalFrames": 47
+  },
+  "biomes": {
+    "packCount": 6,
+    "manifest": "biomes/biomes_manifest.json"
+  },
+  "animationLiveness": {
+    "frozenTransitions": 0,
+    "minFrameTransitionDiffPhysicalPx": 8
+  }
+}

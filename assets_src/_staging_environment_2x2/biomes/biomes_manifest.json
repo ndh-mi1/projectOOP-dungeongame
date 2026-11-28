@@ -1,0 +1,63 @@
+{
+  "style": "2x2 super-pixel Voxel (non_2x2 = 0, binary_alpha = True, PPU = 32)",
+  "assets": {
+    "sunken_wet_floor_4x4": {
+      "file": "sunken_wet_floor_4x4.png",
+      "size": [
+        128,
+        128
+      ],
+      "grid": "4x4 x 32x32",
+      "biome": "Sunken Vault (T3/T6)"
+    },
+    "forge_basalt_floor_4x4": {
+      "file": "forge_basalt_floor_4x4.png",
+      "size": [
+        128,
+        128
+      ],
+      "grid": "4x4 x 32x32",
+      "biome": "Magma Forge (T5/T7) & R5 Solidify"
+    },
+    "forge_wall_face_strip": {
+      "file": "forge_wall_face_strip.png",
+      "size": [
+        160,
+        64
+      ],
+      "grid": "5 cols x 2 rows x 32x32",
+      "biome": "Magma Forge (T5/T7)"
+    },
+    "sanctum_royal_floor_4x4": {
+      "file": "sanctum_royal_floor_4x4.png",
+      "size": [
+        128,
+        128
+      ],
+      "grid": "4x4 x 32x32",
+      "biome": "Sanctum of the Fallen (T8)"
+    },
+    "sanctum_wall_face_strip": {
+      "file": "sanctum_wall_face_strip.png",
+      "size": [
+        160,
+        64
+      ],
+      "grid": "5 cols x 2 rows x 32x32",
+      "biome": "Sanctum of the Fallen (T8)"
+    },
+    "wall_dart_shooter": {
+      "file": "wall_dart_shooter.png",
+      "size": [
+        128,
+        32
+      ],
+      "frames": 4,
+      "frameSize": [
+        32,
+        32
+      ],
+      "biome": "Trap Room Wall Trap"
+    }
+  }
+}
