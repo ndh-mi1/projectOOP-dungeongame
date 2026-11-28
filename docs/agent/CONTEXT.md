@@ -2,8 +2,8 @@
 <!-- Cập nhật lần cuối: 2026-11-29 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P4 (Implementation - M2 Core Done + **ĐÃ CHỐT (`LOCKED`)** Hệ Sinh Thái Assets `2x2`) | **Trạng thái:** in_progress (mã nguồn Core/Test giữ nguyên 98 `[Test]` / 103 test cases PASS tại `ea923fb`, 28 lớp/kiểu Core sạch; bộ tài nguyên đã **CHỐT (`LOCKED`)** tại [ASSET_MASTER_MANIFEST.json](file:///d:/project/projectOOPnew/assets_src/ASSET_MASTER_MANIFEST.json) kèm checksum SHA-256: **598 tệp / 4.441 frames** Thực thể/VFX + **736 PNG** Môi trường/Props/Biome + **106** Voxel base + **25** Raven + **29** Audio CC0 + **1** Font Việt `VT323`, `non_2x2 = 0`, `0` frame đơ).
-- **Mốc kiểm tra:** M2 hoàn tất phần TV1 (`GameLoop` 60Hz còn lại); trọn bộ tài nguyên `assets_src/` chuẩn bị xong tại [ASSET_MASTER_MANIFEST.json](file:///d:/project/projectOOPnew/assets_src/ASSET_MASTER_MANIFEST.json) và [ASSET_SYSTEM_REPORT.md](file:///d:/project/projectOOPnew/docs/report/ASSET_SYSTEM_REPORT.md) sẵn sàng cho M3.
+- **Phase hiện tại:** P4 (Implementation - **M2 Core Hoàn Thiện 100%** + Bắt Đầu **M3 Presentation (`ISpriteFrameProvider`)** + Assets `LOCKED`) | **Trạng thái:** in_progress (**`128/128` test cases NUnit PASS trong `259ms`**, `Game.Core` + `Game.Presentation` build sạch `netstandard2.1` `0` lỗi; bộ tài nguyên đã **CHỐT (`LOCKED`)** tại [ASSET_MASTER_MANIFEST.json](file:///d:/project/projectOOPnew/assets_src/ASSET_MASTER_MANIFEST.json): **598 tệp / 4.441 frames** Thực thể/VFX + **736 PNG** Môi trường/Props/Biome + **106** Voxel base + **25** Raven + **29** Audio CC0 + **1** Font Việt `VT323`, `non_2x2 = 0`, `0` frame đơ).
+- **Mốc kiểm tra:** TV1 hoàn tất **100% Mốc M2 Core** (`IInputProvider`, `BossEnemy`, `MimicEnemy`, `IPlayerCommand`, `RuleEngine`, `GameLoop` 60Hz) và mở **M3** với hợp đồng `ISpriteFrameProvider` (`src/Game.Presentation/CombatViews/`), sẵn sàng PR gộp vào `dev` cho TV2.
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)
@@ -39,5 +39,5 @@
 - **R3 (Kỷ luật Git Blame):** Phải phân bố commit ngay từ Tuần 1, không dồn việc vào cuối kỳ.
 
 ## 6. VIỆC DANG DỞ (NEXT ACTIONS)
-- Hoàn thành 7/7 AI & Combat Core (M2 tại `ea923fb`); đã hoàn thiện đồng bộ **0 khung đơ** toàn bộ `assets_src/`: Thực thể & VFX (`598` tệp / `4.441` frames `2x2` trong `heroes`, `boss_large`, `creatures_2x2`, `_supplement_voxel`), Bộ Môi trường/Props/Biome (`736` PNG trong `_staging_environment_2x2/`, `709` tiles `blob47`, `19` props `64x64`, `6` gói biome), `25` mã Raven, `29` Audio CC0 và Font `VT323` OFL.
-- Bước tiếp theo (Mã nguồn & Tích hợp M3): Cài đặt `GameLoop` 60Hz & `RuleEngine` (`src/Game.Core/Loop/`), rồi dựng `Assets/` + `AtlasAnimationBuilder` & `ISpriteFrameProvider`.
+- Đã hoàn thiện `GameLoop` 60Hz, `RuleEngine`, `BossEnemy`, `MimicEnemy`, `IPlayerCommand`, `IInputProvider` (`src/Game.Core/`) và `ISpriteFrameProvider` (`src/Game.Presentation/CombatViews/`); đã **CHỐT (`LOCKED`)** bộ Assets `2x2` tại `ASSET_MASTER_MANIFEST.json`.
+- Bước tiếp theo (M3 Unity Integration & PR sang `dev`): Mở PR từ `feat/tv1-core-combat-ai` vào `dev` để TV2 cài đặt `Floor : ITileQuery`, `TilemapView`, `World/Items/Storage`; tiếp tục dựng `AtlasAnimationBuilder.cs` & `ActorView.cs` nạp từ `ASSET_MASTER_MANIFEST.json`.
