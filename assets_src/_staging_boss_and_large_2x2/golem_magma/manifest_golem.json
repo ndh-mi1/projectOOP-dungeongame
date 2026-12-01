@@ -1,0 +1,1066 @@
+{
+  "name": "Crystal Depths - Boss & Large Monster 2x2 Pack (Golem Family)",
+  "style": "strict_2x2_voxel_matched",
+  "non_2x2_mismatches": 0,
+  "binary_alpha": true,
+  "entities": {
+    "golem_magma": {
+      "role": "Colossus Boss (PCU 7)",
+      "frameSize": [
+        160,
+        160
+      ],
+      "logicalSize": [
+        80,
+        80
+      ],
+      "footAnchorY": 150
+    },
+    "golem": {
+      "role": "Stone Golem Elite (PCU 3)",
+      "frameSize": [
+        144,
+        144
+      ],
+      "logicalSize": [
+        72,
+        72
+      ],
+      "footAnchorY": 134
+    }
+  },
+  "animations": {
+    "golem_magma_down_idle": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_down_idle.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        22,
+        26,
+        140,
+        154
+      ],
+      "f0SizePx": [
+        118,
+        128
+      ],
+      "sha12": "0d5d36e2e157"
+    },
+    "golem_magma_down_walk": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_down_walk.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        24,
+        24,
+        138,
+        154
+      ],
+      "f0SizePx": [
+        114,
+        130
+      ],
+      "sha12": "b03cedad563a"
+    },
+    "golem_magma_down_slam": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_down_slam.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "slam",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 10,
+      "frameDurationsMs": [
+        90,
+        100,
+        100,
+        130,
+        70,
+        150,
+        120,
+        90,
+        90,
+        90
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        28,
+        32,
+        134,
+        154
+      ],
+      "f0SizePx": [
+        106,
+        122
+      ],
+      "sha12": "d385542a69ce"
+    },
+    "golem_magma_down_hurt": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_down_hurt.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        110,
+        110,
+        110
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        22,
+        22,
+        140,
+        150
+      ],
+      "f0SizePx": [
+        118,
+        128
+      ],
+      "sha12": "9f8f5f13dd08"
+    },
+    "golem_magma_down_death": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_down_death.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        110,
+        110,
+        120,
+        120,
+        130,
+        160
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        22,
+        24,
+        140,
+        152
+      ],
+      "f0SizePx": [
+        118,
+        128
+      ],
+      "sha12": "1c20652dae46"
+    },
+    "golem_magma_side_idle": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_side_idle.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        40,
+        26,
+        124,
+        154
+      ],
+      "f0SizePx": [
+        84,
+        128
+      ],
+      "sha12": "62a0b95c15fa"
+    },
+    "golem_magma_side_walk": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_side_walk.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "walk",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        46,
+        24,
+        122,
+        154
+      ],
+      "f0SizePx": [
+        76,
+        130
+      ],
+      "sha12": "bdc0fc5580ea"
+    },
+    "golem_magma_side_slam": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_side_slam.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "slam",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 10,
+      "frameDurationsMs": [
+        90,
+        100,
+        100,
+        130,
+        70,
+        150,
+        120,
+        90,
+        90,
+        90
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        46,
+        32,
+        118,
+        154
+      ],
+      "f0SizePx": [
+        72,
+        122
+      ],
+      "sha12": "f61f7931164e"
+    },
+    "golem_magma_side_hurt": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_side_hurt.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        110,
+        110,
+        110
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        34,
+        26,
+        118,
+        154
+      ],
+      "f0SizePx": [
+        84,
+        128
+      ],
+      "sha12": "f482d0bf8a4b"
+    },
+    "golem_magma_side_death": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_side_death.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        110,
+        110,
+        120,
+        120,
+        130,
+        160
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        40,
+        24,
+        124,
+        152
+      ],
+      "f0SizePx": [
+        84,
+        128
+      ],
+      "sha12": "55d985f99c20"
+    },
+    "golem_magma_up_idle": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_up_idle.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        22,
+        26,
+        140,
+        154
+      ],
+      "f0SizePx": [
+        118,
+        128
+      ],
+      "sha12": "e906c3f728bb"
+    },
+    "golem_magma_up_walk": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_up_walk.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        24,
+        24,
+        138,
+        154
+      ],
+      "f0SizePx": [
+        114,
+        130
+      ],
+      "sha12": "2211980614fa"
+    },
+    "golem_magma_up_slam": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_up_slam.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "slam",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 10,
+      "frameDurationsMs": [
+        90,
+        100,
+        100,
+        130,
+        70,
+        150,
+        120,
+        90,
+        90,
+        90
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        28,
+        32,
+        134,
+        154
+      ],
+      "f0SizePx": [
+        106,
+        122
+      ],
+      "sha12": "1d549505ec9d"
+    },
+    "golem_magma_up_hurt": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_up_hurt.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        110,
+        110,
+        110
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        22,
+        30,
+        140,
+        158
+      ],
+      "f0SizePx": [
+        118,
+        128
+      ],
+      "sha12": "5c064e4a42d2"
+    },
+    "golem_magma_up_death": {
+      "asset": "golem_magma",
+      "sheet": "golem_magma/golem_magma_up_death.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        110,
+        110,
+        120,
+        120,
+        130,
+        160
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        22,
+        24,
+        140,
+        152
+      ],
+      "f0SizePx": [
+        118,
+        128
+      ],
+      "sha12": "6edaf4b15c6f"
+    },
+    "golem_down_idle": {
+      "asset": "golem",
+      "sheet": "golem/golem_down_idle.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        28,
+        30,
+        118,
+        138
+      ],
+      "f0SizePx": [
+        90,
+        108
+      ],
+      "sha12": "0a47285c26ac"
+    },
+    "golem_down_walk": {
+      "asset": "golem",
+      "sheet": "golem/golem_down_walk.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        30,
+        28,
+        116,
+        138
+      ],
+      "f0SizePx": [
+        86,
+        110
+      ],
+      "sha12": "973208bc744b"
+    },
+    "golem_down_slam": {
+      "asset": "golem",
+      "sheet": "golem/golem_down_slam.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "slam",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 10,
+      "frameDurationsMs": [
+        90,
+        100,
+        100,
+        130,
+        70,
+        150,
+        120,
+        90,
+        90,
+        90
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        32,
+        36,
+        114,
+        138
+      ],
+      "f0SizePx": [
+        82,
+        102
+      ],
+      "sha12": "2b4b4731c1ef"
+    },
+    "golem_down_hurt": {
+      "asset": "golem",
+      "sheet": "golem/golem_down_hurt.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        110,
+        110,
+        110
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        28,
+        26,
+        118,
+        134
+      ],
+      "f0SizePx": [
+        90,
+        108
+      ],
+      "sha12": "d942daca5a03"
+    },
+    "golem_down_death": {
+      "asset": "golem",
+      "sheet": "golem/golem_down_death.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        110,
+        110,
+        120,
+        120,
+        130,
+        160
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        28,
+        28,
+        118,
+        136
+      ],
+      "f0SizePx": [
+        90,
+        108
+      ],
+      "sha12": "63d96aa95f7f"
+    },
+    "golem_side_idle": {
+      "asset": "golem",
+      "sheet": "golem/golem_side_idle.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        44,
+        30,
+        110,
+        138
+      ],
+      "f0SizePx": [
+        66,
+        108
+      ],
+      "sha12": "6d9017567cf8"
+    },
+    "golem_side_walk": {
+      "asset": "golem",
+      "sheet": "golem/golem_side_walk.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "walk",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        44,
+        28,
+        108,
+        138
+      ],
+      "f0SizePx": [
+        64,
+        110
+      ],
+      "sha12": "faa1e7b71319"
+    },
+    "golem_side_slam": {
+      "asset": "golem",
+      "sheet": "golem/golem_side_slam.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "slam",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 10,
+      "frameDurationsMs": [
+        90,
+        100,
+        100,
+        130,
+        70,
+        150,
+        120,
+        90,
+        90,
+        90
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        44,
+        36,
+        104,
+        138
+      ],
+      "f0SizePx": [
+        60,
+        102
+      ],
+      "sha12": "c77df35ad633"
+    },
+    "golem_side_hurt": {
+      "asset": "golem",
+      "sheet": "golem/golem_side_hurt.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        110,
+        110,
+        110
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        38,
+        30,
+        104,
+        138
+      ],
+      "f0SizePx": [
+        66,
+        108
+      ],
+      "sha12": "877722e14288"
+    },
+    "golem_side_death": {
+      "asset": "golem",
+      "sheet": "golem/golem_side_death.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        110,
+        110,
+        120,
+        120,
+        130,
+        160
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        44,
+        28,
+        110,
+        136
+      ],
+      "f0SizePx": [
+        66,
+        108
+      ],
+      "sha12": "81c8aec061c2"
+    },
+    "golem_up_idle": {
+      "asset": "golem",
+      "sheet": "golem/golem_up_idle.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        28,
+        30,
+        118,
+        138
+      ],
+      "f0SizePx": [
+        90,
+        108
+      ],
+      "sha12": "aeb4de51990a"
+    },
+    "golem_up_walk": {
+      "asset": "golem",
+      "sheet": "golem/golem_up_walk.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        30,
+        28,
+        116,
+        138
+      ],
+      "f0SizePx": [
+        86,
+        110
+      ],
+      "sha12": "2ecd90483df9"
+    },
+    "golem_up_slam": {
+      "asset": "golem",
+      "sheet": "golem/golem_up_slam.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "slam",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 10,
+      "frameDurationsMs": [
+        90,
+        100,
+        100,
+        130,
+        70,
+        150,
+        120,
+        90,
+        90,
+        90
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        32,
+        36,
+        114,
+        138
+      ],
+      "f0SizePx": [
+        82,
+        102
+      ],
+      "sha12": "c0cd304797c9"
+    },
+    "golem_up_hurt": {
+      "asset": "golem",
+      "sheet": "golem/golem_up_hurt.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        110,
+        110,
+        110
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        28,
+        34,
+        118,
+        142
+      ],
+      "f0SizePx": [
+        90,
+        108
+      ],
+      "sha12": "256db68d3472"
+    },
+    "golem_up_death": {
+      "asset": "golem",
+      "sheet": "golem/golem_up_death.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        110,
+        110,
+        120,
+        120,
+        130,
+        160
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        28,
+        28,
+        118,
+        136
+      ],
+      "f0SizePx": [
+        90,
+        108
+      ],
+      "sha12": "42af819a4de3"
+    }
+  }
+}

@@ -1,0 +1,2056 @@
+{
+  "name": "Crystal Depths - Boss & Large Monster 2x2 Extra Phase / Disguise / Stunned Pack",
+  "style": "strict_2x2_voxel_matched",
+  "non_2x2_mismatches": 0,
+  "binary_alpha": true,
+  "sheetCount": 57,
+  "totalFrames": 288,
+  "entities": {
+    "orc_chieftain": {
+      "role": "Boss Tang 4 (PCU 4)",
+      "frameSize": [
+        128,
+        128
+      ],
+      "logicalSize": [
+        64,
+        64
+      ],
+      "footY": 120,
+      "anchor": [
+        0.5,
+        0.0625
+      ]
+    },
+    "golem_magma": {
+      "role": "Colossus Boss T7 (PCU 7)",
+      "frameSize": [
+        160,
+        160
+      ],
+      "logicalSize": [
+        80,
+        80
+      ],
+      "footY": 150,
+      "anchor": [
+        0.5,
+        0.0625
+      ]
+    },
+    "dark_knight_boss": {
+      "role": "Final Boss T8 (PCU 8)",
+      "frameSize": [
+        128,
+        128
+      ],
+      "logicalSize": [
+        64,
+        64
+      ],
+      "footY": 116,
+      "anchor": [
+        0.5,
+        0.0938
+      ]
+    },
+    "golem": {
+      "role": "Stone Golem Elite (PCU 3)",
+      "frameSize": [
+        144,
+        144
+      ],
+      "logicalSize": [
+        72,
+        72
+      ],
+      "footY": 134,
+      "anchor": [
+        0.5,
+        0.0694
+      ]
+    },
+    "orc": {
+      "role": "Orc Warrior (ChaseAI)",
+      "frameSize": [
+        96,
+        96
+      ],
+      "logicalSize": [
+        48,
+        48
+      ],
+      "footY": 90,
+      "anchor": [
+        0.5,
+        0.0625
+      ]
+    },
+    "hobgoblin": {
+      "role": "Hobgoblin Lancer (ChaseAI)",
+      "frameSize": [
+        96,
+        96
+      ],
+      "logicalSize": [
+        48,
+        48
+      ],
+      "footY": 90,
+      "anchor": [
+        0.5,
+        0.0625
+      ]
+    },
+    "scorpion": {
+      "role": "Scorpion (ChargeAI)",
+      "frameSize": [
+        112,
+        112
+      ],
+      "logicalSize": [
+        56,
+        56
+      ],
+      "footY": 98,
+      "anchor": [
+        0.5,
+        0.125
+      ]
+    },
+    "scorpion_red": {
+      "role": "Red Magma Scorpion",
+      "frameSize": [
+        112,
+        112
+      ],
+      "logicalSize": [
+        56,
+        56
+      ],
+      "footY": 98,
+      "anchor": [
+        0.5,
+        0.125
+      ]
+    },
+    "mimic": {
+      "role": "Mimic Chest (AmbushAI)",
+      "frameSize": [
+        96,
+        96
+      ],
+      "logicalSize": [
+        48,
+        48
+      ],
+      "footY": 90,
+      "anchor": [
+        0.5,
+        0.0625
+      ]
+    },
+    "mimic_gold": {
+      "role": "Gold Mimic Elite",
+      "frameSize": [
+        96,
+        96
+      ],
+      "logicalSize": [
+        48,
+        48
+      ],
+      "footY": 90,
+      "anchor": [
+        0.5,
+        0.0625
+      ]
+    }
+  },
+  "animations": {
+    "orc_chieftain_down_roar_summon": {
+      "sheet": "orc_chieftain/orc_chieftain_down_roar_summon.png",
+      "asset": "orc_chieftain",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "roar_summon",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        115,
+        135,
+        135,
+        125,
+        100,
+        95
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        6,
+        28,
+        110,
+        122
+      ],
+      "f0SizePx": [
+        104,
+        94
+      ],
+      "sha12": "96448d6bb233"
+    },
+    "orc_chieftain_down_axe_throw": {
+      "sheet": "orc_chieftain/orc_chieftain_down_axe_throw.png",
+      "asset": "orc_chieftain",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "axe_throw",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        105,
+        100,
+        80,
+        125,
+        125,
+        105,
+        95
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        2,
+        26,
+        108,
+        122
+      ],
+      "f0SizePx": [
+        106,
+        96
+      ],
+      "sha12": "1c061c9b769a"
+    },
+    "orc_chieftain_side_roar_summon": {
+      "sheet": "orc_chieftain/orc_chieftain_side_roar_summon.png",
+      "asset": "orc_chieftain",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "roar_summon",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        115,
+        135,
+        135,
+        125,
+        100,
+        95
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        22,
+        28,
+        126,
+        122
+      ],
+      "f0SizePx": [
+        104,
+        94
+      ],
+      "sha12": "f0058e0d16af"
+    },
+    "orc_chieftain_side_axe_throw": {
+      "sheet": "orc_chieftain/orc_chieftain_side_axe_throw.png",
+      "asset": "orc_chieftain",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "axe_throw",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        105,
+        100,
+        80,
+        125,
+        125,
+        105,
+        95
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        12,
+        18,
+        86,
+        122
+      ],
+      "f0SizePx": [
+        74,
+        104
+      ],
+      "sha12": "b261071cb0bc"
+    },
+    "orc_chieftain_up_roar_summon": {
+      "sheet": "orc_chieftain/orc_chieftain_up_roar_summon.png",
+      "asset": "orc_chieftain",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "roar_summon",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        115,
+        135,
+        135,
+        125,
+        100,
+        95
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        20,
+        28,
+        126,
+        122
+      ],
+      "f0SizePx": [
+        106,
+        94
+      ],
+      "sha12": "3dedcc84c895"
+    },
+    "orc_chieftain_up_axe_throw": {
+      "sheet": "orc_chieftain/orc_chieftain_up_axe_throw.png",
+      "asset": "orc_chieftain",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "axe_throw",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        105,
+        100,
+        80,
+        125,
+        125,
+        105,
+        95
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        20,
+        26,
+        124,
+        122
+      ],
+      "f0SizePx": [
+        104,
+        96
+      ],
+      "sha12": "e44bbf2ac22b"
+    },
+    "dark_knight_boss_down_guard": {
+      "sheet": "dark_knight_boss/dark_knight_boss_down_guard.png",
+      "asset": "dark_knight_boss",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "guard",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        110,
+        115,
+        125,
+        125,
+        120,
+        120
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        14,
+        20,
+        106,
+        120
+      ],
+      "f0SizePx": [
+        92,
+        100
+      ],
+      "sha12": "8b3bc8633c34"
+    },
+    "dark_knight_boss_down_cast_teleport": {
+      "sheet": "dark_knight_boss/dark_knight_boss_down_cast_teleport.png",
+      "asset": "dark_knight_boss",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "cast_teleport",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        90,
+        90,
+        100,
+        100,
+        95,
+        105,
+        110
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        16,
+        16,
+        118,
+        118
+      ],
+      "f0SizePx": [
+        102,
+        102
+      ],
+      "sha12": "ba0d334c8303"
+    },
+    "dark_knight_boss_side_guard": {
+      "sheet": "dark_knight_boss/dark_knight_boss_side_guard.png",
+      "asset": "dark_knight_boss",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "guard",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        110,
+        115,
+        125,
+        125,
+        120,
+        120
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        16,
+        20,
+        112,
+        118
+      ],
+      "f0SizePx": [
+        96,
+        98
+      ],
+      "sha12": "04511f0a9a7c"
+    },
+    "dark_knight_boss_side_cast_teleport": {
+      "sheet": "dark_knight_boss/dark_knight_boss_side_cast_teleport.png",
+      "asset": "dark_knight_boss",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "cast_teleport",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        90,
+        90,
+        100,
+        100,
+        95,
+        105,
+        110
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        18,
+        16,
+        112,
+        118
+      ],
+      "f0SizePx": [
+        94,
+        102
+      ],
+      "sha12": "6a7bf7d8331a"
+    },
+    "dark_knight_boss_up_guard": {
+      "sheet": "dark_knight_boss/dark_knight_boss_up_guard.png",
+      "asset": "dark_knight_boss",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "guard",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        110,
+        115,
+        125,
+        125,
+        120,
+        120
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        12,
+        20,
+        116,
+        118
+      ],
+      "f0SizePx": [
+        104,
+        98
+      ],
+      "sha12": "9911a14c7bea"
+    },
+    "dark_knight_boss_up_cast_teleport": {
+      "sheet": "dark_knight_boss/dark_knight_boss_up_cast_teleport.png",
+      "asset": "dark_knight_boss",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "cast_teleport",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        90,
+        90,
+        100,
+        100,
+        95,
+        105,
+        110
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        12,
+        16,
+        116,
+        118
+      ],
+      "f0SizePx": [
+        104,
+        102
+      ],
+      "sha12": "45f9c5a95391"
+    },
+    "golem_magma_down_roar_charge": {
+      "sheet": "golem_magma/golem_magma_down_roar_charge.png",
+      "asset": "golem_magma",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "roar_charge",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        180,
+        200,
+        220,
+        220,
+        200,
+        180
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        26,
+        26,
+        136,
+        154
+      ],
+      "f0SizePx": [
+        110,
+        128
+      ],
+      "sha12": "7ca697d0e905"
+    },
+    "golem_magma_side_roar_charge": {
+      "sheet": "golem_magma/golem_magma_side_roar_charge.png",
+      "asset": "golem_magma",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "roar_charge",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        180,
+        200,
+        220,
+        220,
+        200,
+        180
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        46,
+        26,
+        126,
+        154
+      ],
+      "f0SizePx": [
+        80,
+        128
+      ],
+      "sha12": "ab4e3596e0bf"
+    },
+    "golem_magma_up_roar_charge": {
+      "sheet": "golem_magma/golem_magma_up_roar_charge.png",
+      "asset": "golem_magma",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "roar_charge",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        180,
+        200,
+        220,
+        220,
+        200,
+        180
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        26,
+        26,
+        136,
+        154
+      ],
+      "f0SizePx": [
+        110,
+        128
+      ],
+      "sha12": "36c0a471a407"
+    },
+    "mimic_down_disguise": {
+      "sheet": "mimic/mimic_down_disguise.png",
+      "asset": "mimic",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "disguise",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        360,
+        160,
+        160,
+        360
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        12,
+        22,
+        86,
+        92
+      ],
+      "f0SizePx": [
+        74,
+        70
+      ],
+      "sha12": "ebb1517a5bba"
+    },
+    "mimic_down_awake": {
+      "sheet": "mimic/mimic_down_awake.png",
+      "asset": "mimic",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "awake",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        90,
+        105,
+        115,
+        130,
+        105
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        8,
+        24,
+        84,
+        92
+      ],
+      "f0SizePx": [
+        76,
+        68
+      ],
+      "sha12": "8f64c1b830c6"
+    },
+    "mimic_side_disguise": {
+      "sheet": "mimic/mimic_side_disguise.png",
+      "asset": "mimic",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "disguise",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        360,
+        160,
+        160,
+        360
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        18,
+        28,
+        76,
+        92
+      ],
+      "f0SizePx": [
+        58,
+        64
+      ],
+      "sha12": "50aceca28882"
+    },
+    "mimic_side_awake": {
+      "sheet": "mimic/mimic_side_awake.png",
+      "asset": "mimic",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "awake",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        90,
+        105,
+        115,
+        130,
+        105
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        8,
+        32,
+        74,
+        92
+      ],
+      "f0SizePx": [
+        66,
+        60
+      ],
+      "sha12": "7306dfed0882"
+    },
+    "mimic_up_disguise": {
+      "sheet": "mimic/mimic_up_disguise.png",
+      "asset": "mimic",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "disguise",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        360,
+        160,
+        160,
+        360
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        12,
+        26,
+        86,
+        92
+      ],
+      "f0SizePx": [
+        74,
+        66
+      ],
+      "sha12": "fc24ceb5e309"
+    },
+    "mimic_up_awake": {
+      "sheet": "mimic/mimic_up_awake.png",
+      "asset": "mimic",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "awake",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        90,
+        105,
+        115,
+        130,
+        105
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        8,
+        26,
+        78,
+        92
+      ],
+      "f0SizePx": [
+        70,
+        66
+      ],
+      "sha12": "a8f9a6c25185"
+    },
+    "mimic_gold_down_disguise": {
+      "sheet": "mimic_gold/mimic_gold_down_disguise.png",
+      "asset": "mimic_gold",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "disguise",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        360,
+        160,
+        160,
+        360
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        12,
+        22,
+        86,
+        92
+      ],
+      "f0SizePx": [
+        74,
+        70
+      ],
+      "sha12": "e89cd974f5ff"
+    },
+    "mimic_gold_down_awake": {
+      "sheet": "mimic_gold/mimic_gold_down_awake.png",
+      "asset": "mimic_gold",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "awake",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        90,
+        105,
+        115,
+        130,
+        105
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        8,
+        24,
+        84,
+        92
+      ],
+      "f0SizePx": [
+        76,
+        68
+      ],
+      "sha12": "1c8be6121e21"
+    },
+    "mimic_gold_side_disguise": {
+      "sheet": "mimic_gold/mimic_gold_side_disguise.png",
+      "asset": "mimic_gold",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "disguise",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        360,
+        160,
+        160,
+        360
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        18,
+        28,
+        76,
+        92
+      ],
+      "f0SizePx": [
+        58,
+        64
+      ],
+      "sha12": "7df95f22d247"
+    },
+    "mimic_gold_side_awake": {
+      "sheet": "mimic_gold/mimic_gold_side_awake.png",
+      "asset": "mimic_gold",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "awake",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        90,
+        105,
+        115,
+        130,
+        105
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        8,
+        32,
+        74,
+        92
+      ],
+      "f0SizePx": [
+        66,
+        60
+      ],
+      "sha12": "2f6401ff7981"
+    },
+    "mimic_gold_up_disguise": {
+      "sheet": "mimic_gold/mimic_gold_up_disguise.png",
+      "asset": "mimic_gold",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "disguise",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        360,
+        160,
+        160,
+        360
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        12,
+        26,
+        86,
+        92
+      ],
+      "f0SizePx": [
+        74,
+        66
+      ],
+      "sha12": "9d32bfedc21a"
+    },
+    "mimic_gold_up_awake": {
+      "sheet": "mimic_gold/mimic_gold_up_awake.png",
+      "asset": "mimic_gold",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "awake",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 6,
+      "frameDurationsMs": [
+        85,
+        90,
+        105,
+        115,
+        130,
+        105
+      ],
+      "loop": false,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        8,
+        26,
+        78,
+        92
+      ],
+      "f0SizePx": [
+        70,
+        66
+      ],
+      "sha12": "151e8167b175"
+    },
+    "orc_chieftain_down_stunned": {
+      "sheet": "orc_chieftain/orc_chieftain_down_stunned.png",
+      "asset": "orc_chieftain",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        6,
+        14,
+        108,
+        122
+      ],
+      "f0SizePx": [
+        102,
+        108
+      ],
+      "sha12": "f9c6d3e0af96"
+    },
+    "orc_chieftain_side_stunned": {
+      "sheet": "orc_chieftain/orc_chieftain_side_stunned.png",
+      "asset": "orc_chieftain",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        22,
+        14,
+        118,
+        122
+      ],
+      "f0SizePx": [
+        96,
+        108
+      ],
+      "sha12": "be0e06517eb7"
+    },
+    "orc_chieftain_up_stunned": {
+      "sheet": "orc_chieftain/orc_chieftain_up_stunned.png",
+      "asset": "orc_chieftain",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        18,
+        14,
+        120,
+        122
+      ],
+      "f0SizePx": [
+        102,
+        108
+      ],
+      "sha12": "e756eb36610a"
+    },
+    "golem_magma_down_stunned": {
+      "sheet": "golem_magma/golem_magma_down_stunned.png",
+      "asset": "golem_magma",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        20,
+        14,
+        138,
+        154
+      ],
+      "f0SizePx": [
+        118,
+        140
+      ],
+      "sha12": "5efe249e2bd6"
+    },
+    "golem_magma_side_stunned": {
+      "sheet": "golem_magma/golem_magma_side_stunned.png",
+      "asset": "golem_magma",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        38,
+        14,
+        122,
+        154
+      ],
+      "f0SizePx": [
+        84,
+        140
+      ],
+      "sha12": "b6312f0ac0e5"
+    },
+    "golem_magma_up_stunned": {
+      "sheet": "golem_magma/golem_magma_up_stunned.png",
+      "asset": "golem_magma",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 160,
+      "h": 160,
+      "logicalW": 80,
+      "logicalH": 80,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        20,
+        14,
+        138,
+        154
+      ],
+      "f0SizePx": [
+        118,
+        140
+      ],
+      "sha12": "a31574e3a3b3"
+    },
+    "dark_knight_boss_down_stunned": {
+      "sheet": "dark_knight_boss/dark_knight_boss_down_stunned.png",
+      "asset": "dark_knight_boss",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        10,
+        8,
+        110,
+        118
+      ],
+      "f0SizePx": [
+        100,
+        110
+      ],
+      "sha12": "855b634e95ae"
+    },
+    "dark_knight_boss_side_stunned": {
+      "sheet": "dark_knight_boss/dark_knight_boss_side_stunned.png",
+      "asset": "dark_knight_boss",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        16,
+        8,
+        110,
+        118
+      ],
+      "f0SizePx": [
+        94,
+        110
+      ],
+      "sha12": "4b9fc6eb1e4a"
+    },
+    "dark_knight_boss_up_stunned": {
+      "sheet": "dark_knight_boss/dark_knight_boss_up_stunned.png",
+      "asset": "dark_knight_boss",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 128,
+      "h": 128,
+      "logicalW": 64,
+      "logicalH": 64,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        10,
+        8,
+        116,
+        118
+      ],
+      "f0SizePx": [
+        106,
+        110
+      ],
+      "sha12": "41cd329d1d68"
+    },
+    "golem_down_stunned": {
+      "sheet": "golem/golem_down_stunned.png",
+      "asset": "golem",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        26,
+        18,
+        116,
+        138
+      ],
+      "f0SizePx": [
+        90,
+        120
+      ],
+      "sha12": "81ee1445f4e7"
+    },
+    "golem_side_stunned": {
+      "sheet": "golem/golem_side_stunned.png",
+      "asset": "golem",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        42,
+        18,
+        108,
+        138
+      ],
+      "f0SizePx": [
+        66,
+        120
+      ],
+      "sha12": "08be9fc9272a"
+    },
+    "golem_up_stunned": {
+      "sheet": "golem/golem_up_stunned.png",
+      "asset": "golem",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 144,
+      "h": 144,
+      "logicalW": 72,
+      "logicalH": 72,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        26,
+        18,
+        116,
+        138
+      ],
+      "f0SizePx": [
+        90,
+        120
+      ],
+      "sha12": "fa35f17e04db"
+    },
+    "orc_down_stunned": {
+      "sheet": "orc/orc_down_stunned.png",
+      "asset": "orc",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        14,
+        10,
+        78,
+        92
+      ],
+      "f0SizePx": [
+        64,
+        82
+      ],
+      "sha12": "6f9636c23daf"
+    },
+    "orc_side_stunned": {
+      "sheet": "orc/orc_side_stunned.png",
+      "asset": "orc",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        34,
+        10,
+        90,
+        92
+      ],
+      "f0SizePx": [
+        56,
+        82
+      ],
+      "sha12": "851b8dfdf3b3"
+    },
+    "orc_up_stunned": {
+      "sheet": "orc/orc_up_stunned.png",
+      "asset": "orc",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        16,
+        10,
+        92,
+        92
+      ],
+      "f0SizePx": [
+        76,
+        82
+      ],
+      "sha12": "0f7bb63a4903"
+    },
+    "hobgoblin_down_stunned": {
+      "sheet": "hobgoblin/hobgoblin_down_stunned.png",
+      "asset": "hobgoblin",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        12,
+        10,
+        72,
+        92
+      ],
+      "f0SizePx": [
+        60,
+        82
+      ],
+      "sha12": "11ee383ce88a"
+    },
+    "hobgoblin_side_stunned": {
+      "sheet": "hobgoblin/hobgoblin_side_stunned.png",
+      "asset": "hobgoblin",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        22,
+        10,
+        84,
+        92
+      ],
+      "f0SizePx": [
+        62,
+        82
+      ],
+      "sha12": "12a9e0d02a97"
+    },
+    "hobgoblin_up_stunned": {
+      "sheet": "hobgoblin/hobgoblin_up_stunned.png",
+      "asset": "hobgoblin",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        22,
+        10,
+        82,
+        92
+      ],
+      "f0SizePx": [
+        60,
+        82
+      ],
+      "sha12": "106b2f414339"
+    },
+    "scorpion_down_stunned": {
+      "sheet": "scorpion/scorpion_down_stunned.png",
+      "asset": "scorpion",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 112,
+      "h": 112,
+      "logicalW": 56,
+      "logicalH": 56,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        16,
+        8,
+        94,
+        104
+      ],
+      "f0SizePx": [
+        78,
+        96
+      ],
+      "sha12": "03cda50b3985"
+    },
+    "scorpion_side_stunned": {
+      "sheet": "scorpion/scorpion_side_stunned.png",
+      "asset": "scorpion",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 112,
+      "h": 112,
+      "logicalW": 56,
+      "logicalH": 56,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        8,
+        12,
+        96,
+        104
+      ],
+      "f0SizePx": [
+        88,
+        92
+      ],
+      "sha12": "392e261e500d"
+    },
+    "scorpion_up_stunned": {
+      "sheet": "scorpion/scorpion_up_stunned.png",
+      "asset": "scorpion",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 112,
+      "h": 112,
+      "logicalW": 56,
+      "logicalH": 56,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        16,
+        14,
+        94,
+        98
+      ],
+      "f0SizePx": [
+        78,
+        84
+      ],
+      "sha12": "6332821a3209"
+    },
+    "scorpion_red_down_stunned": {
+      "sheet": "scorpion_red/scorpion_red_down_stunned.png",
+      "asset": "scorpion_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 112,
+      "h": 112,
+      "logicalW": 56,
+      "logicalH": 56,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        16,
+        8,
+        94,
+        104
+      ],
+      "f0SizePx": [
+        78,
+        96
+      ],
+      "sha12": "6fa8a2d15568"
+    },
+    "scorpion_red_side_stunned": {
+      "sheet": "scorpion_red/scorpion_red_side_stunned.png",
+      "asset": "scorpion_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 112,
+      "h": 112,
+      "logicalW": 56,
+      "logicalH": 56,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        8,
+        12,
+        96,
+        104
+      ],
+      "f0SizePx": [
+        88,
+        92
+      ],
+      "sha12": "f272707313ca"
+    },
+    "scorpion_red_up_stunned": {
+      "sheet": "scorpion_red/scorpion_red_up_stunned.png",
+      "asset": "scorpion_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 112,
+      "h": 112,
+      "logicalW": 56,
+      "logicalH": 56,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        16,
+        14,
+        94,
+        98
+      ],
+      "f0SizePx": [
+        78,
+        84
+      ],
+      "sha12": "9afd7f00aa01"
+    },
+    "mimic_down_stunned": {
+      "sheet": "mimic/mimic_down_stunned.png",
+      "asset": "mimic",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        10,
+        12,
+        84,
+        92
+      ],
+      "f0SizePx": [
+        74,
+        80
+      ],
+      "sha12": "29c407a2559a"
+    },
+    "mimic_side_stunned": {
+      "sheet": "mimic/mimic_side_stunned.png",
+      "asset": "mimic",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        16,
+        16,
+        76,
+        92
+      ],
+      "f0SizePx": [
+        60,
+        76
+      ],
+      "sha12": "d4bc015c76ac"
+    },
+    "mimic_up_stunned": {
+      "sheet": "mimic/mimic_up_stunned.png",
+      "asset": "mimic",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        10,
+        14,
+        84,
+        92
+      ],
+      "f0SizePx": [
+        74,
+        78
+      ],
+      "sha12": "2d215bb754a3"
+    },
+    "mimic_gold_down_stunned": {
+      "sheet": "mimic_gold/mimic_gold_down_stunned.png",
+      "asset": "mimic_gold",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        10,
+        12,
+        84,
+        92
+      ],
+      "f0SizePx": [
+        74,
+        80
+      ],
+      "sha12": "7af440c36cce"
+    },
+    "mimic_gold_side_stunned": {
+      "sheet": "mimic_gold/mimic_gold_side_stunned.png",
+      "asset": "mimic_gold",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        16,
+        16,
+        76,
+        92
+      ],
+      "f0SizePx": [
+        60,
+        76
+      ],
+      "sha12": "a33a6a714249"
+    },
+    "mimic_gold_up_stunned": {
+      "sheet": "mimic_gold/mimic_gold_up_stunned.png",
+      "asset": "mimic_gold",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 96,
+      "h": 96,
+      "logicalW": 48,
+      "logicalH": 48,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "loop": true,
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "f0BboxPx": [
+        10,
+        14,
+        84,
+        92
+      ],
+      "f0SizePx": [
+        74,
+        78
+      ],
+      "sha12": "ba7aee03bdc4"
+    }
+  }
+}

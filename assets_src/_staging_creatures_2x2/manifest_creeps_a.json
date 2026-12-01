@@ -1,0 +1,4393 @@
+{
+  "name": "Crystal Depths - Group A Regular Monsters 2x2 Pack",
+  "style": "strict_2x2_voxel_matched",
+  "non_2x2_mismatches": 0,
+  "binary_alpha": true,
+  "entityCount": 7,
+  "sheetCount": 123,
+  "totalFrames": 870,
+  "entities": {
+    "rat": {
+      "role": "Swarm/Plague",
+      "frameSize": [
+        64,
+        64
+      ],
+      "logicalSize": [
+        32,
+        32
+      ],
+      "origVoxelDownBodyPx": [
+        12,
+        22
+      ],
+      "upgradedDownBodyPx": [
+        38,
+        34
+      ],
+      "heightRatioVsOrig": 1.55,
+      "areaRatioVsOrig": 4.89,
+      "sheetCount": 18,
+      "totalFrames": 117,
+      "upSizePx": [
+        34,
+        38
+      ]
+    },
+    "bat": {
+      "role": "Aerial/Dive",
+      "frameSize": [
+        64,
+        64
+      ],
+      "logicalSize": [
+        32,
+        32
+      ],
+      "origVoxelDownBodyPx": [
+        24,
+        16
+      ],
+      "upgradedDownBodyPx": [
+        54,
+        34
+      ],
+      "heightRatioVsOrig": 2.12,
+      "areaRatioVsOrig": 4.78,
+      "sheetCount": 15,
+      "totalFrames": 93,
+      "upSizePx": [
+        54,
+        34
+      ]
+    },
+    "mushroom_red": {
+      "role": "Spore/Fire",
+      "frameSize": [
+        64,
+        64
+      ],
+      "logicalSize": [
+        32,
+        32
+      ],
+      "origVoxelDownBodyPx": [
+        28,
+        32
+      ],
+      "upgradedDownBodyPx": [
+        34,
+        46
+      ],
+      "heightRatioVsOrig": 1.44,
+      "areaRatioVsOrig": 1.75,
+      "sheetCount": 18,
+      "totalFrames": 132,
+      "upSizePx": [
+        34,
+        46
+      ]
+    },
+    "mushroom_blue": {
+      "role": "Spore/Frost",
+      "frameSize": [
+        64,
+        64
+      ],
+      "logicalSize": [
+        32,
+        32
+      ],
+      "origVoxelDownBodyPx": [
+        28,
+        32
+      ],
+      "upgradedDownBodyPx": [
+        34,
+        46
+      ],
+      "heightRatioVsOrig": 1.44,
+      "areaRatioVsOrig": 1.75,
+      "sheetCount": 18,
+      "totalFrames": 132,
+      "upSizePx": [
+        34,
+        46
+      ]
+    },
+    "mushroom_purple": {
+      "role": "Spore/Venom",
+      "frameSize": [
+        64,
+        64
+      ],
+      "logicalSize": [
+        32,
+        32
+      ],
+      "origVoxelDownBodyPx": [
+        28,
+        32
+      ],
+      "upgradedDownBodyPx": [
+        34,
+        46
+      ],
+      "heightRatioVsOrig": 1.44,
+      "areaRatioVsOrig": 1.75,
+      "sheetCount": 18,
+      "totalFrames": 132,
+      "upSizePx": [
+        34,
+        46
+      ]
+    },
+    "eye": {
+      "role": "Beholder/Optic",
+      "frameSize": [
+        64,
+        64
+      ],
+      "logicalSize": [
+        32,
+        32
+      ],
+      "origVoxelDownBodyPx": [
+        20,
+        28
+      ],
+      "upgradedDownBodyPx": [
+        32,
+        48
+      ],
+      "heightRatioVsOrig": 1.71,
+      "areaRatioVsOrig": 2.74,
+      "sheetCount": 18,
+      "totalFrames": 132,
+      "upSizePx": [
+        32,
+        48
+      ]
+    },
+    "ghost": {
+      "role": "Abyssal/Wraith",
+      "frameSize": [
+        64,
+        64
+      ],
+      "logicalSize": [
+        32,
+        32
+      ],
+      "origVoxelDownBodyPx": [
+        32,
+        40
+      ],
+      "upgradedDownBodyPx": [
+        38,
+        48
+      ],
+      "heightRatioVsOrig": 1.2,
+      "areaRatioVsOrig": 1.43,
+      "sheetCount": 18,
+      "totalFrames": 132,
+      "upSizePx": [
+        38,
+        48
+      ]
+    }
+  },
+  "animations": {
+    "rat_down_idle": {
+      "sheet": "rat/rat_down_idle.png",
+      "asset": "rat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        14,
+        26,
+        52,
+        60
+      ],
+      "f0SizePx": [
+        38,
+        34
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "37f0c63a24f1"
+    },
+    "rat_down_walk": {
+      "sheet": "rat/rat_down_walk.png",
+      "asset": "rat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        14,
+        24,
+        56,
+        60
+      ],
+      "f0SizePx": [
+        42,
+        36
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "638de977f4f5"
+    },
+    "rat_down_attack": {
+      "sheet": "rat/rat_down_attack.png",
+      "asset": "rat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        24,
+        52,
+        60
+      ],
+      "f0SizePx": [
+        38,
+        36
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "fd1bd06f8da2"
+    },
+    "rat_down_hurt": {
+      "sheet": "rat/rat_down_hurt.png",
+      "asset": "rat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        95,
+        105
+      ],
+      "f0BboxPx": [
+        14,
+        20,
+        52,
+        56
+      ],
+      "f0SizePx": [
+        38,
+        36
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "30c1992144d5"
+    },
+    "rat_down_stunned": {
+      "sheet": "rat/rat_down_stunned.png",
+      "asset": "rat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        18,
+        50,
+        60
+      ],
+      "f0SizePx": [
+        38,
+        42
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "dbc3a88b50f9"
+    },
+    "rat_down_death": {
+      "sheet": "rat/rat_down_death.png",
+      "asset": "rat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        14,
+        22,
+        52,
+        58
+      ],
+      "f0SizePx": [
+        38,
+        36
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "4375edd32055"
+    },
+    "rat_side_idle": {
+      "sheet": "rat/rat_side_idle.png",
+      "asset": "rat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        4,
+        32,
+        62,
+        62
+      ],
+      "f0SizePx": [
+        58,
+        30
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "3169a021b049"
+    },
+    "rat_side_walk": {
+      "sheet": "rat/rat_side_walk.png",
+      "asset": "rat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "walk",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        4,
+        32,
+        62,
+        62
+      ],
+      "f0SizePx": [
+        58,
+        30
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "f1fa18be1ca8"
+    },
+    "rat_side_attack": {
+      "sheet": "rat/rat_side_attack.png",
+      "asset": "rat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        4,
+        34,
+        58,
+        62
+      ],
+      "f0SizePx": [
+        54,
+        28
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "dfb36a8a5415"
+    },
+    "rat_side_hurt": {
+      "sheet": "rat/rat_side_hurt.png",
+      "asset": "rat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        95,
+        105
+      ],
+      "f0BboxPx": [
+        0,
+        30,
+        54,
+        62
+      ],
+      "f0SizePx": [
+        54,
+        32
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "00785953190a"
+    },
+    "rat_side_stunned": {
+      "sheet": "rat/rat_side_stunned.png",
+      "asset": "rat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        2,
+        24,
+        60,
+        62
+      ],
+      "f0SizePx": [
+        58,
+        38
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "6f4607b55514"
+    },
+    "rat_side_death": {
+      "sheet": "rat/rat_side_death.png",
+      "asset": "rat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        2,
+        28,
+        56,
+        60
+      ],
+      "f0SizePx": [
+        54,
+        32
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "7bf4b8b3a9f9"
+    },
+    "rat_up_idle": {
+      "sheet": "rat/rat_up_idle.png",
+      "asset": "rat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        24,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        38
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "df06a00e6d91"
+    },
+    "rat_up_walk": {
+      "sheet": "rat/rat_up_walk.png",
+      "asset": "rat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        16,
+        24,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        38
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "8129435c10a5"
+    },
+    "rat_up_attack": {
+      "sheet": "rat/rat_up_attack.png",
+      "asset": "rat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        16,
+        28,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        34
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "2e1a477588a1"
+    },
+    "rat_up_hurt": {
+      "sheet": "rat/rat_up_hurt.png",
+      "asset": "rat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        95,
+        105
+      ],
+      "f0BboxPx": [
+        16,
+        30,
+        50,
+        64
+      ],
+      "f0SizePx": [
+        34,
+        34
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "7fefc242b40d"
+    },
+    "rat_up_stunned": {
+      "sheet": "rat/rat_up_stunned.png",
+      "asset": "rat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        14,
+        16,
+        48,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "90856c55cbda"
+    },
+    "rat_up_death": {
+      "sheet": "rat/rat_up_death.png",
+      "asset": "rat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        16,
+        24,
+        50,
+        60
+      ],
+      "f0SizePx": [
+        34,
+        36
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "364b5dee370c"
+    },
+    "bat_down_fly": {
+      "sheet": "bat/bat_down_fly.png",
+      "asset": "bat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "fly",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        6,
+        16,
+        60,
+        50
+      ],
+      "f0SizePx": [
+        54,
+        34
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "97d384a9802b"
+    },
+    "bat_down_attack": {
+      "sheet": "bat/bat_down_attack.png",
+      "asset": "bat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        2,
+        10,
+        64,
+        42
+      ],
+      "f0SizePx": [
+        62,
+        32
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "6b77fda5f029"
+    },
+    "bat_down_hurt": {
+      "sheet": "bat/bat_down_hurt.png",
+      "asset": "bat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        95,
+        105
+      ],
+      "f0BboxPx": [
+        8,
+        8,
+        58,
+        42
+      ],
+      "f0SizePx": [
+        50,
+        34
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "b49ef6560d10"
+    },
+    "bat_down_stunned": {
+      "sheet": "bat/bat_down_stunned.png",
+      "asset": "bat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        4,
+        6,
+        58,
+        46
+      ],
+      "f0SizePx": [
+        54,
+        40
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "8547267e12ce"
+    },
+    "bat_down_death": {
+      "sheet": "bat/bat_down_death.png",
+      "asset": "bat",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        8,
+        10,
+        58,
+        44
+      ],
+      "f0SizePx": [
+        50,
+        34
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "14a17e8ee4b1"
+    },
+    "bat_side_fly": {
+      "sheet": "bat/bat_side_fly.png",
+      "asset": "bat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "fly",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        8,
+        16,
+        46,
+        48
+      ],
+      "f0SizePx": [
+        38,
+        32
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "3c9ad1dcddc3"
+    },
+    "bat_side_attack": {
+      "sheet": "bat/bat_side_attack.png",
+      "asset": "bat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        4,
+        14,
+        42,
+        46
+      ],
+      "f0SizePx": [
+        38,
+        32
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "bc6733344b46"
+    },
+    "bat_side_hurt": {
+      "sheet": "bat/bat_side_hurt.png",
+      "asset": "bat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        95,
+        105
+      ],
+      "f0BboxPx": [
+        0,
+        14,
+        38,
+        46
+      ],
+      "f0SizePx": [
+        38,
+        32
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "2da6f7d00225"
+    },
+    "bat_side_stunned": {
+      "sheet": "bat/bat_side_stunned.png",
+      "asset": "bat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        6,
+        6,
+        44,
+        46
+      ],
+      "f0SizePx": [
+        38,
+        40
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "16288f006fdb"
+    },
+    "bat_side_death": {
+      "sheet": "bat/bat_side_death.png",
+      "asset": "bat",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        2,
+        12,
+        40,
+        44
+      ],
+      "f0SizePx": [
+        38,
+        32
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "bbbe925402d0"
+    },
+    "bat_up_fly": {
+      "sheet": "bat/bat_up_fly.png",
+      "asset": "bat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "fly",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        6,
+        16,
+        60,
+        50
+      ],
+      "f0SizePx": [
+        54,
+        34
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "7f4012a30520"
+    },
+    "bat_up_attack": {
+      "sheet": "bat/bat_up_attack.png",
+      "asset": "bat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        2,
+        16,
+        64,
+        50
+      ],
+      "f0SizePx": [
+        62,
+        34
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "ff5503dbb616"
+    },
+    "bat_up_hurt": {
+      "sheet": "bat/bat_up_hurt.png",
+      "asset": "bat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 3,
+      "frameDurationsMs": [
+        90,
+        95,
+        105
+      ],
+      "f0BboxPx": [
+        8,
+        20,
+        58,
+        54
+      ],
+      "f0SizePx": [
+        50,
+        34
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "e339727873a2"
+    },
+    "bat_up_stunned": {
+      "sheet": "bat/bat_up_stunned.png",
+      "asset": "bat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        2,
+        6,
+        60,
+        46
+      ],
+      "f0SizePx": [
+        58,
+        40
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "e5a6107d3a94"
+    },
+    "bat_up_death": {
+      "sheet": "bat/bat_up_death.png",
+      "asset": "bat",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        8,
+        14,
+        58,
+        48
+      ],
+      "f0SizePx": [
+        50,
+        34
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "8f3a71dea63d"
+    },
+    "mushroom_red_down_idle": {
+      "sheet": "mushroom_red/mushroom_red_down_idle.png",
+      "asset": "mushroom_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        16,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "f1aef914c4bd"
+    },
+    "mushroom_red_down_hop": {
+      "sheet": "mushroom_red/mushroom_red_down_hop.png",
+      "asset": "mushroom_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hop",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        85,
+        90,
+        100,
+        95,
+        85,
+        95,
+        110
+      ],
+      "f0BboxPx": [
+        14,
+        20,
+        52,
+        64
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "0cc30669dd19"
+    },
+    "mushroom_red_down_attack": {
+      "sheet": "mushroom_red/mushroom_red_down_attack.png",
+      "asset": "mushroom_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        18,
+        52,
+        62
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "a812ee50e071"
+    },
+    "mushroom_red_down_hurt": {
+      "sheet": "mushroom_red/mushroom_red_down_hurt.png",
+      "asset": "mushroom_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        16,
+        10,
+        50,
+        58
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "a867b8a3dc74"
+    },
+    "mushroom_red_down_stunned": {
+      "sheet": "mushroom_red/mushroom_red_down_stunned.png",
+      "asset": "mushroom_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        8,
+        46,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "dde7347bf42c"
+    },
+    "mushroom_red_down_death": {
+      "sheet": "mushroom_red/mushroom_red_down_death.png",
+      "asset": "mushroom_red",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        16,
+        12,
+        50,
+        60
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "887d9d2c3090"
+    },
+    "mushroom_red_side_idle": {
+      "sheet": "mushroom_red/mushroom_red_side_idle.png",
+      "asset": "mushroom_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        16,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "61202cab6802"
+    },
+    "mushroom_red_side_hop": {
+      "sheet": "mushroom_red/mushroom_red_side_hop.png",
+      "asset": "mushroom_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hop",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        85,
+        90,
+        100,
+        95,
+        85,
+        95,
+        110
+      ],
+      "f0BboxPx": [
+        14,
+        20,
+        52,
+        64
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "621733939f3d"
+    },
+    "mushroom_red_side_attack": {
+      "sheet": "mushroom_red/mushroom_red_side_attack.png",
+      "asset": "mushroom_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        18,
+        52,
+        62
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "c51e56bdef25"
+    },
+    "mushroom_red_side_hurt": {
+      "sheet": "mushroom_red/mushroom_red_side_hurt.png",
+      "asset": "mushroom_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        10,
+        14,
+        44,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "f4fe77516217"
+    },
+    "mushroom_red_side_stunned": {
+      "sheet": "mushroom_red/mushroom_red_side_stunned.png",
+      "asset": "mushroom_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        8,
+        46,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "32bb6262d540"
+    },
+    "mushroom_red_side_death": {
+      "sheet": "mushroom_red/mushroom_red_side_death.png",
+      "asset": "mushroom_red",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        12,
+        12,
+        46,
+        60
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "796f95e00ac8"
+    },
+    "mushroom_red_up_idle": {
+      "sheet": "mushroom_red/mushroom_red_up_idle.png",
+      "asset": "mushroom_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        16,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "33f4afa50cf9"
+    },
+    "mushroom_red_up_hop": {
+      "sheet": "mushroom_red/mushroom_red_up_hop.png",
+      "asset": "mushroom_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hop",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        85,
+        90,
+        100,
+        95,
+        85,
+        95,
+        110
+      ],
+      "f0BboxPx": [
+        14,
+        20,
+        52,
+        64
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "6d5a9e959e05"
+    },
+    "mushroom_red_up_attack": {
+      "sheet": "mushroom_red/mushroom_red_up_attack.png",
+      "asset": "mushroom_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        18,
+        52,
+        62
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "7bbde873a12b"
+    },
+    "mushroom_red_up_hurt": {
+      "sheet": "mushroom_red/mushroom_red_up_hurt.png",
+      "asset": "mushroom_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        16,
+        18,
+        50,
+        64
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "5b81bc8d92a2"
+    },
+    "mushroom_red_up_stunned": {
+      "sheet": "mushroom_red/mushroom_red_up_stunned.png",
+      "asset": "mushroom_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        8,
+        46,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "b3301afd1c6b"
+    },
+    "mushroom_red_up_death": {
+      "sheet": "mushroom_red/mushroom_red_up_death.png",
+      "asset": "mushroom_red",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        16,
+        12,
+        50,
+        60
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "651ff660853f"
+    },
+    "mushroom_blue_down_idle": {
+      "sheet": "mushroom_blue/mushroom_blue_down_idle.png",
+      "asset": "mushroom_blue",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        16,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "8d4d8af17cb1"
+    },
+    "mushroom_blue_down_hop": {
+      "sheet": "mushroom_blue/mushroom_blue_down_hop.png",
+      "asset": "mushroom_blue",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hop",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        85,
+        90,
+        100,
+        95,
+        85,
+        95,
+        110
+      ],
+      "f0BboxPx": [
+        14,
+        20,
+        52,
+        64
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "f29882646f06"
+    },
+    "mushroom_blue_down_attack": {
+      "sheet": "mushroom_blue/mushroom_blue_down_attack.png",
+      "asset": "mushroom_blue",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        18,
+        52,
+        62
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "aaf036b6cbdf"
+    },
+    "mushroom_blue_down_hurt": {
+      "sheet": "mushroom_blue/mushroom_blue_down_hurt.png",
+      "asset": "mushroom_blue",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        16,
+        10,
+        50,
+        58
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "64eba2808ff9"
+    },
+    "mushroom_blue_down_stunned": {
+      "sheet": "mushroom_blue/mushroom_blue_down_stunned.png",
+      "asset": "mushroom_blue",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        8,
+        46,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "9dc5afb8ed94"
+    },
+    "mushroom_blue_down_death": {
+      "sheet": "mushroom_blue/mushroom_blue_down_death.png",
+      "asset": "mushroom_blue",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        16,
+        12,
+        50,
+        60
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "efcc879e1cbd"
+    },
+    "mushroom_blue_side_idle": {
+      "sheet": "mushroom_blue/mushroom_blue_side_idle.png",
+      "asset": "mushroom_blue",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        16,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "233db538ecb5"
+    },
+    "mushroom_blue_side_hop": {
+      "sheet": "mushroom_blue/mushroom_blue_side_hop.png",
+      "asset": "mushroom_blue",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hop",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        85,
+        90,
+        100,
+        95,
+        85,
+        95,
+        110
+      ],
+      "f0BboxPx": [
+        14,
+        20,
+        52,
+        64
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "8badc3a6b043"
+    },
+    "mushroom_blue_side_attack": {
+      "sheet": "mushroom_blue/mushroom_blue_side_attack.png",
+      "asset": "mushroom_blue",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        18,
+        52,
+        62
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "feb24dfe4bc1"
+    },
+    "mushroom_blue_side_hurt": {
+      "sheet": "mushroom_blue/mushroom_blue_side_hurt.png",
+      "asset": "mushroom_blue",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        10,
+        14,
+        44,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "5cbebb5e6ecb"
+    },
+    "mushroom_blue_side_stunned": {
+      "sheet": "mushroom_blue/mushroom_blue_side_stunned.png",
+      "asset": "mushroom_blue",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        8,
+        46,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "7a88fe910ee5"
+    },
+    "mushroom_blue_side_death": {
+      "sheet": "mushroom_blue/mushroom_blue_side_death.png",
+      "asset": "mushroom_blue",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        12,
+        12,
+        46,
+        60
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "d40b8164c03c"
+    },
+    "mushroom_blue_up_idle": {
+      "sheet": "mushroom_blue/mushroom_blue_up_idle.png",
+      "asset": "mushroom_blue",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        16,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "3ca7865bbee4"
+    },
+    "mushroom_blue_up_hop": {
+      "sheet": "mushroom_blue/mushroom_blue_up_hop.png",
+      "asset": "mushroom_blue",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hop",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        85,
+        90,
+        100,
+        95,
+        85,
+        95,
+        110
+      ],
+      "f0BboxPx": [
+        14,
+        20,
+        52,
+        64
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "c339fa246064"
+    },
+    "mushroom_blue_up_attack": {
+      "sheet": "mushroom_blue/mushroom_blue_up_attack.png",
+      "asset": "mushroom_blue",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        18,
+        52,
+        62
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "20a6b9d1859b"
+    },
+    "mushroom_blue_up_hurt": {
+      "sheet": "mushroom_blue/mushroom_blue_up_hurt.png",
+      "asset": "mushroom_blue",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        16,
+        18,
+        50,
+        64
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "ce494a6b2c20"
+    },
+    "mushroom_blue_up_stunned": {
+      "sheet": "mushroom_blue/mushroom_blue_up_stunned.png",
+      "asset": "mushroom_blue",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        8,
+        46,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "f0fb3bdf8369"
+    },
+    "mushroom_blue_up_death": {
+      "sheet": "mushroom_blue/mushroom_blue_up_death.png",
+      "asset": "mushroom_blue",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        16,
+        12,
+        50,
+        60
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "05635a9c9eb8"
+    },
+    "mushroom_purple_down_idle": {
+      "sheet": "mushroom_purple/mushroom_purple_down_idle.png",
+      "asset": "mushroom_purple",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        16,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "ee0aae6a7542"
+    },
+    "mushroom_purple_down_hop": {
+      "sheet": "mushroom_purple/mushroom_purple_down_hop.png",
+      "asset": "mushroom_purple",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hop",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        85,
+        90,
+        100,
+        95,
+        85,
+        95,
+        110
+      ],
+      "f0BboxPx": [
+        14,
+        20,
+        52,
+        64
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "744475513d34"
+    },
+    "mushroom_purple_down_attack": {
+      "sheet": "mushroom_purple/mushroom_purple_down_attack.png",
+      "asset": "mushroom_purple",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        18,
+        52,
+        62
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "ea8812a18d3e"
+    },
+    "mushroom_purple_down_hurt": {
+      "sheet": "mushroom_purple/mushroom_purple_down_hurt.png",
+      "asset": "mushroom_purple",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        16,
+        10,
+        50,
+        58
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "67963ca58090"
+    },
+    "mushroom_purple_down_stunned": {
+      "sheet": "mushroom_purple/mushroom_purple_down_stunned.png",
+      "asset": "mushroom_purple",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        8,
+        46,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "471ebc7d1136"
+    },
+    "mushroom_purple_down_death": {
+      "sheet": "mushroom_purple/mushroom_purple_down_death.png",
+      "asset": "mushroom_purple",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        16,
+        12,
+        50,
+        60
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "0f49ff1718af"
+    },
+    "mushroom_purple_side_idle": {
+      "sheet": "mushroom_purple/mushroom_purple_side_idle.png",
+      "asset": "mushroom_purple",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        16,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "0afdee5407aa"
+    },
+    "mushroom_purple_side_hop": {
+      "sheet": "mushroom_purple/mushroom_purple_side_hop.png",
+      "asset": "mushroom_purple",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hop",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        85,
+        90,
+        100,
+        95,
+        85,
+        95,
+        110
+      ],
+      "f0BboxPx": [
+        14,
+        20,
+        52,
+        64
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "39fc0d1653b9"
+    },
+    "mushroom_purple_side_attack": {
+      "sheet": "mushroom_purple/mushroom_purple_side_attack.png",
+      "asset": "mushroom_purple",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        18,
+        52,
+        62
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "5fe4f650fa5f"
+    },
+    "mushroom_purple_side_hurt": {
+      "sheet": "mushroom_purple/mushroom_purple_side_hurt.png",
+      "asset": "mushroom_purple",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        10,
+        14,
+        44,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "c276fd4fcc23"
+    },
+    "mushroom_purple_side_stunned": {
+      "sheet": "mushroom_purple/mushroom_purple_side_stunned.png",
+      "asset": "mushroom_purple",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        8,
+        46,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "fd91c78c520e"
+    },
+    "mushroom_purple_side_death": {
+      "sheet": "mushroom_purple/mushroom_purple_side_death.png",
+      "asset": "mushroom_purple",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        12,
+        12,
+        46,
+        60
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "b0826e046de4"
+    },
+    "mushroom_purple_up_idle": {
+      "sheet": "mushroom_purple/mushroom_purple_up_idle.png",
+      "asset": "mushroom_purple",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        16,
+        50,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "ed2762ace595"
+    },
+    "mushroom_purple_up_hop": {
+      "sheet": "mushroom_purple/mushroom_purple_up_hop.png",
+      "asset": "mushroom_purple",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hop",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        85,
+        90,
+        100,
+        95,
+        85,
+        95,
+        110
+      ],
+      "f0BboxPx": [
+        14,
+        20,
+        52,
+        64
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "8ba8c867a6b5"
+    },
+    "mushroom_purple_up_attack": {
+      "sheet": "mushroom_purple/mushroom_purple_up_attack.png",
+      "asset": "mushroom_purple",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        18,
+        52,
+        62
+      ],
+      "f0SizePx": [
+        38,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "90368d6887cf"
+    },
+    "mushroom_purple_up_hurt": {
+      "sheet": "mushroom_purple/mushroom_purple_up_hurt.png",
+      "asset": "mushroom_purple",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        16,
+        18,
+        50,
+        64
+      ],
+      "f0SizePx": [
+        34,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "37c1a84830c8"
+    },
+    "mushroom_purple_up_stunned": {
+      "sheet": "mushroom_purple/mushroom_purple_up_stunned.png",
+      "asset": "mushroom_purple",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        8,
+        46,
+        62
+      ],
+      "f0SizePx": [
+        34,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "168176d3b2e5"
+    },
+    "mushroom_purple_up_death": {
+      "sheet": "mushroom_purple/mushroom_purple_up_death.png",
+      "asset": "mushroom_purple",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        16,
+        12,
+        50,
+        60
+      ],
+      "f0SizePx": [
+        34,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "4e3396ab98f8"
+    },
+    "eye_down_idle": {
+      "sheet": "eye/eye_down_idle.png",
+      "asset": "eye",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        8,
+        48,
+        56
+      ],
+      "f0SizePx": [
+        32,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "68a432548c12"
+    },
+    "eye_down_walk": {
+      "sheet": "eye/eye_down_walk.png",
+      "asset": "eye",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        16,
+        8,
+        48,
+        54
+      ],
+      "f0SizePx": [
+        32,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "8e7bdf1d7026"
+    },
+    "eye_down_attack": {
+      "sheet": "eye/eye_down_attack.png",
+      "asset": "eye",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        16,
+        8,
+        48,
+        54
+      ],
+      "f0SizePx": [
+        32,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "cf7494ceeec4"
+    },
+    "eye_down_hurt": {
+      "sheet": "eye/eye_down_hurt.png",
+      "asset": "eye",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        16,
+        4,
+        48,
+        50
+      ],
+      "f0SizePx": [
+        32,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "0db284a0bdfc"
+    },
+    "eye_down_stunned": {
+      "sheet": "eye/eye_down_stunned.png",
+      "asset": "eye",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        14,
+        4,
+        46,
+        56
+      ],
+      "f0SizePx": [
+        32,
+        52
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "469b78c05cf0"
+    },
+    "eye_down_death": {
+      "sheet": "eye/eye_down_death.png",
+      "asset": "eye",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        16,
+        6,
+        48,
+        52
+      ],
+      "f0SizePx": [
+        32,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "ce1a8d720aa0"
+    },
+    "eye_side_idle": {
+      "sheet": "eye/eye_side_idle.png",
+      "asset": "eye",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        14,
+        8,
+        46,
+        56
+      ],
+      "f0SizePx": [
+        32,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "857f10b745e2"
+    },
+    "eye_side_walk": {
+      "sheet": "eye/eye_side_walk.png",
+      "asset": "eye",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "walk",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        16,
+        8,
+        48,
+        54
+      ],
+      "f0SizePx": [
+        32,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "933c51f7ad04"
+    },
+    "eye_side_attack": {
+      "sheet": "eye/eye_side_attack.png",
+      "asset": "eye",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        12,
+        8,
+        44,
+        56
+      ],
+      "f0SizePx": [
+        32,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "77f0eb596354"
+    },
+    "eye_side_hurt": {
+      "sheet": "eye/eye_side_hurt.png",
+      "asset": "eye",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        8,
+        12,
+        40,
+        56
+      ],
+      "f0SizePx": [
+        32,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "d5b8618aa9b8"
+    },
+    "eye_side_stunned": {
+      "sheet": "eye/eye_side_stunned.png",
+      "asset": "eye",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        6,
+        44,
+        56
+      ],
+      "f0SizePx": [
+        32,
+        50
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "516e84a63411"
+    },
+    "eye_side_death": {
+      "sheet": "eye/eye_side_death.png",
+      "asset": "eye",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        10,
+        10,
+        42,
+        54
+      ],
+      "f0SizePx": [
+        32,
+        44
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "d7b3b558a918"
+    },
+    "eye_up_idle": {
+      "sheet": "eye/eye_up_idle.png",
+      "asset": "eye",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        16,
+        8,
+        48,
+        56
+      ],
+      "f0SizePx": [
+        32,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "7cb3192b1c3d"
+    },
+    "eye_up_walk": {
+      "sheet": "eye/eye_up_walk.png",
+      "asset": "eye",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        16,
+        8,
+        48,
+        54
+      ],
+      "f0SizePx": [
+        32,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "b04d58f2506e"
+    },
+    "eye_up_attack": {
+      "sheet": "eye/eye_up_attack.png",
+      "asset": "eye",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        16,
+        8,
+        48,
+        54
+      ],
+      "f0SizePx": [
+        32,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "4713a267a113"
+    },
+    "eye_up_hurt": {
+      "sheet": "eye/eye_up_hurt.png",
+      "asset": "eye",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        16,
+        16,
+        48,
+        62
+      ],
+      "f0SizePx": [
+        32,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "5b73d541ad1f"
+    },
+    "eye_up_stunned": {
+      "sheet": "eye/eye_up_stunned.png",
+      "asset": "eye",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        14,
+        4,
+        46,
+        56
+      ],
+      "f0SizePx": [
+        32,
+        52
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "22d37611977a"
+    },
+    "eye_up_death": {
+      "sheet": "eye/eye_up_death.png",
+      "asset": "eye",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        16,
+        10,
+        48,
+        56
+      ],
+      "f0SizePx": [
+        32,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "2de11c8843b5"
+    },
+    "ghost_down_idle": {
+      "sheet": "ghost/ghost_down_idle.png",
+      "asset": "ghost",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        14,
+        10,
+        52,
+        58
+      ],
+      "f0SizePx": [
+        38,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "b2fa1b6db0cf"
+    },
+    "ghost_down_walk": {
+      "sheet": "ghost/ghost_down_walk.png",
+      "asset": "ghost",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        14,
+        8,
+        52,
+        56
+      ],
+      "f0SizePx": [
+        38,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "c9f2ac8daf6b"
+    },
+    "ghost_down_attack": {
+      "sheet": "ghost/ghost_down_attack.png",
+      "asset": "ghost",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        8,
+        52,
+        56
+      ],
+      "f0SizePx": [
+        38,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "52680a363644"
+    },
+    "ghost_down_hurt": {
+      "sheet": "ghost/ghost_down_hurt.png",
+      "asset": "ghost",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        14,
+        4,
+        52,
+        52
+      ],
+      "f0SizePx": [
+        38,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "64a4a087f0c7"
+    },
+    "ghost_down_stunned": {
+      "sheet": "ghost/ghost_down_stunned.png",
+      "asset": "ghost",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        4,
+        50,
+        58
+      ],
+      "f0SizePx": [
+        38,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "547c8c17a2e3"
+    },
+    "ghost_down_death": {
+      "sheet": "ghost/ghost_down_death.png",
+      "asset": "ghost",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        14,
+        6,
+        52,
+        54
+      ],
+      "f0SizePx": [
+        38,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "4cffdb2875c4"
+    },
+    "ghost_side_idle": {
+      "sheet": "ghost/ghost_side_idle.png",
+      "asset": "ghost",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        14,
+        10,
+        52,
+        58
+      ],
+      "f0SizePx": [
+        38,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "2d78730dd8ca"
+    },
+    "ghost_side_walk": {
+      "sheet": "ghost/ghost_side_walk.png",
+      "asset": "ghost",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "walk",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        14,
+        8,
+        56,
+        56
+      ],
+      "f0SizePx": [
+        42,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "96d2aa40b615"
+    },
+    "ghost_side_attack": {
+      "sheet": "ghost/ghost_side_attack.png",
+      "asset": "ghost",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        10,
+        54,
+        58
+      ],
+      "f0SizePx": [
+        40,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "7f17f8c5412c"
+    },
+    "ghost_side_hurt": {
+      "sheet": "ghost/ghost_side_hurt.png",
+      "asset": "ghost",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        6,
+        10,
+        44,
+        58
+      ],
+      "f0SizePx": [
+        38,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "a64640eacf5d"
+    },
+    "ghost_side_stunned": {
+      "sheet": "ghost/ghost_side_stunned.png",
+      "asset": "ghost",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        4,
+        50,
+        58
+      ],
+      "f0SizePx": [
+        38,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "6edcf9eddc86"
+    },
+    "ghost_side_death": {
+      "sheet": "ghost/ghost_side_death.png",
+      "asset": "ghost",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        8,
+        8,
+        46,
+        56
+      ],
+      "f0SizePx": [
+        38,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "adc99a53c3e5"
+    },
+    "ghost_up_idle": {
+      "sheet": "ghost/ghost_up_idle.png",
+      "asset": "ghost",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "f0BboxPx": [
+        14,
+        10,
+        52,
+        58
+      ],
+      "f0SizePx": [
+        38,
+        48
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "66b776410792"
+    },
+    "ghost_up_walk": {
+      "sheet": "ghost/ghost_up_walk.png",
+      "asset": "ghost",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95,
+        95
+      ],
+      "f0BboxPx": [
+        14,
+        8,
+        52,
+        58
+      ],
+      "f0SizePx": [
+        38,
+        50
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "bdab5ed77c14"
+    },
+    "ghost_up_attack": {
+      "sheet": "ghost/ghost_up_attack.png",
+      "asset": "ghost",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "attack",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        90,
+        90,
+        85,
+        160,
+        140,
+        100,
+        90,
+        90
+      ],
+      "f0BboxPx": [
+        14,
+        12,
+        52,
+        58
+      ],
+      "f0SizePx": [
+        38,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "f24b50d002e5"
+    },
+    "ghost_up_hurt": {
+      "sheet": "ghost/ghost_up_hurt.png",
+      "asset": "ghost",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "hurt",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        85,
+        85,
+        90,
+        90,
+        95,
+        95,
+        100,
+        100
+      ],
+      "f0BboxPx": [
+        14,
+        16,
+        52,
+        62
+      ],
+      "f0SizePx": [
+        38,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "02302bf44ff0"
+    },
+    "ghost_up_stunned": {
+      "sheet": "ghost/ghost_up_stunned.png",
+      "asset": "ghost",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "stunned",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 4,
+      "frameDurationsMs": [
+        140,
+        140,
+        140,
+        140
+      ],
+      "f0BboxPx": [
+        12,
+        4,
+        50,
+        58
+      ],
+      "f0SizePx": [
+        38,
+        54
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "8a9a52b41ea5"
+    },
+    "ghost_up_death": {
+      "sheet": "ghost/ghost_up_death.png",
+      "asset": "ghost",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "death",
+      "w": 64,
+      "h": 64,
+      "logicalW": 32,
+      "logicalH": 32,
+      "frameCount": 8,
+      "frameDurationsMs": [
+        100,
+        110,
+        115,
+        120,
+        140,
+        160,
+        180,
+        240
+      ],
+      "f0BboxPx": [
+        14,
+        10,
+        52,
+        56
+      ],
+      "f0SizePx": [
+        38,
+        46
+      ],
+      "non_2x2_mismatches": 0,
+      "binary_alpha": true,
+      "sha12": "99cef25eaa83"
+    }
+  }
+}

@@ -37,3 +37,15 @@ Tài liệu này ghi lại các thông báo chuyển giao, thay đổi hợp đ�
 - **Gửi tới:** Nguyễn Công Huy (TV2)
 - **Nội dung:** Mình đã hoàn tất 7/7 kiểu AI và lõi chiến đấu (`CombatResolver.cs`, `StatusEffect.cs`, `ReactionResolver.cs`). Hệ thống phản ứng nguyên tố sẽ bắn [ReactionTriggeredEvent.cs](file:///d:/project/projectOOPnew/src/Game.Core/Combat/ReactionTriggeredEvent.cs) lên `GameEventBus`: đặc biệt với `Solidify` (tạm biến `Lava` thành `Basalt` trong `5.0s`), `Extinguish` (khói `2.0s`), và `Electrocute` (danh sách `AffectedTiles` cụm nước), phân hệ World/FX của bạn chỉ cần subscribe sự kiện này là tích hợp đồng bộ được ngay.
 - **Hạn cần khớp:** Mốc M2–M3.
+
+
+### [2026-11-29][Đình Huy] Chốt chính thức hệ sinh thái Assets 2x2 (LOCKED) bàn giao tích hợp M3
+- **Gửi tới:** Nguyễn Công Huy (TV2)
+- **Nội dung:** Đã kiểm toán và khóa (`LOCKED`) toàn bộ bộ tài nguyên `2x2` tại [ASSET_MASTER_MANIFEST.json](file:///d:/project/projectOOPnew/assets_src/ASSET_MASTER_MANIFEST.json) kèm checksum SHA-256 (`598` sheets / `4.441` frames Thực thể-VFX, `736` PNGs Môi trường-Props-Biome, `106` entries Voxel base, `25` Raven `32x32`, `29` Audio CC0, `1` Font tiếng Việt `VT323-Regular.ttf`, `0` `non_2x2`, `0` frame đơ). Phân hệ World/UI (`TilemapView`, Shop, Inventory, `AudioManager`) nạp trực tiếp từ `_staging_environment_2x2/` (`blob47` + `6` gói Biome), `voxel-dungeon-pack-full/ui/`, `raven_curated_map.json`, `_audio_cc0/` và `_fonts_ofl/` mà không đụng bất kỳ file gốc hay `src/Game.Core/`.
+- **Hạn cần khớp:** Mốc M3.
+
+
+### [2026-11-29][Đình Huy] Hoàn tất 100% M2 Core TV1 (GameLoop 60Hz, RuleEngine, Boss/Mimic) & ISpriteFrameProvider
+- **Gửi tới:** Nguyễn Công Huy (TV2)
+- **Nội dung:** Đã hoàn thiện trọn bộ phần M2 Core của TV1: [IInputProvider.cs](file:///d:/project/projectOOPnew/src/Game.Core/Contracts/IInputProvider.cs), [BossEnemy.cs](file:///d:/project/projectOOPnew/src/Game.Core/Entities/BossEnemy.cs), [MimicEnemy.cs](file:///d:/project/projectOOPnew/src/Game.Core/Entities/MimicEnemy.cs), [RuleEngine.cs](file:///d:/project/projectOOPnew/src/Game.Core/Loop/RuleEngine.cs), [GameLoop.cs](file:///d:/project/projectOOPnew/src/Game.Core/Loop/GameLoop.cs), `PlayerCommands.cs`, và mở M3 bằng [ISpriteFrameProvider.cs](file:///d:/project/projectOOPnew/src/Game.Presentation/CombatViews/ISpriteFrameProvider.cs) (`128/128` test cases NUnit PASS). Khi xong phần `Floor : ITileQuery`, bạn chỉ cần tiêm `Floor` và `UnityInputAdapter` vào `GameLoop` qua `GameBootstrap` là chạy trọn vẹn Fixed Timestep 60Hz. Lưu ý `GameLoop` có bắn `RunEndedEvent` (`IsVictory`, `FinalScore`, ...) lên `GameEventBus` để bên `HighScoreBoard`/`ScreenManager` bắt trực tiếp!
+- **Hạn cần khớp:** Mốc M3.

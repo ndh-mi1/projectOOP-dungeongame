@@ -1,0 +1,227 @@
+{
+  "license": "CC0 1.0 Universal (Self-authored Python Chiptune Synth for Crystal Depths)",
+  "bgm": {
+    "bgm_crypt.ogg": {
+      "path": "bgm/bgm_crypt.ogg",
+      "durationSec": 21.333,
+      "loop": true
+    },
+    "bgm_fungal.ogg": {
+      "path": "bgm/bgm_fungal.ogg",
+      "durationSec": 19.2,
+      "loop": true
+    },
+    "bgm_forge.ogg": {
+      "path": "bgm/bgm_forge.ogg",
+      "durationSec": 16.0,
+      "loop": true
+    },
+    "bgm_boss.ogg": {
+      "path": "bgm/bgm_boss.ogg",
+      "durationSec": 13.714,
+      "loop": true
+    }
+  },
+  "sfx": {
+    "sfx_sword_slash.wav": {
+      "path": "sfx/sfx_sword_slash.wav",
+      "durationSec": 0.18,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Vung kiem chem nhe"
+    },
+    "sfx_slash_hit.wav": {
+      "path": "sfx/sfx_slash_hit.wav",
+      "durationSec": 0.16,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Chem trung quai"
+    },
+    "sfx_blunt_hit.wav": {
+      "path": "sfx/sfx_blunt_hit.wav",
+      "durationSec": 0.2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Bua go va cham"
+    },
+    "sfx_heavy_impact.wav": {
+      "path": "sfx/sfx_heavy_impact.wav",
+      "durationSec": 0.28,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Bua chi mang + day lui"
+    },
+    "sfx_bow_shot.wav": {
+      "path": "sfx/sfx_bow_shot.wav",
+      "durationSec": 0.16,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.823,
+      "desc": "Ban cung ten"
+    },
+    "sfx_player_hurt.wav": {
+      "path": "sfx/sfx_player_hurt.wav",
+      "durationSec": 0.22,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Nguoi choi dinh don"
+    },
+    "sfx_enemy_death.wav": {
+      "path": "sfx/sfx_enemy_death.wav",
+      "durationSec": 0.35,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Quai vat tu tran"
+    },
+    "sfx_dash_whoosh.wav": {
+      "path": "sfx/sfx_dash_whoosh.wav",
+      "durationSec": 0.22,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.764,
+      "desc": "Luot ne gio Dash"
+    },
+    "sfx_fireball_cast.wav": {
+      "path": "sfx/sfx_fireball_cast.wav",
+      "durationSec": 0.28,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Phong cau lua"
+    },
+    "sfx_explosion_boom.wav": {
+      "path": "sfx/sfx_explosion_boom.wav",
+      "durationSec": 0.48,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.605,
+      "desc": "No cau lua"
+    },
+    "sfx_boom.wav": {
+      "path": "sfx/sfx_boom.wav",
+      "durationSec": 0.46,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.622,
+      "desc": "No phan ung Doc Hoa R4"
+    },
+    "sfx_frost_cast.wav": {
+      "path": "sfx/sfx_frost_cast.wav",
+      "durationSec": 0.34,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.724,
+      "desc": "Thi trien Bang Suong"
+    },
+    "sfx_ice_break.wav": {
+      "path": "sfx/sfx_ice_break.wav",
+      "durationSec": 0.26,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Pha bang chi mang R3 Shatter"
+    },
+    "sfx_lightning.wav": {
+      "path": "sfx/sfx_lightning.wav",
+      "durationSec": 0.32,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Tia set lien hoan"
+    },
+    "sfx_lightning_zap.wav": {
+      "path": "sfx/sfx_lightning_zap.wav",
+      "durationSec": 0.3,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Tia set giat trung dich"
+    },
+    "sfx_zap.wav": {
+      "path": "sfx/sfx_zap.wav",
+      "durationSec": 0.28,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Thuy dien kich R2"
+    },
+    "sfx_hiss.wav": {
+      "path": "sfx/sfx_hiss.wav",
+      "durationSec": 0.38,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Dap hoa boc khoi R1"
+    },
+    "sfx_steam.wav": {
+      "path": "sfx/sfx_steam.wav",
+      "durationSec": 0.42,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Hoa da dung nham boc hoi R5"
+    },
+    "sfx_footstep.wav": {
+      "path": "sfx/sfx_footstep.wav",
+      "durationSec": 0.09,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.701,
+      "desc": "Buoc chan tren gach da"
+    },
+    "sfx_pickup.wav": {
+      "path": "sfx/sfx_pickup.wav",
+      "durationSec": 0.22,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Nhat vat pham / thuoc"
+    },
+    "sfx_coin_pickup.wav": {
+      "path": "sfx/sfx_coin_pickup.wav",
+      "durationSec": 0.2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Nhat vang / ngoc"
+    },
+    "sfx_chest_open.wav": {
+      "path": "sfx/sfx_chest_open.wav",
+      "durationSec": 0.45,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Mo ruong bau"
+    },
+    "sfx_door_open.wav": {
+      "path": "sfx/sfx_door_open.wav",
+      "durationSec": 0.35,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.753,
+      "desc": "Mo cua ham nguc / cong sat"
+    },
+    "sfx_button_click.wav": {
+      "path": "sfx/sfx_button_click.wav",
+      "durationSec": 0.07,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Bam nut UI"
+    },
+    "sfx_teleport.wav": {
+      "path": "sfx/sfx_teleport.wav",
+      "durationSec": 0.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "peak": 0.84,
+      "desc": "Dich chuyen cong tang / scroll"
+    }
+  }
+}

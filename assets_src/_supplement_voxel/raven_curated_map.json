@@ -1,0 +1,137 @@
+{
+  "sourcePack": "raven-fantasy-icons/Free - Raven Fantasy Icons/Separated Files/32x32",
+  "styleVerified": "strict_2x2_cluster_match_with_voxel_items",
+  "activeSkills": {
+    "Fireball": {
+      "id": "fb763",
+      "file": "fb763.png",
+      "desc": "Cau Lua (Fireball meteor)"
+    },
+    "FrostNova": {
+      "id": "fb787",
+      "file": "fb787.png",
+      "desc": "Bang Suong (Frost Nova burst)"
+    },
+    "LightningChain": {
+      "id": "fb1035",
+      "file": "fb1035.png",
+      "desc": "Tia Set Lien Hoan (Chain Lightning)"
+    },
+    "Dash": {
+      "id": "fb888",
+      "file": "fb888.png",
+      "desc": "Luot Ne Gio (Wind Dash silhouette)"
+    },
+    "ShieldBubble": {
+      "id": "fb856",
+      "file": "fb856.png",
+      "desc": "Khien Nang Luong (Arcane Shield Bubble)"
+    }
+  },
+  "statusEffects": {
+    "Burn": {
+      "id": "fb693",
+      "file": "fb693.png",
+      "desc": "Trang thai Thieu dot"
+    },
+    "Freeze": {
+      "id": "fb694",
+      "file": "fb694.png",
+      "desc": "Trang thai Dong bang"
+    },
+    "Poison": {
+      "id": "fb697",
+      "file": "fb697.png",
+      "desc": "Trang thai Doc"
+    },
+    "Stunned": {
+      "id": "fb687",
+      "file": "fb687.png",
+      "desc": "Trang thai Choang (ZZZ)"
+    },
+    "Regen": {
+      "id": "fb670",
+      "file": "fb670.png",
+      "desc": "Trang thai Hoi phuc"
+    }
+  },
+  "elementalReactions": {
+    "R1_Extinguish": {
+      "id": "fb792",
+      "file": "fb792.png",
+      "desc": "Dap Hoa (Khoi trang)"
+    },
+    "R2_Electrocute": {
+      "id": "fb1029",
+      "file": "fb1029.png",
+      "desc": "Thuy Dien Kich"
+    },
+    "R3_Shatter": {
+      "id": "fb1014",
+      "file": "fb1014.png",
+      "desc": "Bang Toai"
+    },
+    "R4_Combustion": {
+      "id": "fb767",
+      "file": "fb767.png",
+      "desc": "Doc Hoa No"
+    },
+    "R5_Solidify": {
+      "id": "fb314",
+      "file": "fb314.png",
+      "desc": "Hoa Da Dung Nham"
+    }
+  },
+  "extraItemsAndRelics": {
+    "Relic_RingRuby": {
+      "id": "fb129",
+      "file": "fb129.png",
+      "desc": "Nhan Hong Ngoc"
+    },
+    "Relic_RingSilver": {
+      "id": "fb130",
+      "file": "fb130.png",
+      "desc": "Nhan Bac Hoi Mana"
+    },
+    "Relic_AmuletEmerald": {
+      "id": "fb293",
+      "file": "fb293.png",
+      "desc": "Bua Ngoc Luc Bao"
+    },
+    "Relic_AmuletRuby": {
+      "id": "fb294",
+      "file": "fb294.png",
+      "desc": "Bua Hut Mau"
+    },
+    "Book_Fire": {
+      "id": "fb289",
+      "file": "fb289.png",
+      "desc": "Sach Lua"
+    },
+    "Book_Void": {
+      "id": "fb290",
+      "file": "fb290.png",
+      "desc": "Sach Hu Vo"
+    },
+    "Book_Frost": {
+      "id": "fb292",
+      "file": "fb292.png",
+      "desc": "Sach Bang"
+    },
+    "Warhammer_Royal": {
+      "id": "fb1044",
+      "file": "fb1044.png",
+      "desc": "Bua Ta (Shatter)"
+    },
+    "Treasure_Chest": {
+      "id": "fb6",
+      "file": "fb6.png",
+      "desc": "Ruong Bau"
+    },
+    "Key_Golden": {
+      "id": "fb179",
+      "file": "fb179.png",
+      "desc": "Chia Khoa Tang"
+    }
+  }
+}

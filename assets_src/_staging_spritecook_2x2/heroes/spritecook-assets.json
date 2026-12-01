@@ -1,0 +1,141 @@
+{
+  "source": "SpriteCook (gemini-nano-banana-2.1, pixel=true)",
+  "status": "staging_base_stills_only (down/side/up idle f0, non_2x2=0, pending animation frames)",
+  "assets": [
+    {
+      "hero": "knight",
+      "asset_id": "59e8b281-73e6-4c3e-93a0-e4c3d745544d",
+      "views": [
+        {
+          "direction": "down",
+          "file": "knight/knight_down_idle_f0.png",
+          "sha12": "8262c5a53a15",
+          "bodyPx_2x": [
+            34,
+            62
+          ],
+          "canvas": [
+            64,
+            68
+          ]
+        },
+        {
+          "direction": "side",
+          "file": "knight/knight_side_idle_f0.png",
+          "sha12": "4b3fdfeff5d3",
+          "bodyPx_2x": [
+            34,
+            60
+          ],
+          "canvas": [
+            64,
+            68
+          ]
+        },
+        {
+          "direction": "up",
+          "file": "knight/knight_up_idle_f0.png",
+          "sha12": "72562104283a",
+          "bodyPx_2x": [
+            38,
+            60
+          ],
+          "canvas": [
+            64,
+            68
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "mage",
+      "asset_id": "bca1b6b5-0998-4820-9305-b32b86be3ba4",
+      "views": [
+        {
+          "direction": "down",
+          "file": "mage/mage_down_idle_f0.png",
+          "sha12": "016a01aa757d",
+          "bodyPx_2x": [
+            36,
+            72
+          ],
+          "canvas": [
+            64,
+            76
+          ]
+        },
+        {
+          "direction": "side",
+          "file": "mage/mage_side_idle_f0.png",
+          "sha12": "1f7c714186ca",
+          "bodyPx_2x": [
+            34,
+            72
+          ],
+          "canvas": [
+            64,
+            76
+          ]
+        },
+        {
+          "direction": "up",
+          "file": "mage/mage_up_idle_f0.png",
+          "sha12": "f9dac618f5a4",
+          "bodyPx_2x": [
+            36,
+            72
+          ],
+          "canvas": [
+            64,
+            76
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "dark_knight",
+      "asset_id": "72d2d019-129f-499d-92bd-3ec4bc2f5393",
+      "views": [
+        {
+          "direction": "down",
+          "file": "dark_knight/dark_knight_down_idle_f0.png",
+          "sha12": "95f56ad8398f",
+          "bodyPx_2x": [
+            40,
+            58
+          ],
+          "canvas": [
+            64,
+            68
+          ]
+        },
+        {
+          "direction": "side",
+          "file": "dark_knight/dark_knight_side_idle_f0.png",
+          "sha12": "126ba137d39a",
+          "bodyPx_2x": [
+            32,
+            58
+          ],
+          "canvas": [
+            64,
+            68
+          ]
+        },
+        {
+          "direction": "up",
+          "file": "dark_knight/dark_knight_up_idle_f0.png",
+          "sha12": "f0ef1301a8b2",
+          "bodyPx_2x": [
+            38,
+            58
+          ],
+          "canvas": [
+            64,
+            68
+          ]
+        }
+      ]
+    }
+  ]
+}
