@@ -1,0 +1,415 @@
+{
+  "styleRule": "strict_2x2_superpixel_voxel_palette",
+  "non_2x2_mismatches": 0,
+  "notes": "Cac sprite bo sung tu sinh tren luoi 2x2 va bang mau voxel-dungeon-pack-full; giu tach biet tai _supplement_voxel/ truoc khi dua vao Assets/",
+  "sprites": {
+    "merchant_down_idle": {
+      "path": "creatures/merchant_down_idle.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "sha12": "ea13b82a21b7"
+    },
+    "altar_broken": {
+      "path": "props/altar_broken.png",
+      "frameSize": [
+        96,
+        64
+      ],
+      "frames": 4,
+      "sha12": "e831a9b014df"
+    },
+    "wall_dart_shooter": {
+      "path": "environment/wall_dart_shooter.png",
+      "frameSize": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "sha12": "4698e0565090"
+    },
+    "axe_spin_play": {
+      "path": "fx/axe_spin_play.png",
+      "frameSize": [
+        96,
+        96
+      ],
+      "frames": 6,
+      "sha12": "2819fc15f565"
+    },
+    "telegraph_ring_play": {
+      "path": "fx/telegraph_ring_play.png",
+      "frameSize": [
+        128,
+        128
+      ],
+      "frames": 6,
+      "sha12": "8b340c1c0990"
+    },
+    "cracked_ground_play": {
+      "path": "fx/cracked_ground_play.png",
+      "frameSize": [
+        112,
+        112
+      ],
+      "frames": 6,
+      "sha12": "59ceefe21547"
+    },
+    "sword_wave_play": {
+      "path": "fx/sword_wave_play.png",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "sha12": "cebd90ea91b5"
+    },
+    "crystal_shard_blue": {
+      "path": "loot/crystal_shard_blue.png",
+      "frameSize": [
+        32,
+        32
+      ],
+      "frames": 8,
+      "sha12": "8bfc89e3cc21"
+    },
+    "crystal_shard_crimson": {
+      "path": "loot/crystal_shard_crimson.png",
+      "frameSize": [
+        32,
+        32
+      ],
+      "frames": 8,
+      "sha12": "db068ff3087e"
+    },
+    "crystal_shard_violet": {
+      "path": "loot/crystal_shard_violet.png",
+      "frameSize": [
+        32,
+        32
+      ],
+      "frames": 8,
+      "sha12": "59fd83768a86"
+    },
+    "merchant_side_idle": {
+      "path": "creatures/merchant_side_idle.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "idle",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "sha12": "6b33d73bbf84"
+    },
+    "merchant_up_idle": {
+      "path": "creatures/merchant_up_idle.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "idle",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ],
+      "sha12": "9f1be5556729"
+    },
+    "merchant_down_walk": {
+      "path": "creatures/merchant_down_walk.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 8,
+      "frameDurationsMs": [
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105
+      ],
+      "sha12": "2de6c73c2193"
+    },
+    "merchant_side_walk": {
+      "path": "creatures/merchant_side_walk.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "walk",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 8,
+      "frameDurationsMs": [
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105
+      ],
+      "sha12": "f1fdc4f39c3e"
+    },
+    "merchant_up_walk": {
+      "path": "creatures/merchant_up_walk.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "walk",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 8,
+      "frameDurationsMs": [
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105
+      ],
+      "sha12": "45d2560c4976"
+    },
+    "basalt_floor": {
+      "path": "environment/basalt_floor.png",
+      "frameSize": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "sha12": "a121be8d2067"
+    },
+    "title_banner": {
+      "path": "ui/title_banner.png",
+      "frameSize": [
+        256,
+        128
+      ],
+      "frames": 4,
+      "sha12": "43b3a528560b"
+    },
+    "victory_altar_emblem": {
+      "path": "ui/victory_altar_emblem.png",
+      "frameSize": [
+        96,
+        96
+      ],
+      "frames": 1,
+      "sha12": "074b9c8e6414"
+    },
+    "stun_stars_play": {
+      "path": "fx/stun_stars_play.png",
+      "frameSize": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "sha12": "5458e46557fc"
+    },
+    "burn_flame_play": {
+      "path": "fx/burn_flame_play.png",
+      "frameSize": [
+        48,
+        48
+      ],
+      "frames": 6,
+      "sha12": "a33615e331c7"
+    },
+    "freeze_crystal_play": {
+      "path": "fx/freeze_crystal_play.png",
+      "frameSize": [
+        48,
+        48
+      ],
+      "frames": 6,
+      "sha12": "0e4356ec48c1"
+    },
+    "poison_drip_play": {
+      "path": "fx/poison_drip_play.png",
+      "frameSize": [
+        48,
+        48
+      ],
+      "frames": 6,
+      "sha12": "4b00134f4533"
+    },
+    "merchant_down_greet_trade": {
+      "path": "creatures/merchant_down_greet_trade.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "greet_trade",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 8,
+      "frameDurationsMs": [
+        100,
+        95,
+        110,
+        140,
+        140,
+        120,
+        100,
+        100
+      ],
+      "sha12": "db39e2624b19"
+    },
+    "merchant_down_deal_complete": {
+      "path": "creatures/merchant_down_deal_complete.png",
+      "facing": "down",
+      "mirrorForLeft": false,
+      "animation": "deal_complete",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "frameDurationsMs": [
+        85,
+        90,
+        105,
+        115,
+        100,
+        95
+      ],
+      "sha12": "e90b972bc4a7"
+    },
+    "merchant_side_greet_trade": {
+      "path": "creatures/merchant_side_greet_trade.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "greet_trade",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 8,
+      "frameDurationsMs": [
+        100,
+        95,
+        110,
+        140,
+        140,
+        120,
+        100,
+        100
+      ],
+      "sha12": "9ed9f0f0b029"
+    },
+    "merchant_side_deal_complete": {
+      "path": "creatures/merchant_side_deal_complete.png",
+      "facing": "side",
+      "mirrorForLeft": true,
+      "animation": "deal_complete",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "frameDurationsMs": [
+        85,
+        90,
+        105,
+        115,
+        100,
+        95
+      ],
+      "sha12": "5265c9916170"
+    },
+    "merchant_up_greet_trade": {
+      "path": "creatures/merchant_up_greet_trade.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "greet_trade",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 8,
+      "frameDurationsMs": [
+        100,
+        95,
+        110,
+        140,
+        140,
+        120,
+        100,
+        100
+      ],
+      "sha12": "ab4c54c58f9f"
+    },
+    "merchant_up_deal_complete": {
+      "path": "creatures/merchant_up_deal_complete.png",
+      "facing": "up",
+      "mirrorForLeft": false,
+      "animation": "deal_complete",
+      "frameSize": [
+        80,
+        80
+      ],
+      "frames": 6,
+      "frameDurationsMs": [
+        85,
+        90,
+        105,
+        115,
+        100,
+        95
+      ],
+      "sha12": "be61e3985d52"
+    }
+  },
+  "ravenCatalog": [
+    "raven_32_part1_fb1_560.png",
+    "raven_32_part2_fb561_1120.png",
+    "raven_32_part3_fb1121_1680.png",
+    "raven_32_part4_fb1681_2192.png"
+  ]
+}

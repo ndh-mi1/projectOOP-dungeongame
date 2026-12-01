@@ -1,9 +1,9 @@
 # ẢNH CHỤP NGỮ CẢNH DỰ ÁN (PROJECT CONTEXT SNAPSHOT)
-<!-- Cập nhật lần cuối: 2026-11-19 | Cập nhật bởi: Khởi tạo hạ tầng | Sở hữu: Cả hai -->
+<!-- Cập nhật lần cuối: 2026-12-01 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P4 (Implementation - Giai đoạn 1: Core & AI Headless) | **Trạng thái:** in_progress (98 Unit Tests / 103 test cases PASS 100%, 28 lớp/kiểu Core trong 39 tệp sạch)
-- **Mốc kiểm tra:** M2 (Đang hoàn tất TV1 — Đủ 7/7 kiểu AI, 3/3 thuật toán, GoF State/Strategy/Observer, `CombatResolver`, `StatusEffect`, và 5 Phản ứng nguyên tố `ReactionResolver`).
+- **Phase hiện tại:** P4 (Implementation - **M2 Core TV1+TV2 World Hợp Nhất** + **M3 Presentation TV1 Hoàn Thiện** + Assets `LOCKED`) | **Trạng thái:** in_progress (**`158/158` test cases NUnit PASS**: `150` Core+Integration trong `228ms` + `8` Presentation trong `447ms`; `check-core-purity` `0` lỗi/`54` tệp, `check-code-smells` `0` lỗi/`61` tệp).
+- **Mốc kiểm tra:** TV1 đã merge sạch `origin/main` (chứa PR #1 & PR #2 phân hệ `World/` của TV2), xác minh tích hợp TV1↔TV2 qua `WorldCombatIntegrationTests` (`5` test) và hoàn thiện 4 adapter M3 (`PlayerInputAdapter`, `ActorView`, `CombatHudView`, `AtlasAnimationBuilder`).
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)
@@ -15,7 +15,7 @@
 6. GoF Patterns: Strategy (`IEnemyAI`, `IAttackPattern`), State (`ActorState`), Observer (`GameEventBus`), Decorator (`WeaponDecorator`), Factory Method (`LootFactory`).
 7. Bổ trợ: Flyweight (`TileKind` chia sẻ 1 instance/loại ô), Command (`IPlayerCommand`).
 8. Cấu hình & Chỉ số: Dữ liệu hóa 100% bằng JSON nạp từ `StreamingAssets/Data/`, ném ngoại lệ tùy biến khi hỏng file.
-9. Đồ họa & UI: Đồng nhất hệ tọa độ PPU 32, Point filter, bộ 6 asset tích hợp qua Adapter `ISpriteFrameProvider`.
+9. Đồ họa & UI: Rule cứng **đồng nhất style** (`voxel-dungeon-pack-full` lưới `2x2` chủ đạo + `raven-fantasy-icons` `32x32`); không ghép nhân vật/unit lệch nét từ TinyRPG/TinySwords/FreeChar/2DPixelV2; `_staging_hd/heroes/` thay đồng bộ sau.
 10. Điểm khởi động duy nhất (Composition Root): `GameBootstrap.cs` viết theo cơ chế `partial class`.
 
 ## 3. LỆNH THỰC THI (BUILD / TEST COMMANDS)
@@ -29,7 +29,7 @@
 ## 4. 5 QUYẾT ĐỊNH THIẾT KẾ GẦN NHẤT (ADR)
 1. [ADR-0001: Khởi tạo Hạ tầng Ngữ cảnh và Phân quyền Không Xung đột](file:///d:/project/projectOOPnew/docs/adr/0001-agent-workspace.md) (Trạng thái: Accepted).
 2. [Quyết định chốt Scope 10 PCU](file:///d:/project/projectOOPnew/docs/plan/99_OPEN_QUESTIONS.md): Cam kết đủ 10 PCUs, 8 vật phẩm, 7 AI.
-3. [Quyết định chuẩn hóa PPU 32](file:///d:/project/projectOOPnew/docs/ref/asset_coordination_guide.md): Cố định PPU 32 cho toàn bộ 6 bộ asset.
+3. [Quyết định chuẩn hóa PPU 32](file:///d:/project/projectOOPnew/docs/ref/asset_coordination_guide.md): Cố định PPU 32 cho hướng phối 6 bộ asset lấy `voxel-dungeon-pack-full` làm chủ đạo; `_staging_hd/heroes/` giữ dự phòng thay thế sau.
 4. [Quyết định giao tiếp phi kết nối](file:///d:/project/projectOOPnew/docs/plan/06_MODULE_DECOUPLING_GUIDE.md): Dùng `ITileQuery` & `IGameEventBus` để cô lập module Đình Huy & Công Huy.
 5. [Quyết định tiền tố Git Commit](file:///d:/project/projectOOPnew/docs/plan/04_TEST_QA_GIT_PLAN.md): Bắt buộc dùng `[Đình Huy]:` và `[Công Huy]:`.
 
@@ -39,6 +39,5 @@
 - **R3 (Kỷ luật Git Blame):** Phải phân bố commit ngay từ Tuần 1, không dồn việc vào cuối kỳ.
 
 ## 6. VIỆC DANG DỞ (NEXT ACTIONS)
-- Hoàn thành 7/7 AI & Combat Core (M2): Đã cài đặt xong `FlitAI`, `AmbushAI`, `ChargeAI`, `SlamAI`, `CombatResolver`, `StatusEffect` (`Burn`, `Poison`, `Freeze`, `Regen`), `ReactionResolver` (5 phản ứng R1–R5), tổng 103/103 test cases PASS trong 175ms.
-- Bước tiếp theo của Đình Huy (TV1): Cài đặt `GameLoop` 60Hz fixed timestep và `RuleEngine` trong `src/Game.Core/Loop/` để khép kín toàn bộ tầng Core Headless TV1.
-- Hướng tới Mốc M3: Viết tool Editor `AtlasAnimationBuilder` và Adapter `ActorView`/`PlayerInputAdapter`/`CombatHudView` nhìn thấy trên Unity Scene.
+- TV1 đã hoàn thiện M2 Core + M3 Presentation Adapters (`PlayerInputAdapter`, `ActorView`, `CombatHudView`, `AtlasAnimationBuilder`) và xác minh tích hợp sạch với `World/` (`Floor : ITileQuery`, `DungeonGenerator`, `Blob47Autotiler`) của TV2 (**`158/158` PASS**).
+- Bước tiếp theo (M4 Integration & P5): Mở PR gộp `feat/tv1-core-combat-ai` vào `main` (đồng bộ `dev`); TV2 hoàn thiện `Items`/`Inventory`/`LootRoller`, `JsonSaveStorage` và `TilemapView`; dựng `GameBootstrap.cs` + Unity Scene `DungeonRun.unity`.

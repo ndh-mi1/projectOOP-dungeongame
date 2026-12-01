@@ -11,6 +11,7 @@ Bộ nhớ dài hạn được lưu trữ theo các nhóm chủ đề riêng bi�
 - [fact] Định mức sàn Checklist K69 đòi 7 PCU, nhóm làm 10 PCU — facts.md#pcu-scope — 2026-11-19
 - [fact] Quy ước tiền tố commit [Đình Huy]: và [Công Huy]: — facts.md#commit-prefix — 2026-11-19
 - [fact] Tích hợp MCP Server PixelLab AI Toolkit vẽ asset 32x32 — facts.md#pixellab-mcp — 2026-11-19
+- [fact] Bộ Assets 2x2 đã CHỐT (LOCKED) cho M3 tại ASSET_MASTER_MANIFEST.json — facts.md — 2026-11-29
 
 ## 2. BÀI HỌC KINH NGHIỆM TỪ GỐC RỄ (LESSONS)
 - [lesson] Tránh xung đột YAML bằng cách phân chia Scene và Prefab riêng — lessons.md#yaml-conflicts — 2026-11-19
