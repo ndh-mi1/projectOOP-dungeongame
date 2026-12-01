@@ -1,9 +1,9 @@
 # ẢNH CHỤP NGỮ CẢNH DỰ ÁN (PROJECT CONTEXT SNAPSHOT)
-<!-- Cập nhật lần cuối: 2026-11-29 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
+<!-- Cập nhật lần cuối: 2026-12-01 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P4 (Implementation - **M2 Core Hoàn Thiện 100%** + Bắt Đầu **M3 Presentation (`ISpriteFrameProvider`)** + Assets `LOCKED`) | **Trạng thái:** in_progress (**`128/128` test cases NUnit PASS trong `259ms`**, `Game.Core` + `Game.Presentation` build sạch `netstandard2.1` `0` lỗi; bộ tài nguyên đã **CHỐT (`LOCKED`)** tại [ASSET_MASTER_MANIFEST.json](file:///d:/project/projectOOPnew/assets_src/ASSET_MASTER_MANIFEST.json): **598 tệp / 4.441 frames** Thực thể/VFX + **736 PNG** Môi trường/Props/Biome + **106** Voxel base + **25** Raven + **29** Audio CC0 + **1** Font Việt `VT323`, `non_2x2 = 0`, `0` frame đơ).
-- **Mốc kiểm tra:** TV1 hoàn tất **100% Mốc M2 Core** (`IInputProvider`, `BossEnemy`, `MimicEnemy`, `IPlayerCommand`, `RuleEngine`, `GameLoop` 60Hz) và mở **M3** với hợp đồng `ISpriteFrameProvider` (`src/Game.Presentation/CombatViews/`), sẵn sàng PR gộp vào `dev` cho TV2.
+- **Phase hiện tại:** P4 (Implementation - **M2 Core TV1+TV2 World Hợp Nhất** + **M3 Presentation TV1 Hoàn Thiện** + Assets `LOCKED`) | **Trạng thái:** in_progress (**`158/158` test cases NUnit PASS**: `150` Core+Integration trong `228ms` + `8` Presentation trong `447ms`; `check-core-purity` `0` lỗi/`54` tệp, `check-code-smells` `0` lỗi/`61` tệp).
+- **Mốc kiểm tra:** TV1 đã merge sạch `origin/main` (chứa PR #1 & PR #2 phân hệ `World/` của TV2), xác minh tích hợp TV1↔TV2 qua `WorldCombatIntegrationTests` (`5` test) và hoàn thiện 4 adapter M3 (`PlayerInputAdapter`, `ActorView`, `CombatHudView`, `AtlasAnimationBuilder`).
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)
@@ -39,5 +39,5 @@
 - **R3 (Kỷ luật Git Blame):** Phải phân bố commit ngay từ Tuần 1, không dồn việc vào cuối kỳ.
 
 ## 6. VIỆC DANG DỞ (NEXT ACTIONS)
-- Đã hoàn thiện `GameLoop` 60Hz, `RuleEngine`, `BossEnemy`, `MimicEnemy`, `IPlayerCommand`, `IInputProvider` (`src/Game.Core/`) và `ISpriteFrameProvider` (`src/Game.Presentation/CombatViews/`); đã **CHỐT (`LOCKED`)** bộ Assets `2x2` tại `ASSET_MASTER_MANIFEST.json`.
-- Bước tiếp theo (M3 Unity Integration & PR sang `dev`): Mở PR từ `feat/tv1-core-combat-ai` vào `dev` để TV2 cài đặt `Floor : ITileQuery`, `TilemapView`, `World/Items/Storage`; tiếp tục dựng `AtlasAnimationBuilder.cs` & `ActorView.cs` nạp từ `ASSET_MASTER_MANIFEST.json`.
+- TV1 đã hoàn thiện M2 Core + M3 Presentation Adapters (`PlayerInputAdapter`, `ActorView`, `CombatHudView`, `AtlasAnimationBuilder`) và xác minh tích hợp sạch với `World/` (`Floor : ITileQuery`, `DungeonGenerator`, `Blob47Autotiler`) của TV2 (**`158/158` PASS**).
+- Bước tiếp theo (M4 Integration & P5): Mở PR gộp `feat/tv1-core-combat-ai` vào `main` (đồng bộ `dev`); TV2 hoàn thiện `Items`/`Inventory`/`LootRoller`, `JsonSaveStorage` và `TilemapView`; dựng `GameBootstrap.cs` + Unity Scene `DungeonRun.unity`.
