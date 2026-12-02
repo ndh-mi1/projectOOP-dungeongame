@@ -1,7 +1,5 @@
-# PHIÊN LÀM VIỆC GẦN NHẤT CỦA NGUYỄN ĐÌNH HUY (TV1)
-<!-- Tệp con trỏ tự động cập nhật bởi /session-end -->
+# CON TRỎ PHIÊN MỚI NHẤT — TV1 (NGUYỄN ĐÌNH HUY)
 
-- **Phiên gần nhất:** [2026-11-29_03.md](file:///d:/project/projectOOPnew/docs/agent/sessions/TV1/2026-11-29_03.md)
-- **Thời gian:** 2026-11-29T01:30:00+07:00
-- **Phase hiện tại:** P4 (Implementation - **HOÀN TẤT M2 CORE + MỞ M3 (`ISpriteFrameProvider`)**)
-- **Trạng thái:** Đủ toàn bộ `GameLoop` 60Hz, `RuleEngine` (`R-08..R-19`), `IPlayerCommand`, `IInputProvider`, `BossEnemy`, `MimicEnemy` (`Game.Core`) và `ISpriteFrameProvider` (`Game.Presentation`); biên dịch `netstandard2.1` `0` lỗi và **`128/128` test cases NUnit PASS (`259ms`)**.
+- **Phiên gần nhất:** [2026-12-02_01.md](file:///d:/project/projectOOPnew/docs/agent/sessions/TV1/2026-12-02_01.md)
+- **Cập nhật lúc:** `2026-12-02T07:17:00+07:00`
+- **Tóm tắt nhanh:** Hoàn thiện W4.16 (`ObjectPool<T>`), W4.18 (`FxPlayer` Game Feel + Pool), `GameBootstrap.Combat.cs` (`partial class`) và Cross-Module LSP Tests (`WeaponDecorator` TV2 ↔ `CombatResolver` TV1); **`186/186` PASS**, `0` lỗi purity (`66` tệp)/smells (`75` tệp).
