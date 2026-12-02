@@ -68,6 +68,9 @@ namespace Game.Core.Items
             context.User.Heal(HealAmount);
             return true;
         }
+
+        public override ItemDescriptor Describe() =>
+            new ItemDescriptor("HealthPotion", Name, Rarity, HealAmount);
     }
 
     /// <summary>
@@ -98,6 +101,9 @@ namespace Game.Core.Items
             context.User.RestoreMana(ManaAmount);
             return true;
         }
+
+        public override ItemDescriptor Describe() =>
+            new ItemDescriptor("ManaPotion", Name, Rarity, ManaAmount);
     }
 
     /// <summary>

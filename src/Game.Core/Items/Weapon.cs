@@ -69,5 +69,8 @@ namespace Game.Core.Items
 
             return true;
         }
+
+        public override ItemDescriptor Describe() =>
+            new ItemDescriptor("Weapon", Name, Rarity, BaseDamage, (int)DamageType, CritChance, IsBlunt);
     }
 }
