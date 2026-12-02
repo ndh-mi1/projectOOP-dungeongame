@@ -1,9 +1,9 @@
 # ẢNH CHỤP NGỮ CẢNH DỰ ÁN (PROJECT CONTEXT SNAPSHOT)
-<!-- Cập nhật lần cuối: 2026-12-01 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
+<!-- Cập nhật lần cuối: 2026-12-02 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P4 (Implementation - **M2 Core TV1+TV2 World Hợp Nhất** + **M3 Presentation TV1 Hoàn Thiện** + Assets `LOCKED`) | **Trạng thái:** in_progress (**`158/158` test cases NUnit PASS**: `150` Core+Integration trong `228ms` + `8` Presentation trong `447ms`; `check-core-purity` `0` lỗi/`54` tệp, `check-code-smells` `0` lỗi/`61` tệp).
-- **Mốc kiểm tra:** TV1 đã merge sạch `origin/main` (chứa PR #1 & PR #2 phân hệ `World/` của TV2), xác minh tích hợp TV1↔TV2 qua `WorldCombatIntegrationTests` (`5` test) và hoàn thiện 4 adapter M3 (`PlayerInputAdapter`, `ActorView`, `CombatHudView`, `AtlasAnimationBuilder`).
+- **Phase hiện tại:** P4 (Implementation - **TV1 Hoàn Thiện M4–M5 Core/Presentation: `ObjectPool<T>`, `FxPlayer`, `GameBootstrap.Combat`** | PR #1–#4 đã gộp vào `main`/`dev`) | **Trạng thái:** in_progress (**`186/186` test cases NUnit PASS**: `175` Core+World+Items+Integration trong `332ms` + `11` Presentation trong `484ms`; `check-core-purity` `0` lỗi/`66` tệp, `check-code-smells` `0` lỗi/`75` tệp).
+- **Mốc kiểm tra:** TV1 hoàn tất toàn bộ W4.1–W4.18 (gồm `ObjectPool<T>`, `FxPlayer` hit-stop/shake, `GameBootstrap.Combat.cs` `partial class` và LSP Integration Test với `WeaponDecorator` của TV2), sẵn sàng PR #5 và bước sang P5 Unity Scene `DungeonRun.unity`.
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)
@@ -39,5 +39,5 @@
 - **R3 (Kỷ luật Git Blame):** Phải phân bố commit ngay từ Tuần 1, không dồn việc vào cuối kỳ.
 
 ## 6. VIỆC DANG DỞ (NEXT ACTIONS)
-- TV1 đã hoàn thiện M2 Core + M3 Presentation Adapters (`PlayerInputAdapter`, `ActorView`, `CombatHudView`, `AtlasAnimationBuilder`) và xác minh tích hợp sạch với `World/` (`Floor : ITileQuery`, `DungeonGenerator`, `Blob47Autotiler`) của TV2 (**`158/158` PASS**).
-- Bước tiếp theo (M4 Integration & P5): Mở PR gộp `feat/tv1-core-combat-ai` vào `main` (đồng bộ `dev`); TV2 hoàn thiện `Items`/`Inventory`/`LootRoller`, `JsonSaveStorage` và `TilemapView`; dựng `GameBootstrap.cs` + Unity Scene `DungeonRun.unity`.
+- TV1 đã hoàn thiện W4.16 (`ObjectPool<T>`), W4.18 (`FxPlayer`), `GameBootstrap.Combat.cs` (`partial class`) và chứng minh Cross-Module LSP với `WeaponDecorator` của TV2 (**`186/186` PASS**).
+- Bước tiếp theo (M5–M6 & P5): Mở PR #5 gộp `feat/tv1-m4-m5-pool-fx` vào `main`/`dev`; TV2 hoàn thiện `GameBootstrap.World.cs`, `LootFactory`, `JsonSaveStorage`, `TilemapView` & `ScreenManager`; ráp Unity Scene `DungeonRun.unity` để test Clean-room ≤ 3 phút.

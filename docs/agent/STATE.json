@@ -1,6 +1,6 @@
 ﻿{
     "schemaVersion":  1,
-    "updated":  "2026-12-01T10:49:43+07:00",
+    "updated":  "2026-12-02T07:17:06+07:00",
     "planLocked":  true,
     "phase":  "P4",
     "phaseStatus":  "in_progress",
@@ -22,18 +22,18 @@
     "counts":  {
                    "pcu":  0,
                    "uc":  0,
-                   "entityClasses":  38,
-                   "umlClasses":  38,
+                   "entityClasses":  44,
+                   "umlClasses":  44,
                    "algorithms":  3,
                    "aiKinds":  7,
                    "gof":  3,
-                   "unitTests":  138,
+                   "unitTests":  163,
                    "integrationTests":  0,
                    "playtestCases":  0,
                    "bugs":  0,
                    "commits":  {
-                                   "TV1":  31,
-                                   "TV2":  0
+                                   "TV1":  33,
+                                   "TV2":  5
                                },
                    "blamePct":  {
                                     "TV1":  null,
