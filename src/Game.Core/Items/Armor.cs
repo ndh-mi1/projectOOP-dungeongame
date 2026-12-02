@@ -45,5 +45,8 @@ namespace Game.Core.Items
 
             return true;
         }
+
+        public override ItemDescriptor Describe() =>
+            new ItemDescriptor("Armor", Name, Rarity, ArmorValue);
     }
 }
