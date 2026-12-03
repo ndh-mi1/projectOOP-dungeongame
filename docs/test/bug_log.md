@@ -12,8 +12,9 @@
 | **BUG-04** | Khi game đang ở trạng thái `Paused`, lời gọi `Step()` hoặc `TryTriggerVictory()` vẫn làm thay đổi trạng thái lượt chơi. | Thiếu Guard kiểm tra `LifecycleState == GameLifecycleState.Playing` ở các hàm chuyển pha. | Bổ sung Guard `LifecycleState != GameLifecycleState.Playing` tại đầu `GameLoop.Step` và `GameLoop.TryTriggerVictory`. | `CombatPhysicsRegressionTests.BUG04_GameLoop_PausedState_BlocksBothStepAndVictory` | **FIXED & LOCKED** |
 | **BUG-05** | Sau nhiều lần restart hầm ngục dùng chung `GameEventBus`, bộ đếm tiêu diệt quái bị gọi lặp bởi các `GameLoop` cũ. | Quên hủy đăng ký Observer (`Unsubscribe`) khi vòng chơi trước kết thúc. | Triển khai `IDisposable` cho `GameLoop`, `CombatHudView`, `FxPlayer` để gọi `Unsubscribe` triệt để trong `Dispose()`. | `CombatPhysicsRegressionTests.BUG05_GameLoop_DisposedRun_DoesNotDoubleCountEnemyKillsAcrossRestarts` | **FIXED & LOCKED** |
 | **BUG-06** | Khi giáp mục tiêu lớn hơn sát thương gốc (`Armor = 999 > Raw = 5`), sát thương thực bị tụt về `0` vi phạm Luật R-01. | Dùng `Math.Max(0, reduced)` thay vì `Math.Max(MinimumDamage, reduced)` khi `rawDamage > 0`. | Ép biên dưới `MinimumDamage = 1` trong `CombatResolver.CalculateDamage` cho mọi đòn có `rawDamage > 0`. | `CombatPhysicsRegressionTests.BUG06_CombatResolver_MinimumDamageIsAlwaysOne_WhenArmorExceedsRawDamage` | **FIXED & LOCKED** |
+| **BUG-07** | Playtest trên Unity 6 phát hiện quái có thể đi đè/cắt góc lên ô tường trong khi nhân vật bị chặn cứng. | `Enemy.PerformAITurn()` gọi thẳng `Move()` thô và hướng về góc `(X, Y)` thay vì tâm ô `+0.5f` + thiếu quét `CollisionDetector.ResolveTileMovement`. | Nối `CollisionDetector.ResolveTileMovement` (Swept AABB `0.65x0.65`) và căn trục di chuyển về tâm ô trong `Enemy.PerformAITurn()`. | `CombatPhysicsRegressionTests.BUG07_EnemyPerformAITurn_UsesSweptAABB_AndNeverEntersWallTile` | **FIXED & LOCKED** |
 
-*(Lưu ý: BUG-07 & BUG-08 sẽ bổ sung sau khi TV2 hoàn tất Playtest chéo phần `JsonSaveStorage` & Unity Scene `DungeonRun.unity` ở P5).*
+*(Lưu ý: BUG-08 sẽ bổ sung sau khi TV2 hoàn tất Playtest chéo phần `JsonSaveStorage` ở P5).*
 
 ---
 

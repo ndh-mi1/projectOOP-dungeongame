@@ -3,7 +3,7 @@
 <!-- Tiêu chuẩn: Bước 05 PDF v2026 & Tiêu chí 5.1–5.3 Checklist K69 -->
 
 ## 1. TỔNG QUAN PHỦ KIỂM THỬ THỰC TẾ (`2026-12-03`)
-- **Tổng số ca kiểm thử tự động NUnit:** **`194/194` PASS** (`181` Core + World + Items + Integration + Regression; `13` Presentation Adapters + FxPlayer + GameBootstrap + UnityBridge).
+- **Tổng số ca kiểm thử tự động NUnit:** **`195/195` PASS** (`182` Core + World + Items + Integration + Regression; `13` Presentation Adapters + FxPlayer + GameBootstrap + UnityBridge).
 - **Tính thuần khiết `Game.Core`:** `0` dòng `using UnityEngine` / `UnityEditor` (`66` tệp).
 - **Mùi code (`check-code-smells.ps1`):** `0` lỗi, `0` cảnh báo.
 

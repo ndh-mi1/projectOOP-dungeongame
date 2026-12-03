@@ -160,5 +160,37 @@ namespace Game.Core.Tests.Regression
             // Assert
             Assert.That(actualDamage, Is.EqualTo(1), "Rule R-01 requires minimum 1 damage when rawDamage > 0.");
         }
+
+        [Test]
+        public void BUG07_EnemyPerformAITurn_UsesSweptAABB_AndNeverEntersWallTile()
+        {
+            // Arrange — narrow 1-tile corridor surrounded by walls
+            var floor = new Floor(floorNumber: 1, width: 10, height: 10);
+            floor.CarveRect(2, 5, 6, 1, TileKind.Floor);
+            floor.CarveRect(7, 2, 1, 4, TileKind.Floor);
+
+            var player = new RoguePlayer("Hero", 7.5f, 2.5f, maxHealth: 100, baseSpeed: 5.0f, maxMana: 50);
+            var enemy = new Enemy(
+                Guid.NewGuid(),
+                "Corridor Slime",
+                "slime",
+                initialX: 2.5f,
+                initialY: 5.5f,
+                maxHealth: 40,
+                baseSpeed: 6.0f,
+                experienceReward: 20,
+                initialAI: new ChaseAI());
+
+            // Act — run 120 AI ticks around the L-corner
+            for (int i = 0; i < 120; i++)
+            {
+                enemy.PerformAITurn(player, floor, GameLoop.FixedDeltaTime);
+
+                // Assert every single tick stays strictly on walkable floor
+                int cx = (int)Math.Floor(enemy.PositionX);
+                int cy = (int)Math.Floor(enemy.PositionY);
+                Assert.That(floor.IsWalkable(cx, cy), Is.True, $"Enemy entered wall at ({cx}, {cy}) on tick {i}.");
+            }
+        }
     }
 }

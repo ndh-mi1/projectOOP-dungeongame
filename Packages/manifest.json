@@ -1,5 +1,8 @@
 {
   "dependencies": {
+    "com.crystaldepths.core": "file:../src/Game.Core",
+    "com.crystaldepths.infrastructure": "file:../src/Game.Infrastructure",
+    "com.crystaldepths.presentation": "file:../src/Game.Presentation",
     "com.unity.2d.animation": "10.1.1",
     "com.unity.2d.pixel-perfect": "5.0.3",
     "com.unity.2d.sprite": "1.0.0",

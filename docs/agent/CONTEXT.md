@@ -2,8 +2,8 @@
 <!-- Cập nhật lần cuối: 2026-12-03 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P5 (Testing, QA & Packaging — **TV1 Hoàn Thiện 100% P4 + P5 QA: Traceability Matrix, Bug Log, Regression Tests, Mutation Check 3/3 KILLED & Unity 6 Bridge**) | **Trạng thái:** in_progress (**`194/194` test cases NUnit PASS**: `181` Core+World+Items+Integration+Regression + `13` Presentation; `check-core-purity` `0` lỗi/`66` tệp, `check-code-smells` `0` lỗi).
-- **Mốc kiểm tra:** PR #1–#5 đã gộp vào `main`/`dev`; nhánh `feat/tv1-p5-qa-unity-bridge` (PR #6) bổ sung trọn bộ hồ sơ QA (`docs/test/traceability_matrix.md`, `docs/test/bug_log.md`), `6` Regression Tests và `UnityBridge` (`DungeonRunController`, `AtlasAnimationImporter`).
+- **Phase hiện tại:** P5 (Testing, QA & Packaging — **TV1 Hoàn Thiện 100% P4 + P5 QA + Unity 6 Playable Scene `DungeonRun.unity` + PixelLab Map Kit 3 Biome + Fix `BUG-07`**) | **Trạng thái:** in_progress (**`195/195` test cases NUnit PASS**: `182` Core+World+Items+Integration+Regression + `13` Presentation; Mutation Check **`3/3` KILLED**; `check-core-purity` `0/66`, `check-code-smells` `0/77`).
+- **Mốc kiểm tra:** PR #1–#5 đã gộp vào `main`/`dev`; nhánh `feat/tv1-p5-qa-unity-bridge` (PR #6) hoàn tất hồ sơ QA (`traceability_matrix.md`, `bug_log.md` `BUG-01..07`), Unity 6 local UPM packages (`src/*` → `Packages/manifest.json`), PixelLab Map Kit 3 Biome và bản vá Swept AABB cho `Enemy`.
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)
