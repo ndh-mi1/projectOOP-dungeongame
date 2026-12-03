@@ -17,7 +17,8 @@ namespace Game.Core.World
         StairsDown = 4,
         Water = 5,
         Lava = 6,
-        Trap = 7
+        Trap = 7,
+        Basalt = 8
     }
 
     /// <summary>
@@ -60,6 +61,7 @@ namespace Game.Core.World
         public static readonly TileKind Water = new TileKind(TileType.Water, "Shallow Water", isWalkable: true, isOpaque: false, movementCost: 1.5f);
         public static readonly TileKind Lava = new TileKind(TileType.Lava, "Molten Lava", isWalkable: true, isOpaque: false, movementCost: 2.0f, stepDamage: 15, stepDamageType: DamageType.Fire);
         public static readonly TileKind Trap = new TileKind(TileType.Trap, "Spike Trap", isWalkable: true, isOpaque: false, movementCost: 1.0f, stepDamage: 10, stepDamageType: DamageType.Physical);
+        public static readonly TileKind Basalt = new TileKind(TileType.Basalt, "Solidified Basalt", isWalkable: true, isOpaque: false, movementCost: 1.0f);
 
         private static readonly Dictionary<TileType, TileKind> Registry = new Dictionary<TileType, TileKind>
         {
@@ -70,7 +72,8 @@ namespace Game.Core.World
             { TileType.StairsDown, StairsDown },
             { TileType.Water, Water },
             { TileType.Lava, Lava },
-            { TileType.Trap, Trap }
+            { TileType.Trap, Trap },
+            { TileType.Basalt, Basalt }
         };
 
         /// <summary>
