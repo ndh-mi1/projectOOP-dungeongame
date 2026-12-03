@@ -1,9 +1,9 @@
 # ẢNH CHỤP NGỮ CẢNH DỰ ÁN (PROJECT CONTEXT SNAPSHOT)
-<!-- Cập nhật lần cuối: 2026-12-02 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
+<!-- Cập nhật lần cuối: 2026-12-03 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P4 (Implementation - **TV1 Hoàn Thiện M4–M5 Core/Presentation: `ObjectPool<T>`, `FxPlayer`, `GameBootstrap.Combat`** | PR #1–#4 đã gộp vào `main`/`dev`) | **Trạng thái:** in_progress (**`186/186` test cases NUnit PASS**: `175` Core+World+Items+Integration trong `332ms` + `11` Presentation trong `484ms`; `check-core-purity` `0` lỗi/`66` tệp, `check-code-smells` `0` lỗi/`75` tệp).
-- **Mốc kiểm tra:** TV1 hoàn tất toàn bộ W4.1–W4.18 (gồm `ObjectPool<T>`, `FxPlayer` hit-stop/shake, `GameBootstrap.Combat.cs` `partial class` và LSP Integration Test với `WeaponDecorator` của TV2), sẵn sàng PR #5 và bước sang P5 Unity Scene `DungeonRun.unity`.
+- **Phase hiện tại:** P5 (Testing, QA & Packaging — **TV1 Hoàn Thiện 100% P4 + P5 QA: Traceability Matrix, Bug Log, Regression Tests, Mutation Check 3/3 KILLED & Unity 6 Bridge**) | **Trạng thái:** in_progress (**`194/194` test cases NUnit PASS**: `181` Core+World+Items+Integration+Regression + `13` Presentation; `check-core-purity` `0` lỗi/`66` tệp, `check-code-smells` `0` lỗi).
+- **Mốc kiểm tra:** PR #1–#5 đã gộp vào `main`/`dev`; nhánh `feat/tv1-p5-qa-unity-bridge` (PR #6) bổ sung trọn bộ hồ sơ QA (`docs/test/traceability_matrix.md`, `docs/test/bug_log.md`), `6` Regression Tests và `UnityBridge` (`DungeonRunController`, `AtlasAnimationImporter`).
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)
@@ -39,5 +39,5 @@
 - **R3 (Kỷ luật Git Blame):** Phải phân bố commit ngay từ Tuần 1, không dồn việc vào cuối kỳ.
 
 ## 6. VIỆC DANG DỞ (NEXT ACTIONS)
-- TV1 đã hoàn thiện W4.16 (`ObjectPool<T>`), W4.18 (`FxPlayer`), `GameBootstrap.Combat.cs` (`partial class`) và chứng minh Cross-Module LSP với `WeaponDecorator` của TV2 (**`186/186` PASS**).
-- Bước tiếp theo (M5–M6 & P5): Mở PR #5 gộp `feat/tv1-m4-m5-pool-fx` vào `main`/`dev`; TV2 hoàn thiện `GameBootstrap.World.cs`, `LootFactory`, `JsonSaveStorage`, `TilemapView` & `ScreenManager`; ráp Unity Scene `DungeonRun.unity` để test Clean-room ≤ 3 phút.
+- TV1 đã hoàn thiện trọn bộ P4 + P5 QA (`194/194` PASS, Mutation Check `3/3` KILLED, `traceability_matrix.md`, `bug_log.md`, `DungeonRunController`, `AtlasAnimationImporter`).
+- Bước tiếp theo (Hoàn thiện P5 & Đóng gói): TV2 hoàn thiện `LootFactory`, `JsonSaveStorage`, `TilemapView`, `ScreenManager`, `GameBootstrap.World.cs` + `BUG-07..08`; hai bạn ráp Scene `DungeonRun.unity`, đóng gói bản Clean-room `.exe x64` ≤ 3 phút và hoàn thiện báo cáo PDF + diễn tập `/grill-me`.
