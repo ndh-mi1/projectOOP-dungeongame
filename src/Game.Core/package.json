@@ -1,0 +1,6 @@
+{
+  "name": "com.crystaldepths.core",
+  "version": "1.0.0",
+  "displayName": "Crystal Depths - Game.Core",
+  "description": "Pure C# domain logic for Crystal Depths (0 UnityEngine dependencies)."
+}
