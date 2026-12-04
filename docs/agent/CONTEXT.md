@@ -1,9 +1,9 @@
 # ẢNH CHỤP NGỮ CẢNH DỰ ÁN (PROJECT CONTEXT SNAPSHOT)
-<!-- Cập nhật lần cuối: 2026-12-03 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
+<!-- Cập nhật lần cuối: 2026-12-04 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P5 (Testing, QA & Packaging — **TV1 Hoàn Thiện 100% P4 + P5 QA + Unity 6 Playable Scene `DungeonRun.unity` + PixelLab Map Kit 3 Biome + Fix `BUG-07`**) | **Trạng thái:** in_progress (**`195/195` test cases NUnit PASS**: `182` Core+World+Items+Integration+Regression + `13` Presentation; Mutation Check **`3/3` KILLED**; `check-core-purity` `0/66`, `check-code-smells` `0/77`).
-- **Mốc kiểm tra:** PR #1–#5 đã gộp vào `main`/`dev`; nhánh `feat/tv1-p5-qa-unity-bridge` (PR #6) hoàn tất hồ sơ QA (`traceability_matrix.md`, `bug_log.md` `BUG-01..07`), Unity 6 local UPM packages (`src/*` → `Packages/manifest.json`), PixelLab Map Kit 3 Biome và bản vá Swept AABB cho `Enemy`.
+- **Phase hiện tại:** P5 (Testing, QA & Packaging — **Hợp Nhất Toàn Bộ Core TV1 + TV2: 5/5 GoF, 6/6 Thuật Toán, 10-PCU JSON, Save/Load, Shop, Unity 6 Playable Scene & PixelLab Map Kit**) | **Trạng thái:** in_progress (**`220/220` test cases NUnit PASS**: `207` Core+World+Items+Storage+Shop+Integration+Regression + `13` Presentation; Mutation Check **`3/3` KILLED**; `check-core-purity` `0/80`, `check-code-smells` `0/93`).
+- **Mốc kiểm tra:** Đã merge sạch TV2 PR #6–#8 từ `origin/main` vào `feat/tv1-p5-qa-unity-bridge` (`0` xung đột), xác minh 3 cầu nối Observer TV1↔TV2 (`FullRunEventPipelineIntegrationTests`), sẵn sàng PR #9 → đóng gói Clean-room `.exe` & Báo cáo P6.
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)

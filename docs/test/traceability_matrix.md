@@ -3,9 +3,9 @@
 <!-- Tiêu chuẩn: Bước 05 PDF v2026 & Tiêu chí 5.1–5.3 Checklist K69 -->
 
 ## 1. TỔNG QUAN PHỦ KIỂM THỬ THỰC TẾ (`2026-12-03`)
-- **Tổng số ca kiểm thử tự động NUnit:** **`195/195` PASS** (`182` Core + World + Items + Integration + Regression; `13` Presentation Adapters + FxPlayer + GameBootstrap + UnityBridge).
-- **Tính thuần khiết `Game.Core`:** `0` dòng `using UnityEngine` / `UnityEditor` (`66` tệp).
-- **Mùi code (`check-code-smells.ps1`):** `0` lỗi, `0` cảnh báo.
+- **Tổng số ca kiểm thử tự động NUnit:** **`220/220` PASS** (`207` Core + World + Items + Storage + Shop + Integration + Regression; `13` Presentation Adapters + FxPlayer + GameBootstrap + UnityBridge).
+- **Tính thuần khiết `Game.Core`:** `0` dòng `using UnityEngine` / `UnityEditor` (`80` tệp).
+- **Mùi code (`check-code-smells.ps1`):** `0` lỗi, `0` cảnh báo (`93` tệp).
 
 ---
 
@@ -29,4 +29,4 @@
 | **W-01..W-03** | Sinh tầng BSP + MST Prim + BFS liên thông 100% + Blob47 Autotiler + Flyweight `TileKind` | `DungeonGenerator`, `BspNode`, `Floor`, `Blob47Autotiler`, `TileKind` | `FloorTests`, `DungeonGeneratorTests`, `WorldCombatIntegrationTests` | TV2↔TV1 | **PASS** |
 | **I-01..I-03** | Kho đồ, Trang bị & Cường hóa vũ khí động bằng Decorator (`Fire`, `Frost`, `Poison`, `Sharp`) bảo toàn LSP | `Inventory`, `Weapon`, `WeaponDecorator`, `Enchantments`, `WeaponAttackExecutor` | `InventoryTests`, `WeaponDecoratorTests`, `WeaponCombatLspIntegrationTests` | TV2↔TV1 | **PASS** |
 | **P-01..P-03** | Zero GC Spike `ObjectPool<T>`, EventBus Observer `Dispose()` chống leak, Adapter Presentation mỏng | `ObjectPool<T>`, `GameEventBus`, `ActorView`, `PlayerInputAdapter`, `CombatHudView`, `FxPlayer`, `AtlasAnimationBuilder`, `GameBootstrap` | `ObjectPoolTests`, `GameEventBusTests`, `PresentationAdaptersTests`, `FxPlayerAndBootstrapTests`, `BUG05_*` | TV1 | **PASS** |
-| **S-01..S-02** | Save/Load JSON Round-trip & `HighScoreBoard` + `LootFactory` | `JsonSaveStorage` (`Game.Infrastructure`, TV2 M4–M5) | Dự kiến `SaveStorageTests` (TV2) | TV2 | **PENDING (TV2)** |
+| **S-01..S-02** | Save/Load JSON Round-trip, `HighScoreBoard`, `LootFactory`, `ShopSystem`, `Wallet`, `10-PCU JSON` (`levels.json`, `balancing.json`) & `FloorReactionListener` | `SaveManager`, `FileSaveStorage`, `HighScoreRunListener`, `LootFactory`, `LootDirector`, `ShopSystem`, `ContentCatalog`, `FloorReactionListener` | `SaveManagerTests`, `LootTests`, `ShopAndCatalogTests`, `FullRunEventPipelineIntegrationTests` | TV2↔TV1 | **PASS** |
