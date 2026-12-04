@@ -1,0 +1,22 @@
+{
+  "SchemaVersion": 1,
+  "Enemies": [
+    { "EnemyType": "Goblin", "AIBehavior": "Chase", "MaxHealth": 35, "BaseSpeed": 3.4, "ContactDamage": 8, "ExperienceReward": 20, "IsBoss": false },
+    { "EnemyType": "SkeletonGuard", "AIBehavior": "Patrol", "MaxHealth": 45, "BaseSpeed": 2.8, "ContactDamage": 10, "ExperienceReward": 25, "IsBoss": false },
+    { "EnemyType": "ArcaneArcher", "AIBehavior": "Kite", "MaxHealth": 30, "BaseSpeed": 3.2, "ContactDamage": 11, "ExperienceReward": 30, "IsBoss": false },
+    { "EnemyType": "Wraith", "AIBehavior": "Flit", "MaxHealth": 28, "BaseSpeed": 4.2, "ContactDamage": 9, "ExperienceReward": 35, "IsBoss": false },
+    { "EnemyType": "Mimic", "AIBehavior": "Ambush", "MaxHealth": 65, "BaseSpeed": 3.6, "ContactDamage": 16, "ExperienceReward": 55, "IsBoss": false },
+    { "EnemyType": "BoarKnight", "AIBehavior": "Charge", "MaxHealth": 75, "BaseSpeed": 3.0, "ContactDamage": 18, "ExperienceReward": 50, "IsBoss": false },
+    { "EnemyType": "StoneGolem", "AIBehavior": "Slam", "MaxHealth": 110, "BaseSpeed": 2.0, "ContactDamage": 22, "ExperienceReward": 70, "IsBoss": false },
+    { "EnemyType": "DarkKnightBoss", "AIBehavior": "Chase", "MaxHealth": 350, "BaseSpeed": 3.5, "ContactDamage": 28, "ExperienceReward": 300, "IsBoss": true }
+  ],
+  "Items": [
+    { "Id": "hp_potion", "Kind": "HealthPotion", "Name": "Health Potion", "Rarity": 0, "PrimaryValue": 35, "DamageType": 0, "CritChance": 0.0, "IsBlunt": false, "ShopPrice": 20, "ShopStock": 5 },
+    { "Id": "mana_potion", "Kind": "ManaPotion", "Name": "Mana Potion", "Rarity": 0, "PrimaryValue": 25, "DamageType": 0, "CritChance": 0.0, "IsBlunt": false, "ShopPrice": 18, "ShopStock": 5 },
+    { "Id": "iron_sword", "Kind": "Weapon", "Name": "Iron Shortsword", "Rarity": 1, "PrimaryValue": 12, "DamageType": 0, "CritChance": 0.10, "IsBlunt": false, "ShopPrice": 45, "ShopStock": 2 },
+    { "Id": "crystal_hammer", "Kind": "Weapon", "Name": "Crystal Warhammer", "Rarity": 2, "PrimaryValue": 16, "DamageType": 0, "CritChance": 0.12, "IsBlunt": true, "ShopPrice": 75, "ShopStock": 1 },
+    { "Id": "iron_mail", "Kind": "Armor", "Name": "Iron Mail", "Rarity": 1, "PrimaryValue": 6, "DamageType": 0, "CritChance": 0.0, "IsBlunt": false, "ShopPrice": 55, "ShopStock": 1 },
+    { "Id": "fire_scroll", "Kind": "FireScroll", "Name": "Scroll of Fire", "Rarity": 2, "PrimaryValue": 0, "DamageType": 1, "CritChance": 0.0, "IsBlunt": false, "ShopPrice": 60, "ShopStock": 2 },
+    { "Id": "frost_scroll", "Kind": "FrostScroll", "Name": "Scroll of Frost", "Rarity": 2, "PrimaryValue": 0, "DamageType": 2, "CritChance": 0.0, "IsBlunt": false, "ShopPrice": 60, "ShopStock": 2 }
+  ]
+}
