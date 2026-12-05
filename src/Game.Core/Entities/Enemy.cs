@@ -2,6 +2,7 @@ using System;
 using Game.Core.AI;
 using Game.Core.Contracts;
 using Game.Core.Events;
+using Game.Core.Physics;
 using Game.Core.ValueObjects;
 
 namespace Game.Core.Entities
@@ -14,6 +15,9 @@ namespace Game.Core.Entities
     public class Enemy : Actor
     {
         private const int DefaultMinReward = 0;
+        private const float CellCenterOffset = 0.5f;
+        private const float DefaultEnemyColliderSize = 0.65f;
+        private const float DiagonalNormalizeThreshold = 1.0f;
         private IEnemyAI _aiStrategy;
         private readonly IGameEventBus _eventBus;
 
@@ -70,20 +74,49 @@ namespace Game.Core.Entities
 
         /// <summary>
         /// Thực thi 1 chu kỳ ra quyết định và di chuyển của AI theo chiến thuật hiện tại.
+        /// Hướng về tâm ô mục tiêu (X + 0.5, Y + 0.5) và phân giải va chạm bằng Swept AABB để không bao giờ trèo lên tường.
         /// </summary>
         public void PerformAITurn(Actor target, ITileQuery tileQuery, float deltaTime)
         {
-            if (IsDead || target == null || target.IsDead || tileQuery == null || deltaTime <= 0.0f)
+            if (IsDead || !StateMachine.CanMove || target == null || target.IsDead || tileQuery == null || deltaTime <= 0.0f)
             {
                 return;
             }
 
             GridPos nextCell = _aiStrategy.DecideNextCell(this, target, tileQuery);
+            if (nextCell == GridPosition)
+            {
+                return;
+            }
 
-            float dirX = nextCell.X - PositionX;
-            float dirY = nextCell.Y - PositionY;
+            float targetX = nextCell.X != GridPosition.X ? nextCell.X + CellCenterOffset : PositionX;
+            float targetY = nextCell.Y != GridPosition.Y ? nextCell.Y + CellCenterOffset : PositionY;
+            float dirX = targetX - PositionX;
+            float dirY = targetY - PositionY;
 
-            Move(dirX, dirY, deltaTime);
+            float lenSq = (dirX * dirX) + (dirY * dirY);
+            if (lenSq <= float.Epsilon)
+            {
+                return;
+            }
+
+            float nx = dirX;
+            float ny = dirY;
+            if (lenSq > DiagonalNormalizeThreshold)
+            {
+                float invLen = 1.0f / (float)Math.Sqrt(lenSq);
+                nx *= invLen;
+                ny *= invLen;
+            }
+
+            float velX = nx * BaseSpeed * deltaTime;
+            float velY = ny * BaseSpeed * deltaTime;
+
+            AABB2D bodyBox = AABB2D.FromCenter(PositionX, PositionY, DefaultEnemyColliderSize, DefaultEnemyColliderSize);
+            MovementResult result = CollisionDetector.ResolveTileMovement(bodyBox, velX, velY, tileQuery);
+
+            float halfBox = DefaultEnemyColliderSize * CellCenterOffset;
+            SetPosition(result.FinalX + halfBox, result.FinalY + halfBox);
         }
 
         public override void Update(float deltaTime)

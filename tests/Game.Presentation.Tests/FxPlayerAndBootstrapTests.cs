@@ -8,6 +8,7 @@ using Game.Core.ValueObjects;
 using Game.Core.World;
 using Game.Presentation.Bootstrap;
 using Game.Presentation.CombatViews;
+using Game.Presentation.UnityBridge;
 using NUnit.Framework;
 
 namespace Game.Presentation.Tests
@@ -99,6 +100,41 @@ namespace Game.Presentation.Tests
                 Assert.That(session.HudView.PlayerMaxHealth, Is.EqualTo(100));
                 Assert.That(session.HudView.PlayerCurrentMana, Is.EqualTo(60));
             }
+        }
+
+        [Test]
+        public void DungeonRunConfiguration_ValidatesFloorAndDimensions()
+        {
+            // Act
+            var config = new DungeonRunConfiguration(floorNumber: 2, mapWidth: 48, mapHeight: 48, maxBspDepth: 3, dungeonSeed: 777, playerEntityKey: "mage");
+
+            // Assert
+            Assert.That(config.FloorNumber, Is.EqualTo(2));
+            Assert.That(config.MapWidth, Is.EqualTo(48));
+            Assert.That(config.PlayerEntityKey, Is.EqualTo("mage"));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new DungeonRunConfiguration(floorNumber: 0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new DungeonRunConfiguration(mapWidth: 8, mapHeight: 8));
+        }
+
+        [Test]
+        public void AtlasAnimationImporter_SummarizesLoopingAndOneShotClips()
+        {
+            // Arrange
+            var clips = new List<SpriteClipInfo>
+            {
+                new SpriteClipInfo("knight", "down", "idle", "heroes/knight_down_idle.png", 64, 64, 4, new[] { 150, 150, 150, 150 }),
+                new SpriteClipInfo("knight", "side", "walk", "heroes/knight_side_walk.png", 64, 64, 6, new[] { 100, 100, 100, 100, 100, 100 }),
+                new SpriteClipInfo("knight", "down", "attack", "heroes/knight_down_attack.png", 64, 64, 4, new[] { 80, 80, 80, 80 })
+            };
+
+            // Act
+            AtlasImportSummary summary = AtlasAnimationImporter.SummarizeDescriptors(clips);
+
+            // Assert
+            Assert.That(summary.DescriptorCount, Is.EqualTo(3));
+            Assert.That(summary.TotalFrameCount, Is.EqualTo(14));
+            Assert.That(summary.LoopingClipCount, Is.EqualTo(2));
+            Assert.That(summary.OneShotClipCount, Is.EqualTo(1));
         }
     }
 }

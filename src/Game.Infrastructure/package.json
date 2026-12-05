@@ -1,0 +1,9 @@
+{
+  "name": "com.crystaldepths.infrastructure",
+  "version": "1.0.0",
+  "displayName": "Crystal Depths - Game.Infrastructure",
+  "description": "Persistence and configuration adapters for Crystal Depths.",
+  "dependencies": {
+    "com.crystaldepths.core": "1.0.0"
+  }
+}
