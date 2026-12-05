@@ -3,12 +3,18 @@ using System.Collections.Generic;
 using Game.Core.AI;
 using Game.Core.Combat;
 using Game.Core.Entities;
+using Game.Core.Items;
+using Game.Core.Loop;
+using Game.Core.Storage;
 using Game.Core.ValueObjects;
 using Game.Core.World;
 using Game.Presentation.Bootstrap;
 using Game.Presentation.CombatViews;
+using Game.Presentation.UI;
 
 #if UNITY_5_3_OR_NEWER
+using System.IO;
+using Game.Infrastructure.Storage;
 using UnityEngine;
 #endif
 
@@ -56,18 +62,19 @@ namespace Game.Presentation.UnityBridge
 
 #if UNITY_5_3_OR_NEWER
     /// <summary>
-    /// Thin Unity MonoBehaviour visual runner for Scene DungeonRun.unity (W4.12 / P5).
-    /// Renders TV2's BSP/MST Floor using the PixelLab AI Wang Tilesets (3 Biomes + chained Moss/Water)
-    /// and 12 hand-crafted PixelLab Map Objects (Gates, Boss Portal, Stairs, Crystals, Torches, Banners,
-    /// Pillars, Braziers, Chest, Altar, Floor Rune). Contains ZERO gameplay rules.
+    /// Thin Unity MonoBehaviour Composition Root for Scene DungeonRun.unity.
+    /// Bridges TV1's Combat/AI/Physics/GameLoop and TV2's World/Loot/Shop/Save/ScreenManager
+    /// into a complete playable loop (MainMenu -> LevelSelect -> Playing -> Inventory/Shop/Pause
+    /// -> Boss/Victory/GameOver -> HighScore) with PixelLab 3-biome visuals. Contains zero gameplay rules.
     /// </summary>
     public sealed class DungeonRunController : MonoBehaviour
     {
         private const int DefaultPlayerMaxHp = 100;
         private const float DefaultPlayerSpeed = 5.5f;
         private const int DefaultPlayerMaxMana = 60;
-        private const float MeleeRangeTiles = 1.85f;
-        private const int PlayerMeleeDamage = 18;
+        private const int StartingGold = 60;
+        private const string DefaultSaveSlot = "slot1";
+        private const float MeleeRangeTiles = 1.90f;
         private const float EnemyAnimFps = 6.0f;
         private const float CameraFollowLerp = 10.0f;
         private const float CameraZ = -10.0f;
@@ -92,15 +99,50 @@ namespace Game.Presentation.UnityBridge
         [SerializeField] private int _dungeonSeed = 2026;
         [SerializeField] private string _playerEntityKey = "knight";
 
+        // Persistent cross-floor & cross-run systems (TV1 + TV2)
+        private SaveManager _saveManager;
+        private HighScoreTracker _highScoreTracker;
+        private LevelCatalogData _levelCatalog;
+        private BalancingCatalogData _balancingCatalog;
+        private ScreenManager _screenManager;
+        private MainMenuScreen _mainMenuScreen;
+        private LevelSelectScreen _levelSelectScreen;
+        private PlayingScreen _playingScreen;
+        private PauseScreen _pauseScreen;
+        private InventoryScreen _inventoryScreen;
+        private ShopScreen _shopScreen;
+        private HighScoreScreen _highScoreScreen;
+        private RunSummaryScreen _victoryScreen;
+        private RunSummaryScreen _gameOverScreen;
+        private DungeonUiOverlay _uiOverlay;
+
+        // Active run state
         private CombatSessionContext _session;
         private Floor _activeFloor;
+        private RoguePlayer _player;
+        private Wallet _wallet;
+        private Inventory _inventory;
+        private EquipmentSlots _equipment;
+        private ShopSystem _shop;
+        private LootDirector _lootDirector;
+        private HighScoreRunListener _highScoreListener;
+        private FloorReactionListener _floorReactionListener;
         private readonly CombatResolver _combatResolver = new CombatResolver();
+        private WeaponAttackExecutor _weaponExecutor;
+        private BossEnemy _activeBoss;
         private int _activeBiomeIndex;
+        private int _crystalShardsCollected;
+        private bool _runInitialized;
 
+        // Visuals & audio
         private GameObject _worldRoot;
         private SpriteRenderer _playerRenderer;
         private readonly List<(Enemy Enemy, SpriteRenderer Renderer, Sprite[] Frames)> _enemyViews =
             new List<(Enemy, SpriteRenderer, Sprite[])>();
+        private readonly Dictionary<Guid, StatusEffectManager> _enemyEffects =
+            new Dictionary<Guid, StatusEffectManager>();
+        private readonly List<(GridPos Position, GameObject Marker)> _groundLootMarkers =
+            new List<(GridPos, GameObject)>();
 
         private Sprite _knightDown;
         private Sprite _knightSide;
@@ -120,6 +162,8 @@ namespace Game.Presentation.UnityBridge
         private AudioClip _sfxHit;
         private float _attackAnimTimer;
         private readonly Dictionary<Guid, float> _enemyHitFlash = new Dictionary<Guid, float>();
+        private string _toastMessage = string.Empty;
+        private float _toastTimer;
 
         // PixelLab Wang Tiles (mask 0..15: NW=8, NE=4, SW=2, SE=1)
         private readonly Sprite[] _wallWang = new Sprite[16];
@@ -128,18 +172,39 @@ namespace Game.Presentation.UnityBridge
 
         public CombatSessionContext ActiveSession => _session;
         public Floor ActiveFloor => _activeFloor;
+        public ScreenManager ActiveScreenManager => _screenManager;
 
         private void Start()
         {
             _audioSource = gameObject.AddComponent<AudioSource>();
             _audioSource.playOnAwake = false;
             LoadSharedAssets();
-            BuildAndStartFloor(_floorNumber, _dungeonSeed);
+            _uiOverlay = new DungeonUiOverlay(_hudFont);
+
+            InitializeStorageAndCatalogs();
+            InitializeNewRunState(_floorNumber, _dungeonSeed, openIntoMainMenu: true);
         }
 
         private void Update()
         {
-            if (_session == null)
+            if (_toastTimer > 0.0f)
+            {
+                _toastTimer = Math.Max(0.0f, _toastTimer - Time.deltaTime);
+            }
+
+            if (_screenManager == null || _screenManager.CurrentScreen == null)
+            {
+                return;
+            }
+
+            HandleGlobalOverlayHotkeys();
+
+            if (!_runInitialized || _session == null)
+            {
+                return;
+            }
+
+            if (_screenManager.CurrentScreen.Id != ScreenId.Playing || _screenManager.IsGameplayPaused)
             {
                 return;
             }
@@ -147,13 +212,8 @@ namespace Game.Presentation.UnityBridge
             if (Input.GetKeyDown(KeyCode.R))
             {
                 _dungeonSeed++;
-                BuildAndStartFloor(_floorNumber, _dungeonSeed);
-                return;
-            }
-
-            if (Input.GetKeyDown(KeyCode.B))
-            {
-                BuildAndStartFloor(_floorNumber + 1, _dungeonSeed + 1);
+                BuildFloorSession(_floorNumber, _dungeonSeed, preservePlayerState: true);
+                ShowToast($"Da doi hat giong ban do (Seed {_dungeonSeed})");
                 return;
             }
 
@@ -164,7 +224,7 @@ namespace Game.Presentation.UnityBridge
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
             {
                 _session.InputAdapter.QueueAttack();
-                TriggerPlayerMeleeVisualStrike();
+                TriggerPlayerMeleeStrike();
             }
 
             if (Input.GetKeyDown(KeyCode.LeftShift))
@@ -172,51 +232,178 @@ namespace Game.Presentation.UnityBridge
                 _session.InputAdapter.QueueDash();
             }
 
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+                TryPickupNearbyLoot(radiusTiles: 1);
+            }
+
             _session.TickFrame(Time.deltaTime);
+            _floorReactionListener?.Tick(Time.deltaTime);
+            TickEnemyStatusEffects(Time.deltaTime);
+            TryPickupNearbyLoot(radiusTiles: 0);
             SyncVisuals(Time.deltaTime);
-            CheckStairsTransition();
+            CheckBossVictoryAndStairs();
         }
 
         private void OnGUI()
         {
-            if (_session == null)
+            if (_uiOverlay == null || _screenManager == null)
             {
                 return;
             }
 
-            var style = new GUIStyle(GUI.skin.box)
+            var vm = new DungeonUiViewModel
             {
-                alignment = TextAnchor.UpperLeft,
-                fontSize = 20,
-                padding = new RectOffset(12, 12, 8, 8)
+                ScreenManager = _screenManager,
+                MainMenuScreen = _mainMenuScreen,
+                LevelSelectScreen = _levelSelectScreen,
+                PauseScreen = _pauseScreen,
+                InventoryScreen = _inventoryScreen,
+                ShopScreen = _shopScreen,
+                HighScoreScreen = _highScoreScreen,
+                VictoryScreen = _victoryScreen,
+                GameOverScreen = _gameOverScreen,
+                HudView = _session != null ? _session.HudView : null,
+                FloorNumber = _floorNumber,
+                BiomeName = BiomeDisplayNames[_activeBiomeIndex],
+                DungeonSeed = _dungeonSeed,
+                Gold = _wallet != null ? _wallet.Gold : 0,
+                EquippedWeaponName = _equipment != null && _equipment.ActiveWeapon != null
+                    ? _equipment.ActiveWeapon.Name
+                    : "Unarmed",
+                EquippedArmorValue = _equipment != null ? _equipment.TotalArmor : 0,
+                GroundLootCount = _lootDirector != null ? _lootDirector.GroundLoot.Count : 0,
+                ActiveBossName = _activeBoss != null && !_activeBoss.IsDead ? _activeBoss.Name : null,
+                ActiveBossHp = _activeBoss != null ? _activeBoss.CurrentHealth : 0,
+                ActiveBossMaxHp = _activeBoss != null ? _activeBoss.MaxHealth : 0,
+                ToastMessage = _toastMessage,
+                ToastTimer = _toastTimer,
+                OnStartNewGame = HandleStartNewGame,
+                OnContinueGame = HandleContinueGame,
+                OnOpenLevelSelect = () => _screenManager.SwitchTo(ScreenId.LevelSelect),
+                OnOpenHighScores = () => _screenManager.SwitchTo(ScreenId.HighScore),
+                OnQuitGame = HandleQuitGame,
+                OnStartSelectedLevel = HandleStartSelectedLevel,
+                OnResumeGame = HandleResumeGame,
+                OnSaveGame = HandleSaveGame,
+                OnToggleInventory = ToggleInventoryOverlay,
+                OnToggleShop = ToggleShopOverlay,
+                OnTogglePause = TogglePauseOverlay,
+                OnUseInventoryIndex = HandleUseInventoryItem,
+                OnBuyShopOffer = HandleBuyShopOffer,
+                OnReturnToMainMenu = HandleReturnToMainMenu
             };
 
-            if (_hudFont != null)
-            {
-                style.font = _hudFont;
-            }
-
-            style.normal.textColor = new Color(0.95f, 0.94f, 0.90f, 1.0f);
-
-            CombatHudView hud = _session.HudView;
-            string hudText =
-                $"CRYSTAL DEPTHS  |  TANG {_floorNumber} [{BiomeDisplayNames[_activeBiomeIndex]}] (Seed {_dungeonSeed})\n" +
-                $"HP: {hud.PlayerCurrentHealth}/{hud.PlayerMaxHealth}   MP: {hud.PlayerCurrentMana}/{hud.PlayerMaxMana}   LV: {hud.PlayerLevel}   KILLS: {hud.TotalKillsObserved}\n" +
-                "[WASD] Di chuyen   [Space/Click] Tan cong   [Shift] Luot   [R] Doi seed   [B] Doi Biome";
-
-            GUI.Box(new Rect(14, 14, 680, 92), hudText, style);
+            _uiOverlay.Draw(vm);
         }
 
         private void OnDestroy()
         {
-            TeardownSession();
+            TeardownFloorSession();
+            _screenManager?.Dispose();
         }
 
-        private void BuildAndStartFloor(int floorNumber, int seed)
+        private void InitializeStorageAndCatalogs()
         {
-            TeardownSession();
+            string saveDir = Path.Combine(Application.persistentDataPath, "CrystalDepthsSaves");
+            var storage = new FileSaveStorage(saveDir);
+            var serializer = new JsonSaveSerializer();
+            _saveManager = new SaveManager(storage, serializer);
+            _highScoreTracker = new HighScoreTracker(storage, serializer);
 
-            _floorNumber = floorNumber;
+            var loader = new ContentCatalogLoader(serializer);
+            _levelCatalog = TryLoadLevelsCatalog(loader);
+            _balancingCatalog = TryLoadBalancingCatalog(loader);
+        }
+
+        private LevelCatalogData TryLoadLevelsCatalog(ContentCatalogLoader loader)
+        {
+            string path = Path.Combine(Application.streamingAssetsPath, "Data", "levels.json");
+            if (File.Exists(path))
+            {
+                try
+                {
+                    return loader.ParseLevels(File.ReadAllText(path));
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[CrystalDepths] Fallback levels catalog used: {ex.Message}");
+                }
+            }
+
+            return BuildFallbackLevels();
+        }
+
+        private BalancingCatalogData TryLoadBalancingCatalog(ContentCatalogLoader loader)
+        {
+            string path = Path.Combine(Application.streamingAssetsPath, "Data", "balancing.json");
+            if (File.Exists(path))
+            {
+                try
+                {
+                    return loader.ParseBalancing(File.ReadAllText(path));
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[CrystalDepths] Fallback balancing catalog used: {ex.Message}");
+                }
+            }
+
+            return BuildFallbackBalancing();
+        }
+
+        private void InitializeNewRunState(int startFloor, int seed, bool openIntoMainMenu)
+        {
+            _crystalShardsCollected = 0;
+            _wallet = new Wallet(StartingGold);
+            _inventory = new Inventory(capacity: 12);
+            _equipment = new EquipmentSlots();
+            _equipment.EquipWeapon(new Weapon("Kiem Sat Tan Thu", 18, DamageType.Physical, 0.10f, false, ItemRarity.Common));
+            _inventory.AddItem(new HealthPotion(35, ItemRarity.Common));
+            _inventory.AddItem(new EnchantScroll("Cuon Phep Lua", w => new FireEnchantment(w), ItemRarity.Rare));
+
+            _shop = new ShopSystem(ContentCatalogLoader.BuildShopOffers(_balancingCatalog));
+            _weaponExecutor = new WeaponAttackExecutor(_combatResolver, new System.Random(seed + 77));
+
+            _player = new RoguePlayer("Hero", 0.5f, 0.5f, DefaultPlayerMaxHp, DefaultPlayerSpeed, DefaultPlayerMaxMana);
+            BuildFloorSession(startFloor, seed, preservePlayerState: false);
+            SetupScreenManager(_session.EventBus);
+
+            _runInitialized = true;
+            _screenManager.SwitchTo(openIntoMainMenu ? ScreenId.MainMenu : ScreenId.Playing);
+        }
+
+        private void SetupScreenManager(Game.Core.Contracts.IGameEventBus eventBus)
+        {
+            _screenManager?.Dispose();
+            _screenManager = new ScreenManager(eventBus);
+
+            _mainMenuScreen = new MainMenuScreen(_saveManager, DefaultSaveSlot);
+            _levelSelectScreen = new LevelSelectScreen(_levelCatalog.Levels);
+            _playingScreen = new PlayingScreen();
+            _pauseScreen = new PauseScreen();
+            _inventoryScreen = new InventoryScreen(_player, _equipment, _inventory);
+            _shopScreen = new ShopScreen(_shop, _wallet, _inventory);
+            _highScoreScreen = new HighScoreScreen(_highScoreTracker);
+            _victoryScreen = new RunSummaryScreen(ScreenId.Victory, "Victory");
+            _gameOverScreen = new RunSummaryScreen(ScreenId.GameOver, "Game Over");
+
+            _screenManager.Register(_mainMenuScreen);
+            _screenManager.Register(_levelSelectScreen);
+            _screenManager.Register(_playingScreen);
+            _screenManager.Register(_pauseScreen);
+            _screenManager.Register(_inventoryScreen);
+            _screenManager.Register(_shopScreen);
+            _screenManager.Register(_highScoreScreen);
+            _screenManager.Register(_victoryScreen);
+            _screenManager.Register(_gameOverScreen);
+        }
+
+        private void BuildFloorSession(int floorNumber, int seed, bool preservePlayerState)
+        {
+            TeardownFloorSession();
+
+            _floorNumber = Math.Max(1, floorNumber);
             _dungeonSeed = seed;
             _activeBiomeIndex = (_floorNumber - 1) % BiomeTilesets.Length;
             LoadBiomeWangTiles(BiomeTilesets[_activeBiomeIndex]);
@@ -226,17 +413,52 @@ namespace Game.Presentation.UnityBridge
             _activeFloor = generator.Generate(config.FloorNumber, config.MapWidth, config.MapHeight, config.MaxBspDepth);
 
             GridPos start = _activeFloor.StartPosition;
-            var player = new RoguePlayer(
-                "Hero",
-                start.X + 0.5f,
-                start.Y + 0.5f,
-                DefaultPlayerMaxHp,
-                DefaultPlayerSpeed,
-                DefaultPlayerMaxMana);
+            if (!preservePlayerState || _player == null)
+            {
+                _player = new RoguePlayer(
+                    "Hero",
+                    start.X + 0.5f,
+                    start.Y + 0.5f,
+                    DefaultPlayerMaxHp,
+                    DefaultPlayerSpeed,
+                    DefaultPlayerMaxMana);
+            }
+            else
+            {
+                _player.SetPosition(start.X + 0.5f, start.Y + 0.5f);
+            }
 
             var spriteProvider = new MasterManifestSpriteProvider(Array.Empty<SpriteClipInfo>());
             var bootstrap = new GameBootstrap();
-            _session = bootstrap.CreateCombatSession(player, _activeFloor, spriteProvider, config.PlayerEntityKey);
+            _session = bootstrap.CreateCombatSession(_player, _activeFloor, spriteProvider, config.PlayerEntityKey);
+
+            // Wire TV1 <-> TV2 Observer bridges on the active EventBus
+            var lootEntries = new List<LootTableEntry>
+            {
+                new LootTableEntry(LootCategory.HealthPotion, 35),
+                new LootTableEntry(LootCategory.ManaPotion, 20),
+                new LootTableEntry(LootCategory.Weapon, 20),
+                new LootTableEntry(LootCategory.Armor, 15),
+                new LootTableEntry(LootCategory.EnchantScroll, 10)
+            };
+            var lootRng = new System.Random(_dungeonSeed + 303);
+            _lootDirector = new LootDirector(
+                _session.EventBus,
+                new LootRoller(lootEntries, lootRng),
+                new StandardEnemyLootFactory(),
+                new BossChestLootFactory(),
+                lootRng);
+            _lootDirector.SetFloor(_floorNumber);
+
+            _highScoreListener = new HighScoreRunListener(_session.EventBus, _highScoreTracker, _player.Name);
+            _floorReactionListener = new FloorReactionListener(_activeFloor, _session.EventBus);
+            _session.EventBus.Subscribe<LootSpawnedEvent>(HandleLootSpawned);
+
+            if (_screenManager != null)
+            {
+                SetupScreenManager(_session.EventBus);
+                _screenManager.SwitchTo(ScreenId.Playing);
+            }
 
             SpawnRoomEnemies(config.DungeonSeed);
             _session.Loop.Start();
@@ -247,15 +469,26 @@ namespace Game.Presentation.UnityBridge
 
         private void SpawnRoomEnemies(int seed)
         {
+            _activeBoss = null;
+            _enemyEffects.Clear();
             var rng = new System.Random(seed + 101);
             IReadOnlyList<RoomNode> rooms = _activeFloor.Rooms;
             int spawned = 0;
+
+            bool shouldSpawnBoss = _floorNumber >= 3;
+            RoomNode bossRoom = null;
 
             for (int i = 0; i < rooms.Count && spawned < 6; i++)
             {
                 RoomNode room = rooms[i];
                 if (room.Type == RoomType.Start)
                 {
+                    continue;
+                }
+
+                if (shouldSpawnBoss && (room.Type == RoomType.Boss || i == rooms.Count - 1))
+                {
+                    bossRoom = room;
                     continue;
                 }
 
@@ -271,14 +504,410 @@ namespace Game.Presentation.UnityBridge
                     enemyType,
                     c.X + 0.5f,
                     c.Y + 0.5f,
-                    maxHealth: 45 + (_floorNumber * 10),
+                    maxHealth: 45 + (_floorNumber * 12),
                     baseSpeed: 2.6f,
                     experienceReward: 25,
                     initialAI: ai,
                     eventBus: _session.EventBus);
 
                 _session.Loop.AddEnemy(enemy);
+                _enemyEffects[enemy.Id] = new StatusEffectManager(enemy);
                 spawned++;
+            }
+
+            if (shouldSpawnBoss && bossRoom != null)
+            {
+                GridPos bc = bossRoom.Center;
+                _activeBoss = new BossEnemy(
+                    Guid.NewGuid(),
+                    "Chua Te Pha Le",
+                    "CrystalBoss",
+                    bc.X + 0.5f,
+                    bc.Y + 0.5f,
+                    maxHealth: 160 + (_floorNumber * 30),
+                    baseSpeed: 2.8f,
+                    experienceReward: 150,
+                    phase1AI: new ChaseAI(),
+                    phase2AI: new ChargeAI(),
+                    phase3AI: new KiteAI(),
+                    eventBus: _session.EventBus);
+
+                _activeBoss.PhaseChanged += (prev, next) =>
+                    ShowToast($"BOSS CHUYEN PHA {next}! Tang toc & doi chien thuat!");
+
+                _session.Loop.AddEnemy(_activeBoss);
+                _enemyEffects[_activeBoss.Id] = new StatusEffectManager(_activeBoss);
+            }
+        }
+
+        private void HandleGlobalOverlayHotkeys()
+        {
+            ScreenId current = _screenManager.CurrentScreen.Id;
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
+            {
+                if (current == ScreenId.Playing)
+                {
+                    TogglePauseOverlay();
+                }
+                else if (current == ScreenId.Pause || current == ScreenId.Inventory || current == ScreenId.Shop)
+                {
+                    HandleResumeGame();
+                }
+            }
+            else if (Input.GetKeyDown(KeyCode.I))
+            {
+                if (current == ScreenId.Playing || current == ScreenId.Inventory)
+                {
+                    ToggleInventoryOverlay();
+                }
+            }
+            else if (Input.GetKeyDown(KeyCode.B))
+            {
+                if (current == ScreenId.Playing || current == ScreenId.Shop)
+                {
+                    ToggleShopOverlay();
+                }
+            }
+        }
+
+        private void HandleStartNewGame()
+        {
+            _floorNumber = 1;
+            _dungeonSeed++;
+            InitializeNewRunState(_floorNumber, _dungeonSeed, openIntoMainMenu: false);
+            ShowToast("Bat dau hanh trinh Ham Nguc Pha Le!");
+        }
+
+        private void HandleStartSelectedLevel(int levelIndex)
+        {
+            if (_levelSelectScreen == null || !_levelSelectScreen.SelectIndex(levelIndex))
+            {
+                return;
+            }
+
+            LevelDefinition def = _levelSelectScreen.SelectedLevel;
+            if (def == null)
+            {
+                return;
+            }
+
+            _floorNumber = def.FloorNumber;
+            _mapWidth = Math.Max(24, Math.Min(48, def.Width));
+            _mapHeight = Math.Max(24, Math.Min(48, def.Height));
+            InitializeNewRunState(_floorNumber, _dungeonSeed + def.FloorNumber, openIntoMainMenu: false);
+            ShowToast($"Da vao Tang {def.FloorNumber}: {def.Name}");
+        }
+
+        private void HandleContinueGame()
+        {
+            if (!_saveManager.TryLoad(DefaultSaveSlot, out GameSaveData save, out string err))
+            {
+                ShowToast($"Khong the tai file luu: {err}");
+                return;
+            }
+
+            _crystalShardsCollected = save.CrystalShardsCollected;
+            _wallet = new Wallet(Math.Max(0, save.Gold));
+            _inventory = new Inventory(capacity: 12);
+            _equipment = new EquipmentSlots();
+            if (save.Equipment != null)
+            {
+                SaveManager.RestoreEquipment(save.Equipment, _equipment);
+            }
+
+            if (save.Inventory != null)
+            {
+                SaveManager.RestoreInventory(save.Inventory, _inventory);
+            }
+
+            _shop = new ShopSystem(ContentCatalogLoader.BuildShopOffers(_balancingCatalog));
+            _weaponExecutor = new WeaponAttackExecutor(_combatResolver, new System.Random(save.DungeonSeed + 77));
+            _player = SaveManager.RestorePlayer(save.Player);
+
+            BuildFloorSession(save.FloorNumber, save.DungeonSeed, preservePlayerState: true);
+            _player.SetPosition(save.Player.PositionX, save.Player.PositionY);
+            SetupScreenManager(_session.EventBus);
+            _screenManager.SwitchTo(ScreenId.Playing);
+            SnapCameraToPlayer();
+            ShowToast($"Da tai file luu Tang {save.FloorNumber} ({_wallet.Gold} G)!");
+        }
+
+        private void HandleSaveGame()
+        {
+            if (_session == null || _activeFloor == null || _player == null)
+            {
+                return;
+            }
+
+            GameSaveData snapshot = SaveManager.CaptureSnapshot(
+                _player,
+                _equipment,
+                _inventory,
+                _activeFloor,
+                _dungeonSeed,
+                _session.Loop.Enemies,
+                _session.Loop.ElapsedPlayTime,
+                _crystalShardsCollected,
+                _session.Loop.EnemiesKilled,
+                _session.Loop.BossesKilled,
+                _wallet.Gold);
+
+            if (_pauseScreen.SaveRun(_saveManager, DefaultSaveSlot, snapshot))
+            {
+                _mainMenuScreen.Refresh();
+                ShowToast("Da luu tien trinh thanh cong (slot1.json)!");
+            }
+        }
+
+        private void HandleResumeGame()
+        {
+            if (_screenManager.StackDepth > 1)
+            {
+                _screenManager.PopOverlay();
+            }
+
+            if (_session != null && _session.Loop.LifecycleState == GameLifecycleState.Paused)
+            {
+                _session.Loop.Resume();
+            }
+        }
+
+        private void TogglePauseOverlay()
+        {
+            if (_screenManager.CurrentScreen.Id == ScreenId.Pause)
+            {
+                HandleResumeGame();
+                return;
+            }
+
+            if (_screenManager.CurrentScreen.Id == ScreenId.Playing)
+            {
+                _session?.Loop.Pause();
+                _screenManager.PushOverlay(ScreenId.Pause);
+            }
+        }
+
+        private void ToggleInventoryOverlay()
+        {
+            if (_screenManager.CurrentScreen.Id == ScreenId.Inventory)
+            {
+                HandleResumeGame();
+                return;
+            }
+
+            if (_screenManager.CurrentScreen.Id == ScreenId.Playing)
+            {
+                _session?.Loop.Pause();
+                _screenManager.PushOverlay(ScreenId.Inventory);
+            }
+        }
+
+        private void ToggleShopOverlay()
+        {
+            if (_screenManager.CurrentScreen.Id == ScreenId.Shop)
+            {
+                HandleResumeGame();
+                return;
+            }
+
+            if (_screenManager.CurrentScreen.Id == ScreenId.Playing)
+            {
+                _session?.Loop.Pause();
+                _screenManager.PushOverlay(ScreenId.Shop);
+            }
+        }
+
+        private void HandleUseInventoryItem(int index)
+        {
+            if (_inventoryScreen == null || index < 0 || index >= _inventoryScreen.Items.Count)
+            {
+                return;
+            }
+
+            string itemName = _inventoryScreen.Items[index].Name;
+            if (_inventoryScreen.TryUseItemAt(index))
+            {
+                ShowToast($"Da dung/trang bi: {itemName}");
+            }
+            else
+            {
+                ShowToast($"Khong the dung {itemName} luc nay.");
+            }
+        }
+
+        private void HandleBuyShopOffer(string offerId)
+        {
+            if (_shopScreen != null && _shopScreen.TryBuy(offerId))
+            {
+                ShowToast("Mua hang thanh cong! Kiem tra Tui do [I].");
+            }
+            else
+            {
+                ShowToast("Khong du vang hoac tui do da day!");
+            }
+        }
+
+        private void HandleReturnToMainMenu()
+        {
+            if (_session != null && _session.Loop.LifecycleState == GameLifecycleState.Paused)
+            {
+                _session.Loop.Resume();
+            }
+
+            _screenManager.ResetToMainMenu();
+        }
+
+        private static void HandleQuitGame()
+        {
+            Application.Quit();
+        }
+
+        private void HandleLootSpawned(LootSpawnedEvent evt)
+        {
+            if (evt == null || _worldRoot == null)
+            {
+                return;
+            }
+
+            Sprite chestSprite = _objects.TryGetValue("prop_chest_gold", out Sprite s) ? s : _knightDown;
+            var go = new GameObject($"Loot_{evt.Position.X}_{evt.Position.Y}");
+            go.transform.SetParent(_worldRoot.transform, false);
+            go.transform.position = new Vector3(evt.Position.X + 0.5f, evt.Position.Y + 0.5f, 0.0f);
+            go.transform.localScale = new Vector3(0.65f, 0.65f, 1.0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = chestSprite;
+            sr.sortingOrder = 7;
+
+            _groundLootMarkers.Add((evt.Position, go));
+        }
+
+        private void TryPickupNearbyLoot(int radiusTiles)
+        {
+            if (_lootDirector == null || _lootDirector.GroundLoot.Count == 0 || _player == null)
+            {
+                return;
+            }
+
+            int px = (int)Math.Floor(_player.PositionX);
+            int py = (int)Math.Floor(_player.PositionY);
+            int totalGold = 0;
+            int beforeItems = _inventory.Count;
+
+            for (int dx = -radiusTiles; dx <= radiusTiles; dx++)
+            {
+                for (int dy = -radiusTiles; dy <= radiusTiles; dy++)
+                {
+                    GridPos cell = new GridPos(px + dx, py + dy);
+                    int gained = _lootDirector.PickupAt(cell, _inventory);
+                    if (gained > 0)
+                    {
+                        totalGold += gained;
+                        RemoveLootMarkersAt(cell);
+                    }
+                }
+            }
+
+            if (totalGold > 0)
+            {
+                _wallet.AddGold(totalGold);
+                _session.Loop.AddGold(totalGold);
+                int newItems = _inventory.Count - beforeItems;
+                string itemNote = newItems > 0 ? $" & {newItems} vat pham (Mo Tui do [I])" : string.Empty;
+                ShowToast($"+{totalGold} Vang{itemNote}");
+            }
+        }
+
+        private void RemoveLootMarkersAt(GridPos pos)
+        {
+            for (int i = _groundLootMarkers.Count - 1; i >= 0; i--)
+            {
+                if (_groundLootMarkers[i].Position == pos)
+                {
+                    if (_groundLootMarkers[i].Marker != null)
+                    {
+                        Destroy(_groundLootMarkers[i].Marker);
+                    }
+
+                    _groundLootMarkers.RemoveAt(i);
+                }
+            }
+        }
+
+        private void TriggerPlayerMeleeStrike()
+        {
+            _attackAnimTimer = 0.25f;
+            if (_audioSource != null && _sfxSlash != null)
+            {
+                _audioSource.PlayOneShot(_sfxSlash, 0.65f);
+            }
+
+            IWeapon weapon = _equipment != null && _equipment.ActiveWeapon != null
+                ? _equipment.ActiveWeapon
+                : new Weapon("Tay Khong", 12, DamageType.Physical, 0.05f, true, ItemRarity.Common);
+
+            IReadOnlyList<Enemy> enemies = _session.Loop.Enemies;
+            bool landedHit = false;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Enemy enemy = enemies[i];
+                if (enemy.IsDead)
+                {
+                    continue;
+                }
+
+                float dx = enemy.PositionX - _player.PositionX;
+                float dy = enemy.PositionY - _player.PositionY;
+                if ((dx * dx) + (dy * dy) <= MeleeRangeTiles * MeleeRangeTiles)
+                {
+                    _enemyEffects.TryGetValue(enemy.Id, out StatusEffectManager effects);
+                    int dealt = _weaponExecutor.Strike(weapon, enemy, targetArmor: 0, targetEffects: effects);
+                    if (dealt > 0)
+                    {
+                        _enemyHitFlash[enemy.Id] = 0.16f;
+                        _session.FxPlayer.SpawnFx("fx_hit", enemy.PositionX, enemy.PositionY, 0.2f, shakeTrauma: 0.25f, hitStopSeconds: 0.03f);
+                        landedHit = true;
+                    }
+                }
+            }
+
+            if (landedHit && _audioSource != null && _sfxHit != null)
+            {
+                _audioSource.PlayOneShot(_sfxHit, 0.8f);
+            }
+        }
+
+        private void TickEnemyStatusEffects(float dt)
+        {
+            IReadOnlyList<Enemy> enemies = _session.Loop.Enemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Enemy enemy = enemies[i];
+                if (!enemy.IsDead && _enemyEffects.TryGetValue(enemy.Id, out StatusEffectManager mgr))
+                {
+                    mgr.TickAll(dt);
+                }
+            }
+        }
+
+        private void CheckBossVictoryAndStairs()
+        {
+            if (_activeBoss != null && _activeBoss.IsDead)
+            {
+                _crystalShardsCollected = Math.Max(3, _crystalShardsCollected + 1);
+                _activeBoss = null;
+                _session.Loop.TryTriggerVictory(finalBossDefeated: true, crystalShardsCollected: _crystalShardsCollected);
+                return;
+            }
+
+            GridPos exit = _activeFloor.ExitPosition;
+            int px = (int)Math.Floor(_player.PositionX);
+            int py = (int)Math.Floor(_player.PositionY);
+            if (px == exit.X && py == exit.Y)
+            {
+                _crystalShardsCollected++;
+                _session.Loop.RecordFloorCleared();
+                BuildFloorSession(_floorNumber + 1, _dungeonSeed + 1, preservePlayerState: true);
+                ShowToast($"Da xuong Tang {_floorNumber} - {BiomeDisplayNames[_activeBiomeIndex]}!");
             }
         }
 
@@ -287,17 +916,13 @@ namespace Game.Presentation.UnityBridge
             _worldRoot = new GameObject("DungeonWorldRoot");
             var rng = new System.Random(_dungeonSeed);
 
-            // 1. Render seamless PixelLab Wang autotiled Floor + 3D Walls
             for (int x = 0; x < _activeFloor.Width; x++)
             {
                 for (int y = 0; y < _activeFloor.Height; y++)
                 {
                     int mask = ComputeWallWangMask(x, y);
                     Sprite tileSprite = _wallWang[mask] ?? _wallWang[0];
-                    if (tileSprite == null)
-                    {
-                        continue;
-                    }
+                    if (tileSprite == null) continue;
 
                     var go = new GameObject($"Tile_{x}_{y}");
                     go.transform.SetParent(_worldRoot.transform, false);
@@ -308,41 +933,34 @@ namespace Game.Presentation.UnityBridge
                 }
             }
 
-            // 2. Render chained Moss accent tiles on Primary Crypt Biome
             if (_activeBiomeIndex == 0 && _mossWang[15] != null)
             {
                 IReadOnlyList<RoomNode> rooms = _activeFloor.Rooms;
                 for (int i = 0; i < rooms.Count; i++)
                 {
                     RoomNode room = rooms[i];
-                    if (room.Width < 5 || room.Height < 5)
-                    {
-                        continue;
-                    }
-
+                    if (room.Width < 5 || room.Height < 5) continue;
                     int mx = room.X + 1;
                     int my = room.Y + 1;
                     if (_activeFloor.IsWalkable(mx, my) && new GridPos(mx, my) != _activeFloor.StartPosition)
                     {
-                        SpawnSpriteAt("MossAccent", _mossWang[rng.Next(1, 15)] ?? _mossWang[15], mx + 0.5f, my + 0.5f, sortingOrder: 2);
+                        SpawnSpriteAt("MossAccent", _mossWang[rng.Next(1, 15)] ?? _mossWang[15], mx + 0.5f, my + 0.5f, 2);
                     }
                 }
             }
 
-            // 3. Render PixelLab Landmarks & Props (Rune at Start, Stairs + Boss Portal at Exit, Torches/Banners/Props per room)
             GridPos start = _activeFloor.StartPosition;
-            SpawnObjectAt("prop_floor_rune", start.X + 0.5f, start.Y + 0.5f, sortingOrder: 3);
+            SpawnObjectAt("prop_floor_rune", start.X + 0.5f, start.Y + 0.5f, 3);
 
             GridPos exit = _activeFloor.ExitPosition;
-            SpawnObjectAt("stairs_down_crystal", exit.X + 0.5f, exit.Y + 0.5f, sortingOrder: 4);
+            SpawnObjectAt("stairs_down_crystal", exit.X + 0.5f, exit.Y + 0.5f, 4);
             if (exit.Y + 1 < _activeFloor.Height && !_activeFloor.IsWalkable(exit.X, exit.Y + 1))
             {
-                SpawnObjectAt("gate_boss_portal", exit.X + 0.5f, exit.Y + 1.4f, sortingOrder: 6);
+                SpawnObjectAt("gate_boss_portal", exit.X + 0.5f, exit.Y + 1.4f, 6);
             }
 
             RenderRoomLandmarksAndProps(rng);
 
-            // 4. Spawn Hero Knight & AI Enemies
             var playerGo = new GameObject("Hero_Knight");
             playerGo.transform.SetParent(_worldRoot.transform, false);
             _playerRenderer = playerGo.AddComponent<SpriteRenderer>();
@@ -356,6 +974,11 @@ namespace Game.Presentation.UnityBridge
                 Enemy enemy = enemies[i];
                 var enemyGo = new GameObject($"Enemy_{enemy.EnemyType}_{i}");
                 enemyGo.transform.SetParent(_worldRoot.transform, false);
+                if (enemy == _activeBoss)
+                {
+                    enemyGo.transform.localScale = new Vector3(1.55f, 1.55f, 1.0f);
+                }
+
                 var sr = enemyGo.AddComponent<SpriteRenderer>();
                 Sprite[] frames = ResolveEnemyFrames(enemy.EnemyType);
                 sr.sprite = frames != null && frames.Length > 0 ? frames[0] : _knightDown;
@@ -373,42 +996,40 @@ namespace Game.Presentation.UnityBridge
                 int northWallY = room.Y + room.Height;
                 int midX = room.X + (room.Width / 2);
 
-                // Mount torches, banners, and archway gates on the north wall of each room
                 if (northWallY < _activeFloor.Height && !_activeFloor.IsWalkable(midX, northWallY))
                 {
                     if (room.Type == RoomType.Boss)
                     {
-                        SpawnObjectAt("gate_boss_portal", midX + 0.5f, northWallY + 0.45f, sortingOrder: 6);
+                        SpawnObjectAt("gate_boss_portal", midX + 0.5f, northWallY + 0.45f, 6);
                     }
                     else if (i % 2 == 0)
                     {
-                        SpawnObjectAt("gate_arch_closed", midX + 0.5f, northWallY + 0.45f, sortingOrder: 6);
+                        SpawnObjectAt("gate_arch_closed", midX + 0.5f, northWallY + 0.45f, 6);
                     }
                     else
                     {
-                        SpawnObjectAt("prop_wall_banner", midX + 0.5f, northWallY + 0.35f, sortingOrder: 6);
+                        SpawnObjectAt("prop_wall_banner", midX + 0.5f, northWallY + 0.35f, 6);
                     }
 
                     if (room.Width >= 6)
                     {
-                        SpawnObjectAt("prop_wall_torch", room.X + 1.5f, northWallY + 0.35f, sortingOrder: 6);
-                        SpawnObjectAt("prop_wall_torch", room.X + room.Width - 1.5f, northWallY + 0.35f, sortingOrder: 6);
+                        SpawnObjectAt("prop_wall_torch", room.X + 1.5f, northWallY + 0.35f, 6);
+                        SpawnObjectAt("prop_wall_torch", room.X + room.Width - 1.5f, northWallY + 0.35f, 6);
                     }
                 }
 
-                // Place aesthetic props in non-blocking corners
                 GridPos c1 = new GridPos(room.X, room.Y + room.Height - 1);
                 GridPos c2 = new GridPos(room.X + room.Width - 1, room.Y);
                 if (IsFreeForProp(c1))
                 {
                     string key = rng.Next(3) == 0 ? "prop_crystal_cyan" : (rng.Next(2) == 0 ? "prop_brazier_lit" : "prop_crystal_amethyst");
-                    SpawnObjectAt(key, c1.X + 0.5f, c1.Y + 0.5f, sortingOrder: 5);
+                    SpawnObjectAt(key, c1.X + 0.5f, c1.Y + 0.5f, 5);
                 }
 
                 if (IsFreeForProp(c2))
                 {
                     string key = rng.Next(3) == 0 ? "prop_chest_gold" : (rng.Next(2) == 0 ? "prop_pillar_mossy" : "prop_altar_crystal");
-                    SpawnObjectAt(key, c2.X + 0.5f, c2.Y + 0.5f, sortingOrder: 5);
+                    SpawnObjectAt(key, c2.X + 0.5f, c2.Y + 0.5f, 5);
                 }
             }
         }
@@ -421,17 +1042,9 @@ namespace Game.Presentation.UnityBridge
                    pos != _activeFloor.ExitPosition;
         }
 
-        /// <summary>
-        /// Computes 4-corner Wang autotile mask (NW=8, NE=4, SW=2, SE=1) matching PixelLab metadata.
-        /// Note: Unity Y increases upward, so North = y+1 and South = y-1.
-        /// </summary>
         private int ComputeWallWangMask(int x, int y)
         {
-            bool selfWall = IsWallAt(x, y);
-            if (!selfWall)
-            {
-                return 0;
-            }
+            if (!IsWallAt(x, y)) return 0;
 
             bool n = IsWallAt(x, y + 1);
             bool s = IsWallAt(x, y - 1);
@@ -449,11 +1062,7 @@ namespace Game.Presentation.UnityBridge
 
         private bool IsWallAt(int x, int y)
         {
-            if (!_activeFloor.IsInBounds(x, y))
-            {
-                return true;
-            }
-
+            if (!_activeFloor.IsInBounds(x, y)) return true;
             return _activeFloor.GetTile(x, y).Type == TileType.Wall;
         }
 
@@ -497,10 +1106,7 @@ namespace Game.Presentation.UnityBridge
             for (int i = 0; i < _enemyViews.Count; i++)
             {
                 (Enemy enemy, SpriteRenderer sr, Sprite[] frames) = _enemyViews[i];
-                if (sr == null)
-                {
-                    continue;
-                }
+                if (sr == null) continue;
 
                 if (enemy.IsDead)
                 {
@@ -537,66 +1143,29 @@ namespace Game.Presentation.UnityBridge
             }
         }
 
-        private void TriggerPlayerMeleeVisualStrike()
-        {
-            _attackAnimTimer = 0.25f;
-            if (_audioSource != null && _sfxSlash != null)
-            {
-                _audioSource.PlayOneShot(_sfxSlash, 0.65f);
-            }
-
-            RoguePlayer player = _session.Loop.Player;
-            IReadOnlyList<Enemy> enemies = _session.Loop.Enemies;
-            bool landedHit = false;
-            for (int i = 0; i < enemies.Count; i++)
-            {
-                Enemy enemy = enemies[i];
-                if (enemy.IsDead)
-                {
-                    continue;
-                }
-
-                float dx = enemy.PositionX - player.PositionX;
-                float dy = enemy.PositionY - player.PositionY;
-                if ((dx * dx) + (dy * dy) <= MeleeRangeTiles * MeleeRangeTiles)
-                {
-                    _combatResolver.ExecuteAttack(enemy, new DamageInfo(PlayerMeleeDamage, DamageType.Physical, false));
-                    _enemyHitFlash[enemy.Id] = 0.16f;
-                    _session.FxPlayer.SpawnFx("fx_hit", enemy.PositionX, enemy.PositionY, 0.2f, shakeTrauma: 0.25f, hitStopSeconds: 0.03f);
-                    landedHit = true;
-                }
-            }
-
-            if (landedHit && _audioSource != null && _sfxHit != null)
-            {
-                _audioSource.PlayOneShot(_sfxHit, 0.8f);
-            }
-        }
-
-        private void CheckStairsTransition()
-        {
-            RoguePlayer player = _session.Loop.Player;
-            GridPos exit = _activeFloor.ExitPosition;
-            int px = (int)Math.Floor(player.PositionX);
-            int py = (int)Math.Floor(player.PositionY);
-            if (px == exit.X && py == exit.Y)
-            {
-                _session.Loop.RecordFloorCleared();
-                BuildAndStartFloor(_floorNumber + 1, _dungeonSeed + 1);
-            }
-        }
-
         private void SnapCameraToPlayer()
         {
             Camera cam = Camera.main;
-            if (cam != null && _session != null)
+            if (cam != null && _player != null)
             {
-                cam.transform.position = new Vector3(_session.Loop.Player.PositionX, _session.Loop.Player.PositionY, CameraZ);
+                cam.transform.position = new Vector3(_player.PositionX, _player.PositionY, CameraZ);
             }
         }
 
-        private void TeardownSession()
+        private void TeardownFloorSession()
         {
+            if (_session != null)
+            {
+                _session.EventBus.Unsubscribe<LootSpawnedEvent>(HandleLootSpawned);
+            }
+
+            _lootDirector?.Dispose();
+            _lootDirector = null;
+            _highScoreListener?.Dispose();
+            _highScoreListener = null;
+            _floorReactionListener?.Dispose();
+            _floorReactionListener = null;
+
             if (_session != null)
             {
                 _session.Dispose();
@@ -610,6 +1179,14 @@ namespace Game.Presentation.UnityBridge
             }
 
             _enemyViews.Clear();
+            _groundLootMarkers.Clear();
+            _enemyHitFlash.Clear();
+        }
+
+        private void ShowToast(string message)
+        {
+            _toastMessage = message;
+            _toastTimer = 3.2f;
         }
 
         private void LoadSharedAssets()
@@ -748,8 +1325,40 @@ namespace Game.Presentation.UnityBridge
         private Sprite[] ResolveEnemyFrames(string enemyType)
         {
             if (string.Equals(enemyType, "goblin", StringComparison.OrdinalIgnoreCase)) return _goblinFrames;
-            if (string.Equals(enemyType, "skeleton", StringComparison.OrdinalIgnoreCase)) return _skeletonFrames;
+            if (string.Equals(enemyType, "skeleton", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(enemyType, "CrystalBoss", StringComparison.OrdinalIgnoreCase)) return _skeletonFrames;
             return _slimeFrames;
+        }
+
+        private static LevelCatalogData BuildFallbackLevels()
+        {
+            return new LevelCatalogData
+            {
+                Levels = new List<LevelDefinition>
+                {
+                    new LevelDefinition { Id = "F1", FloorNumber = 1, Name = "Ham Mo Pha Le", Biome = "Crypt", Width = 40, Height = 40, MaxBspDepth = 3 },
+                    new LevelDefinition { Id = "F2", FloorNumber = 2, Name = "Lo Ren Dung Nham", Biome = "Magma", Width = 40, Height = 40, MaxBspDepth = 3 },
+                    new LevelDefinition { Id = "F3", FloorNumber = 3, Name = "Thanh Dien Hoang Gia", Biome = "Sanctum", Width = 40, Height = 40, MaxBspDepth = 3, HasBoss = true, BossType = "CrystalBoss" }
+                }
+            };
+        }
+
+        private static BalancingCatalogData BuildFallbackBalancing()
+        {
+            return new BalancingCatalogData
+            {
+                Enemies = new List<EnemyBalanceEntry>
+                {
+                    new EnemyBalanceEntry { EnemyType = "slime_blue", MaxHealth = 45, BaseSpeed = 2.5f }
+                },
+                Items = new List<ItemBalanceEntry>
+                {
+                    new ItemBalanceEntry { Id = "hp_pot", Kind = "HealthPotion", Name = "Binh Mau Lon", PrimaryValue = 40, ShopPrice = 20, ShopStock = 5 },
+                    new ItemBalanceEntry { Id = "fire_scroll", Kind = "FireScroll", Name = "Cuon Phep Lua", PrimaryValue = 1, ShopPrice = 35, ShopStock = 2 },
+                    new ItemBalanceEntry { Id = "frost_scroll", Kind = "FrostScroll", Name = "Cuon Phep Bang", PrimaryValue = 1, ShopPrice = 35, ShopStock = 2 },
+                    new ItemBalanceEntry { Id = "crystal_blade", Kind = "Weapon", Name = "Kiem Pha Le", PrimaryValue = 28, DamageType = 0, CritChance = 0.18f, ShopPrice = 55, ShopStock = 1 }
+                }
+            };
         }
     }
 #endif
