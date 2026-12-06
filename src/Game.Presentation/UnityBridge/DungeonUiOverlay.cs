@@ -66,6 +66,15 @@ namespace Game.Presentation.UnityBridge
     public sealed class DungeonUiOverlay
     {
         private readonly Font _font;
+        private Texture2D _mainMenuBg;
+        private Texture2D _victoryBg;
+        private Texture2D _gameOverBg;
+        private Texture2D _iconGold;
+        private Texture2D _iconHealthPotion;
+        private Texture2D _iconManaPotion;
+        private Texture2D _iconScroll;
+        private Texture2D _iconSword;
+        private Texture2D _iconShield;
         private Texture2D _panelBgTex;
         private Texture2D _backdropTex;
         private Texture2D _hpFillTex;
@@ -110,11 +119,11 @@ namespace Game.Presentation.UnityBridge
             switch (currentId)
             {
                 case ScreenId.MainMenu:
-                    DrawBackdrop(0.82f);
+                    DrawMenuBackground(0.42f);
                     DrawMainMenu(vm);
                     break;
                 case ScreenId.LevelSelect:
-                    DrawBackdrop(0.82f);
+                    DrawMenuBackground(0.58f);
                     DrawLevelSelect(vm);
                     break;
                 case ScreenId.Pause:
@@ -130,15 +139,15 @@ namespace Game.Presentation.UnityBridge
                     DrawShopOverlay(vm);
                     break;
                 case ScreenId.HighScore:
-                    DrawBackdrop(0.82f);
+                    DrawMenuBackground(0.62f);
                     DrawHighScoreScreen(vm);
                     break;
                 case ScreenId.Victory:
-                    DrawBackdrop(0.72f);
+                    DrawScreenBackground(_victoryBg ?? _mainMenuBg, 0.45f);
                     DrawRunSummary(vm.VictoryScreen, vm, isVictory: true);
                     break;
                 case ScreenId.GameOver:
-                    DrawBackdrop(0.75f);
+                    DrawScreenBackground(_gameOverBg ?? _mainMenuBg, 0.55f);
                     DrawRunSummary(vm.GameOverScreen, vm, isVictory: false);
                     break;
                 case ScreenId.Playing:
@@ -183,7 +192,15 @@ namespace Game.Presentation.UnityBridge
                 $"MP {hud.PlayerCurrentMana}/{hud.PlayerMaxMana}");
 
             // Right stats column
-            GUI.Label(new Rect(258, 46, 175, 24), $"VANG: {vm.Gold} G", _labelStyle);
+            if (_iconGold != null)
+            {
+                GUI.DrawTexture(new Rect(256, 47, 20, 20), _iconGold, ScaleMode.ScaleToFit);
+                GUI.Label(new Rect(280, 46, 155, 24), $"{vm.Gold} G", _labelStyle);
+            }
+            else
+            {
+                GUI.Label(new Rect(258, 46, 175, 24), $"VANG: {vm.Gold} G", _labelStyle);
+            }
             GUI.Label(new Rect(258, 68, 175, 24), $"LV {hud.PlayerLevel} | HA GUC: {hud.TotalKillsObserved}", _labelStyle);
 
             string weaponLine = $"VU KHI: {vm.EquippedWeaponName}  |  GIAP: {vm.EquippedArmorValue}";
@@ -365,8 +382,16 @@ namespace Game.Presentation.UnityBridge
                 {
                     Item item = items[i];
                     ItemDescriptor desc = item.Describe();
+                    Texture2D icon = ResolveIconByKind(desc.Kind);
+                    float textX = box.x + 24;
+                    if (icon != null)
+                    {
+                        GUI.DrawTexture(new Rect(box.x + 24, y + 3, 28, 28), icon, ScaleMode.ScaleToFit);
+                        textX = box.x + 58;
+                    }
+
                     string info = $"{i + 1}. [{desc.Kind}] {desc.Name} ({desc.Rarity})";
-                    GUI.Label(new Rect(box.x + 24, y + 6, box.width - 170, 30), info, _labelStyle);
+                    GUI.Label(new Rect(textX, y + 6, box.width - 204, 30), info, _labelStyle);
                     if (GUI.Button(new Rect(box.x + box.width - 138, y, 114, 34), "Dung/Mac", _buttonStyle))
                     {
                         vm.OnUseInventoryIndex?.Invoke(i);
@@ -399,8 +424,16 @@ namespace Game.Presentation.UnityBridge
             for (int i = 0; i < maxShown; i++)
             {
                 ShopOffer offer = offers[i];
+                Texture2D icon = ResolveIconByOfferId(offer.OfferId, offer.DisplayName);
+                float textX = box.x + 24;
+                if (icon != null)
+                {
+                    GUI.DrawTexture(new Rect(box.x + 24, y + 3, 28, 28), icon, ScaleMode.ScaleToFit);
+                    textX = box.x + 58;
+                }
+
                 string line = $"{offer.DisplayName}  -  {offer.Price} G  (Con: {offer.Stock})";
-                GUI.Label(new Rect(box.x + 24, y + 6, box.width - 165, 30), line, _labelStyle);
+                GUI.Label(new Rect(textX, y + 6, box.width - 200, 30), line, _labelStyle);
 
                 bool canBuy = !offer.IsSoldOut && vm.Gold >= offer.Price;
                 GUI.enabled = canBuy;
@@ -502,6 +535,41 @@ namespace Game.Presentation.UnityBridge
             GUI.Label(rect, text, centered);
         }
 
+        private void DrawMenuBackground(float dimAlpha)
+        {
+            DrawScreenBackground(_mainMenuBg, dimAlpha);
+        }
+
+        private void DrawScreenBackground(Texture2D bgTex, float dimAlpha)
+        {
+            if (bgTex != null)
+            {
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), bgTex, ScaleMode.ScaleAndCrop);
+            }
+
+            DrawBackdrop(dimAlpha);
+        }
+
+        private Texture2D ResolveIconByKind(string kind)
+        {
+            if (string.Equals(kind, "HealthPotion", StringComparison.OrdinalIgnoreCase)) return _iconHealthPotion;
+            if (string.Equals(kind, "ManaPotion", StringComparison.OrdinalIgnoreCase)) return _iconManaPotion;
+            if (string.Equals(kind, "Weapon", StringComparison.OrdinalIgnoreCase)) return _iconSword;
+            if (string.Equals(kind, "Armor", StringComparison.OrdinalIgnoreCase)) return _iconShield;
+            if (kind != null && kind.IndexOf("Scroll", StringComparison.OrdinalIgnoreCase) >= 0) return _iconScroll;
+            return _iconGold;
+        }
+
+        private Texture2D ResolveIconByOfferId(string offerId, string displayName)
+        {
+            string probe = $"{offerId} {displayName}";
+            if (probe.IndexOf("mana", StringComparison.OrdinalIgnoreCase) >= 0) return _iconManaPotion;
+            if (probe.IndexOf("potion", StringComparison.OrdinalIgnoreCase) >= 0 || probe.IndexOf("hp", StringComparison.OrdinalIgnoreCase) >= 0) return _iconHealthPotion;
+            if (probe.IndexOf("scroll", StringComparison.OrdinalIgnoreCase) >= 0 || probe.IndexOf("fire", StringComparison.OrdinalIgnoreCase) >= 0 || probe.IndexOf("frost", StringComparison.OrdinalIgnoreCase) >= 0) return _iconScroll;
+            if (probe.IndexOf("armor", StringComparison.OrdinalIgnoreCase) >= 0 || probe.IndexOf("shield", StringComparison.OrdinalIgnoreCase) >= 0 || probe.IndexOf("mail", StringComparison.OrdinalIgnoreCase) >= 0 || probe.IndexOf("plate", StringComparison.OrdinalIgnoreCase) >= 0) return _iconShield;
+            return _iconSword;
+        }
+
         private void DrawBackdrop(float alpha)
         {
             Color prev = GUI.color;
@@ -524,7 +592,17 @@ namespace Game.Presentation.UnityBridge
                 return;
             }
 
-            _panelBgTex = MakeSolidTexture(new Color(0.09f, 0.11f, 0.17f, 0.96f));
+            _mainMenuBg = Resources.Load<Texture2D>("Art/UI/main_menu_bg");
+            _victoryBg = Resources.Load<Texture2D>("Art/UI/victory_bg");
+            _gameOverBg = Resources.Load<Texture2D>("Art/UI/gameover_bg");
+            _iconGold = LoadCrispIcon("Art/Loot/loot_gold_pile");
+            _iconHealthPotion = LoadCrispIcon("Art/Loot/loot_health_potion");
+            _iconManaPotion = LoadCrispIcon("Art/Loot/loot_mana_potion");
+            _iconScroll = LoadCrispIcon("Art/Loot/loot_enchant_scroll");
+            _iconSword = LoadCrispIcon("Art/Loot/loot_crystal_sword");
+            _iconShield = LoadCrispIcon("Art/Loot/loot_crystal_shield");
+
+            _panelBgTex = MakeSolidTexture(new Color(0.09f, 0.11f, 0.17f, 0.94f));
             _backdropTex = MakeSolidTexture(Color.white);
             _hpFillTex = MakeSolidTexture(new Color(0.80f, 0.18f, 0.22f, 1.0f));
             _mpFillTex = MakeSolidTexture(new Color(0.18f, 0.45f, 0.85f, 1.0f));
@@ -589,6 +667,17 @@ namespace Game.Presentation.UnityBridge
             }
 
             _stylesReady = true;
+        }
+
+        private static Texture2D LoadCrispIcon(string resourcePath)
+        {
+            Texture2D tex = Resources.Load<Texture2D>(resourcePath);
+            if (tex != null)
+            {
+                tex.filterMode = FilterMode.Point;
+            }
+
+            return tex;
         }
 
         private static Texture2D MakeSolidTexture(Color color)

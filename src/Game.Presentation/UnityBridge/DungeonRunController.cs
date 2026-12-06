@@ -134,33 +134,61 @@ namespace Game.Presentation.UnityBridge
         private int _crystalShardsCollected;
         private bool _runInitialized;
 
+        private sealed class EnemyVisualState
+        {
+            public Enemy Enemy { get; }
+            public SpriteRenderer Renderer { get; }
+            public ActorDirectionalClips Clips { get; }
+            public float LastX { get; set; }
+            public float LastY { get; set; }
+            public string Facing { get; set; } = "down";
+            public bool FlipX { get; set; }
+            public float DeathAnimElapsed { get; set; }
+            public bool DeathAnimStarted { get; set; }
+
+            public EnemyVisualState(Enemy enemy, SpriteRenderer renderer, ActorDirectionalClips clips)
+            {
+                Enemy = enemy;
+                Renderer = renderer;
+                Clips = clips;
+                LastX = enemy.PositionX;
+                LastY = enemy.PositionY;
+            }
+        }
+
         // Visuals & audio
         private GameObject _worldRoot;
         private SpriteRenderer _playerRenderer;
-        private readonly List<(Enemy Enemy, SpriteRenderer Renderer, Sprite[] Frames)> _enemyViews =
-            new List<(Enemy, SpriteRenderer, Sprite[])>();
+        private SpriteRenderer _merchantRenderer;
+        private readonly DirectionalSpriteBank _spriteBank = new DirectionalSpriteBank();
+        private ActorDirectionalClips _heroClips;
+        private readonly List<EnemyVisualState> _enemyViews = new List<EnemyVisualState>();
         private readonly Dictionary<Guid, StatusEffectManager> _enemyEffects =
             new Dictionary<Guid, StatusEffectManager>();
         private readonly List<(GridPos Position, GameObject Marker)> _groundLootMarkers =
             new List<(GridPos, GameObject)>();
 
         private Sprite _knightDown;
-        private Sprite _knightSide;
-        private Sprite _knightUp;
-        private Sprite[] _knightDownWalk;
-        private Sprite[] _knightSideWalk;
-        private Sprite[] _knightUpWalk;
-        private Sprite[] _knightDownAttack;
-        private Sprite[] _knightSideAttack;
-        private Sprite[] _knightUpAttack;
-        private Sprite[] _slimeFrames;
-        private Sprite[] _goblinFrames;
-        private Sprite[] _skeletonFrames;
+        private Sprite _merchantDown;
+        private Sprite[] _merchantDownIdleFrames;
+        private Sprite[] _merchantSideIdleFrames;
+        private Sprite[] _merchantUpIdleFrames;
+        private Sprite _lootGoldSprite;
+        private Sprite _lootHealthPotionSprite;
+        private Sprite _lootManaPotionSprite;
+        private Sprite _lootScrollSprite;
+        private Sprite _lootSwordSprite;
+        private Sprite _lootShieldSprite;
+        private Sprite _fxSlashSprite;
+        private Sprite _fxElementalBurstSprite;
+        private readonly List<(GameObject Obj, SpriteRenderer Renderer, float Remaining, float Total)> _activeVfx =
+            new List<(GameObject, SpriteRenderer, float, float)>();
         private Font _hudFont;
         private AudioSource _audioSource;
         private AudioClip _sfxSlash;
         private AudioClip _sfxHit;
         private float _attackAnimTimer;
+        private float _dashAnimTimer;
         private readonly Dictionary<Guid, float> _enemyHitFlash = new Dictionary<Guid, float>();
         private string _toastMessage = string.Empty;
         private float _toastTimer;
@@ -230,6 +258,7 @@ namespace Game.Presentation.UnityBridge
             if (Input.GetKeyDown(KeyCode.LeftShift))
             {
                 _session.InputAdapter.QueueDash();
+                _dashAnimTimer = 0.22f;
             }
 
             if (Input.GetKeyDown(KeyCode.E))
@@ -493,11 +522,49 @@ namespace Game.Presentation.UnityBridge
                 }
 
                 GridPos c = room.Center;
-                int kind = rng.Next(3);
-                IEnemyAI ai = kind == 0
-                    ? (IEnemyAI)new ChaseAI()
-                    : (kind == 1 ? (IEnemyAI)new PatrolAI(new[] { c, new GridPos(c.X + 1, c.Y) }) : new KiteAI());
-                string enemyType = kind == 0 ? "slime_blue" : (kind == 1 ? "goblin" : "skeleton");
+                int kind = rng.Next(7);
+                IEnemyAI ai;
+                string enemyType;
+                if (_activeBiomeIndex == 1 && kind % 2 == 0)
+                {
+                    ai = new SlamAI();
+                    enemyType = "golem_magma";
+                }
+                else if (kind == 0)
+                {
+                    ai = new ChaseAI();
+                    enemyType = "slime_blue";
+                }
+                else if (kind == 1)
+                {
+                    ai = new PatrolAI(new[] { c, new GridPos(c.X + 1, c.Y) });
+                    enemyType = "goblin";
+                }
+                else if (kind == 2)
+                {
+                    ai = new KiteAI();
+                    enemyType = "skeleton";
+                }
+                else if (kind == 3)
+                {
+                    ai = new KiteAI();
+                    enemyType = "mage_frost";
+                }
+                else if (kind == 4)
+                {
+                    ai = new ChargeAI();
+                    enemyType = "orc";
+                }
+                else if (kind == 5)
+                {
+                    ai = new AmbushAI();
+                    enemyType = "mimic";
+                }
+                else
+                {
+                    ai = new SlamAI();
+                    enemyType = "golem_magma";
+                }
                 var enemy = new Enemy(
                     Guid.NewGuid(),
                     enemyType,
@@ -769,16 +836,32 @@ namespace Game.Presentation.UnityBridge
                 return;
             }
 
-            Sprite chestSprite = _objects.TryGetValue("prop_chest_gold", out Sprite s) ? s : _knightDown;
+            Sprite lootSprite = ResolveLootSprite(evt.Item);
             var go = new GameObject($"Loot_{evt.Position.X}_{evt.Position.Y}");
             go.transform.SetParent(_worldRoot.transform, false);
             go.transform.position = new Vector3(evt.Position.X + 0.5f, evt.Position.Y + 0.5f, 0.0f);
-            go.transform.localScale = new Vector3(0.65f, 0.65f, 1.0f);
+            go.transform.localScale = new Vector3(0.85f, 0.85f, 1.0f);
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = chestSprite;
+            sr.sprite = lootSprite;
             sr.sortingOrder = 7;
 
             _groundLootMarkers.Add((evt.Position, go));
+        }
+
+        private Sprite ResolveLootSprite(Item item)
+        {
+            if (item == null)
+            {
+                return _lootGoldSprite ?? (_objects.TryGetValue("prop_chest_gold", out Sprite g) ? g : _knightDown);
+            }
+
+            string kind = item.Describe().Kind;
+            if (string.Equals(kind, "HealthPotion", StringComparison.OrdinalIgnoreCase) && _lootHealthPotionSprite != null) return _lootHealthPotionSprite;
+            if (string.Equals(kind, "ManaPotion", StringComparison.OrdinalIgnoreCase) && _lootManaPotionSprite != null) return _lootManaPotionSprite;
+            if (string.Equals(kind, "Weapon", StringComparison.OrdinalIgnoreCase) && _lootSwordSprite != null) return _lootSwordSprite;
+            if (string.Equals(kind, "Armor", StringComparison.OrdinalIgnoreCase) && _lootShieldSprite != null) return _lootShieldSprite;
+            if (kind != null && kind.IndexOf("Scroll", StringComparison.OrdinalIgnoreCase) >= 0 && _lootScrollSprite != null) return _lootScrollSprite;
+            return _lootGoldSprite ?? _knightDown;
         }
 
         private void TryPickupNearbyLoot(int radiusTiles)
@@ -841,6 +924,8 @@ namespace Game.Presentation.UnityBridge
                 _audioSource.PlayOneShot(_sfxSlash, 0.65f);
             }
 
+            SpawnSlashVfx();
+
             IWeapon weapon = _equipment != null && _equipment.ActiveWeapon != null
                 ? _equipment.ActiveWeapon
                 : new Weapon("Tay Khong", 12, DamageType.Physical, 0.05f, true, ItemRarity.Common);
@@ -865,6 +950,7 @@ namespace Game.Presentation.UnityBridge
                     {
                         _enemyHitFlash[enemy.Id] = 0.16f;
                         _session.FxPlayer.SpawnFx("fx_hit", enemy.PositionX, enemy.PositionY, 0.2f, shakeTrauma: 0.25f, hitStopSeconds: 0.03f);
+                        SpawnTransientVfx(_fxElementalBurstSprite, enemy.PositionX, enemy.PositionY + 0.15f, duration: 0.22f, scale: 1.05f, flipX: false);
                         landedHit = true;
                     }
                 }
@@ -874,6 +960,56 @@ namespace Game.Presentation.UnityBridge
             {
                 _audioSource.PlayOneShot(_sfxHit, 0.8f);
             }
+        }
+
+        private void SpawnSlashVfx()
+        {
+            if (_fxSlashSprite == null || _worldRoot == null || _player == null)
+            {
+                return;
+            }
+
+            string facing = _session != null && _session.PlayerView.LastSnapshot != null
+                ? _session.PlayerView.LastSnapshot.Facing
+                : "down";
+            float ox = 0.0f;
+            float oy = -0.65f;
+            bool flipX = false;
+            if (string.Equals(facing, "up", StringComparison.OrdinalIgnoreCase))
+            {
+                oy = 0.70f;
+            }
+            else if (string.Equals(facing, "left", StringComparison.OrdinalIgnoreCase))
+            {
+                ox = -0.75f;
+                oy = 0.05f;
+                flipX = true;
+            }
+            else if (string.Equals(facing, "side", StringComparison.OrdinalIgnoreCase))
+            {
+                ox = 0.75f;
+                oy = 0.05f;
+            }
+
+            SpawnTransientVfx(_fxSlashSprite, _player.PositionX + ox, _player.PositionY + oy, duration: 0.15f, scale: 1.15f, flipX: flipX);
+        }
+
+        private void SpawnTransientVfx(Sprite sprite, float x, float y, float duration, float scale, bool flipX)
+        {
+            if (sprite == null || _worldRoot == null)
+            {
+                return;
+            }
+
+            var go = new GameObject("TransientVfx");
+            go.transform.SetParent(_worldRoot.transform, false);
+            go.transform.position = new Vector3(x, y, 0.0f);
+            go.transform.localScale = new Vector3(scale, scale, 1.0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.flipX = flipX;
+            sr.sortingOrder = 14;
+            _activeVfx.Add((go, sr, duration, duration));
         }
 
         private void TickEnemyStatusEffects(float dt)
@@ -952,6 +1088,18 @@ namespace Game.Presentation.UnityBridge
             GridPos start = _activeFloor.StartPosition;
             SpawnObjectAt("prop_floor_rune", start.X + 0.5f, start.Y + 0.5f, 3);
 
+            _merchantRenderer = null;
+            if (_merchantDown != null)
+            {
+                float mx = _activeFloor.IsWalkable(start.X + 2, start.Y) ? start.X + 2.5f : start.X - 1.5f;
+                var merchantGo = new GameObject("NPC_Merchant");
+                merchantGo.transform.SetParent(_worldRoot.transform, false);
+                merchantGo.transform.position = new Vector3(mx, start.Y + 0.5f, 0.0f);
+                _merchantRenderer = merchantGo.AddComponent<SpriteRenderer>();
+                _merchantRenderer.sprite = _merchantDown;
+                _merchantRenderer.sortingOrder = 9;
+            }
+
             GridPos exit = _activeFloor.ExitPosition;
             SpawnObjectAt("stairs_down_crystal", exit.X + 0.5f, exit.Y + 0.5f, 4);
             if (exit.Y + 1 < _activeFloor.Height && !_activeFloor.IsWalkable(exit.X, exit.Y + 1))
@@ -976,14 +1124,15 @@ namespace Game.Presentation.UnityBridge
                 enemyGo.transform.SetParent(_worldRoot.transform, false);
                 if (enemy == _activeBoss)
                 {
-                    enemyGo.transform.localScale = new Vector3(1.55f, 1.55f, 1.0f);
+                    enemyGo.transform.localScale = new Vector3(1.25f, 1.25f, 1.0f);
                 }
 
                 var sr = enemyGo.AddComponent<SpriteRenderer>();
-                Sprite[] frames = ResolveEnemyFrames(enemy.EnemyType);
-                sr.sprite = frames != null && frames.Length > 0 ? frames[0] : _knightDown;
+                ActorDirectionalClips clips = ResolveEnemyClips(enemy.EnemyType);
+                Sprite[] initFrames = clips != null ? clips.GetFrames("down", "idle") : Array.Empty<Sprite>();
+                sr.sprite = initFrames.Length > 0 ? initFrames[0] : _knightDown;
                 sr.sortingOrder = 9;
-                _enemyViews.Add((enemy, sr, frames));
+                _enemyViews.Add(new EnemyVisualState(enemy, sr, clips));
             }
         }
 
@@ -1091,6 +1240,11 @@ namespace Game.Presentation.UnityBridge
                 _attackAnimTimer = Math.Max(0.0f, _attackAnimTimer - dt);
             }
 
+            if (_dashAnimTimer > 0.0f)
+            {
+                _dashAnimTimer = Math.Max(0.0f, _dashAnimTimer - dt);
+            }
+
             ActorRenderSnapshot snap = _session.PlayerView.LastSnapshot;
             if (_playerRenderer != null && snap != null)
             {
@@ -1102,30 +1256,102 @@ namespace Game.Presentation.UnityBridge
                     : Color.white;
             }
 
-            int frameIndex = Mathf.FloorToInt(Time.time * EnemyAnimFps);
+            SyncMerchantVisual();
+
+            int animFrame = Mathf.FloorToInt(Time.time * EnemyAnimFps);
             for (int i = 0; i < _enemyViews.Count; i++)
             {
-                (Enemy enemy, SpriteRenderer sr, Sprite[] frames) = _enemyViews[i];
-                if (sr == null) continue;
+                EnemyVisualState ev = _enemyViews[i];
+                if (ev.Renderer == null) continue;
 
+                Enemy enemy = ev.Enemy;
                 if (enemy.IsDead)
                 {
-                    sr.gameObject.SetActive(false);
+                    if (!ev.DeathAnimStarted)
+                    {
+                        ev.DeathAnimStarted = true;
+                        ev.DeathAnimElapsed = 0.0f;
+                    }
+
+                    ev.DeathAnimElapsed += dt;
+                    Sprite[] deathFrames = ev.Clips != null ? ev.Clips.GetFrames(ev.Facing, "death") : Array.Empty<Sprite>();
+                    if (deathFrames.Length > 0 && ev.DeathAnimElapsed < 0.65f)
+                    {
+                        int dIdx = Mathf.Clamp(Mathf.FloorToInt((ev.DeathAnimElapsed / 0.65f) * deathFrames.Length), 0, deathFrames.Length - 1);
+                        ev.Renderer.sprite = deathFrames[dIdx];
+                        ev.Renderer.color = new Color(1.0f, 1.0f, 1.0f, Mathf.Clamp01(1.0f - (ev.DeathAnimElapsed / 0.65f)));
+                    }
+                    else
+                    {
+                        ev.Renderer.gameObject.SetActive(false);
+                    }
+
                     continue;
                 }
 
-                sr.transform.position = new Vector3(enemy.PositionX, enemy.PositionY, 0.0f);
-                if (frames != null && frames.Length > 0)
+                float dx = enemy.PositionX - ev.LastX;
+                float dy = enemy.PositionY - ev.LastY;
+                bool isMoving = (dx * dx) + (dy * dy) > 0.00008f;
+                if (isMoving)
                 {
-                    sr.sprite = frames[frameIndex % frames.Length];
+                    if (Math.Abs(dx) >= Math.Abs(dy))
+                    {
+                        ev.Facing = "side";
+                        ev.FlipX = dx < 0.0f;
+                    }
+                    else
+                    {
+                        ev.Facing = dy > 0.0f ? "up" : "down";
+                        ev.FlipX = false;
+                    }
                 }
 
-                if (_enemyHitFlash.TryGetValue(enemy.Id, out float flash) && flash > 0.0f)
+                ev.LastX = enemy.PositionX;
+                ev.LastY = enemy.PositionY;
+                ev.Renderer.transform.position = new Vector3(enemy.PositionX, enemy.PositionY, 0.0f);
+                ev.Renderer.flipX = ev.FlipX;
+
+                bool isHurt = _enemyHitFlash.TryGetValue(enemy.Id, out float flash) && flash > 0.0f;
+                if (isHurt)
                 {
                     flash = Math.Max(0.0f, flash - dt);
                     _enemyHitFlash[enemy.Id] = flash;
-                    sr.color = flash > 0.0f ? new Color(1.0f, 0.35f, 0.35f, 1.0f) : Color.white;
+                    ev.Renderer.color = flash > 0.0f ? new Color(1.0f, 0.45f, 0.45f, 1.0f) : Color.white;
                 }
+
+                float distToPlayerSq = _player != null
+                    ? ((_player.PositionX - enemy.PositionX) * (_player.PositionX - enemy.PositionX)) +
+                      ((_player.PositionY - enemy.PositionY) * (_player.PositionY - enemy.PositionY))
+                    : 999.0f;
+                string action = isHurt
+                    ? "hurt"
+                    : (distToPlayerSq <= 2.1f ? "attack" : (isMoving ? "walk" : "idle"));
+
+                Sprite[] frames = ev.Clips != null ? ev.Clips.GetFrames(ev.Facing, action) : Array.Empty<Sprite>();
+                if (frames.Length > 0)
+                {
+                    ev.Renderer.sprite = frames[animFrame % frames.Length];
+                }
+            }
+
+            for (int i = _activeVfx.Count - 1; i >= 0; i--)
+            {
+                (GameObject obj, SpriteRenderer sr, float remaining, float total) = _activeVfx[i];
+                remaining -= dt;
+                if (remaining <= 0.0f || obj == null)
+                {
+                    if (obj != null) Destroy(obj);
+                    _activeVfx.RemoveAt(i);
+                    continue;
+                }
+
+                float alpha = Mathf.Clamp01(remaining / Math.Max(0.01f, total));
+                if (sr != null)
+                {
+                    sr.color = new Color(1.0f, 1.0f, 1.0f, alpha);
+                }
+
+                _activeVfx[i] = (obj, sr, remaining, total);
             }
 
             Camera cam = Camera.main;
@@ -1181,6 +1407,7 @@ namespace Game.Presentation.UnityBridge
             _enemyViews.Clear();
             _groundLootMarkers.Clear();
             _enemyHitFlash.Clear();
+            _activeVfx.Clear();
         }
 
         private void ShowToast(string message)
@@ -1189,24 +1416,66 @@ namespace Game.Presentation.UnityBridge
             _toastTimer = 3.2f;
         }
 
+        private void SyncMerchantVisual()
+        {
+            if (_merchantRenderer == null || _player == null)
+            {
+                return;
+            }
+
+            Vector3 mp = _merchantRenderer.transform.position;
+            float dx = _player.PositionX - mp.x;
+            float dy = _player.PositionY - mp.y;
+            int idx = Mathf.FloorToInt(Time.time * 6.0f);
+
+            if (Math.Abs(dx) > Math.Abs(dy) && _merchantSideIdleFrames != null && _merchantSideIdleFrames.Length > 0)
+            {
+                _merchantRenderer.flipX = dx < 0.0f;
+                _merchantRenderer.sprite = _merchantSideIdleFrames[idx % _merchantSideIdleFrames.Length];
+            }
+            else if (dy > 0.5f && _merchantUpIdleFrames != null && _merchantUpIdleFrames.Length > 0)
+            {
+                _merchantRenderer.flipX = false;
+                _merchantRenderer.sprite = _merchantUpIdleFrames[idx % _merchantUpIdleFrames.Length];
+            }
+            else if (_merchantDownIdleFrames != null && _merchantDownIdleFrames.Length > 0)
+            {
+                _merchantRenderer.flipX = false;
+                _merchantRenderer.sprite = _merchantDownIdleFrames[idx % _merchantDownIdleFrames.Length];
+            }
+        }
+
         private void LoadSharedAssets()
         {
             _knightDown = LoadSingleSprite("Art/Heroes/knight_down");
-            _knightSide = LoadSingleSprite("Art/Heroes/knight_side");
-            _knightUp = LoadSingleSprite("Art/Heroes/knight_up");
-            _knightDownWalk = LoadStripSprites("Art/Heroes/knight_down_walk");
-            _knightSideWalk = LoadStripSprites("Art/Heroes/knight_side_walk");
-            _knightUpWalk = LoadStripSprites("Art/Heroes/knight_up_walk");
-            _knightDownAttack = LoadStripSprites("Art/Heroes/knight_down_attack");
-            _knightSideAttack = LoadStripSprites("Art/Heroes/knight_side_attack");
-            _knightUpAttack = LoadStripSprites("Art/Heroes/knight_up_attack");
+            _heroClips = _spriteBank.LoadHero("knight");
 
             _sfxSlash = Resources.Load<AudioClip>("Audio/sfx_slash");
             _sfxHit = Resources.Load<AudioClip>("Audio/sfx_hit");
 
-            _slimeFrames = LoadStripSprites("Art/Enemies/slime_blue_idle");
-            _goblinFrames = LoadStripSprites("Art/Enemies/goblin_idle");
-            _skeletonFrames = LoadStripSprites("Art/Enemies/skeleton_idle");
+            string[] enemyKeys =
+            {
+                "slime_blue", "goblin", "skeleton", "mage_frost",
+                "orc", "golem_magma", "mimic", "dark_knight_boss"
+            };
+            for (int i = 0; i < enemyKeys.Length; i++)
+            {
+                _spriteBank.LoadEnemy(enemyKeys[i]);
+            }
+
+            _merchantDown = LoadSingleSprite("Art/NPC/merchant/merchant_down");
+            _merchantDownIdleFrames = DirectionalSpriteBank.LoadStripSprites("Art/NPC/merchant/merchant_down_idle");
+            _merchantSideIdleFrames = DirectionalSpriteBank.LoadStripSprites("Art/NPC/merchant/merchant_side_idle");
+            _merchantUpIdleFrames = DirectionalSpriteBank.LoadStripSprites("Art/NPC/merchant/merchant_up_idle");
+
+            _lootGoldSprite = LoadTileSprite("Art/Loot/loot_gold_pile");
+            _lootHealthPotionSprite = LoadTileSprite("Art/Loot/loot_health_potion");
+            _lootManaPotionSprite = LoadTileSprite("Art/Loot/loot_mana_potion");
+            _lootScrollSprite = LoadTileSprite("Art/Loot/loot_enchant_scroll");
+            _lootSwordSprite = LoadTileSprite("Art/Loot/loot_crystal_sword");
+            _lootShieldSprite = LoadTileSprite("Art/Loot/loot_crystal_shield");
+            _fxSlashSprite = LoadTileSprite("Art/Vfx/fx_slash_arc");
+            _fxElementalBurstSprite = LoadTileSprite("Art/Vfx/fx_elemental_burst");
             _hudFont = Resources.Load<Font>("Fonts/VT323-Regular");
 
             for (int m = 0; m < 16; m++)
@@ -1287,47 +1556,63 @@ namespace Game.Presentation.UnityBridge
 
         private Sprite ResolveKnightAnimatedSprite(ActorRenderSnapshot snap)
         {
+            if (_heroClips == null)
+            {
+                return _knightDown;
+            }
+
             string facing = snap.Facing;
-            bool isUp = string.Equals(facing, "up", StringComparison.OrdinalIgnoreCase);
-            bool isSide = string.Equals(facing, "side", StringComparison.OrdinalIgnoreCase) ||
-                          string.Equals(facing, "left", StringComparison.OrdinalIgnoreCase);
+            if (_player != null && _player.IsDead)
+            {
+                Sprite[] death = _heroClips.GetFrames(facing, "death");
+                if (death.Length > 0) return death[death.Length - 1];
+            }
 
             if (_attackAnimTimer > 0.0f)
             {
-                Sprite[] atk = isUp ? _knightUpAttack : (isSide ? _knightSideAttack : _knightDownAttack);
-                if (atk != null && atk.Length > 0)
+                Sprite[] atk = _heroClips.GetFrames(facing, "attack");
+                if (atk.Length > 0)
                 {
                     int idx = Mathf.Clamp(Mathf.FloorToInt(((0.25f - _attackAnimTimer) / 0.25f) * atk.Length), 0, atk.Length - 1);
                     return atk[idx];
                 }
             }
 
-            if (string.Equals(snap.AnimationKey, "walk", StringComparison.OrdinalIgnoreCase))
+            if (_dashAnimTimer > 0.0f)
             {
-                Sprite[] walk = isUp ? _knightUpWalk : (isSide ? _knightSideWalk : _knightDownWalk);
-                if (walk != null && walk.Length > 0)
+                Sprite[] dash = _heroClips.GetFrames(facing, "dash");
+                if (dash.Length > 0)
                 {
-                    return walk[Mathf.FloorToInt(Time.time * 9.0f) % walk.Length];
+                    int idx = Mathf.Clamp(Mathf.FloorToInt(((0.22f - _dashAnimTimer) / 0.22f) * dash.Length), 0, dash.Length - 1);
+                    return dash[idx];
                 }
             }
 
-            return ResolveKnightSprite(facing);
-        }
+            if (snap.IsInvulnerableFlash)
+            {
+                Sprite[] hurt = _heroClips.GetFrames(facing, "hurt");
+                if (hurt.Length > 0) return hurt[Mathf.FloorToInt(Time.time * 10.0f) % hurt.Length];
+            }
 
-        private Sprite ResolveKnightSprite(string facing)
-        {
-            if (string.Equals(facing, "up", StringComparison.OrdinalIgnoreCase) && _knightUp != null) return _knightUp;
-            if ((string.Equals(facing, "side", StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(facing, "left", StringComparison.OrdinalIgnoreCase)) && _knightSide != null) return _knightSide;
+            string action = string.Equals(snap.AnimationKey, "walk", StringComparison.OrdinalIgnoreCase) ? "walk" : "idle";
+            Sprite[] frames = _heroClips.GetFrames(facing, action);
+            if (frames.Length > 0)
+            {
+                float fps = action == "walk" ? 9.0f : 6.0f;
+                return frames[Mathf.FloorToInt(Time.time * fps) % frames.Length];
+            }
+
             return _knightDown;
         }
 
-        private Sprite[] ResolveEnemyFrames(string enemyType)
+        private ActorDirectionalClips ResolveEnemyClips(string enemyType)
         {
-            if (string.Equals(enemyType, "goblin", StringComparison.OrdinalIgnoreCase)) return _goblinFrames;
-            if (string.Equals(enemyType, "skeleton", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(enemyType, "CrystalBoss", StringComparison.OrdinalIgnoreCase)) return _skeletonFrames;
-            return _slimeFrames;
+            if (string.Equals(enemyType, "CrystalBoss", StringComparison.OrdinalIgnoreCase))
+            {
+                return _spriteBank.Get("dark_knight_boss");
+            }
+
+            return _spriteBank.Get(enemyType) ?? _spriteBank.Get("slime_blue");
         }
 
         private static LevelCatalogData BuildFallbackLevels()
