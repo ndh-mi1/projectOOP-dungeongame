@@ -1,9 +1,9 @@
 # ẢNH CHỤP NGỮ CẢNH DỰ ÁN (PROJECT CONTEXT SNAPSHOT)
-<!-- Cập nhật lần cuối: 2026-12-06 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
+<!-- Cập nhật lần cuối: 2026-12-07 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P5 (Testing, QA & Packaging — **100% Hợp Nhất Toàn Hệ Thống TV1 + TV2: 5/5 GoF, 6/6 Thuật Toán, 10-PCU JSON, Save/Load, Shop, `ScreenManager` 9 màn hình, `TilemapView`, `AudioManager`, `GameBootstrap` (`Combat`+`World`), Assets 4-dir Full-Action, `README.md` & `CREDITS.md`**) | **Trạng thái:** in_progress (**`227/227` test cases NUnit PASS**: `207` Core + `20` Presentation; Unity 6 C# Compile `0 Errors / 0 Warnings`; `check-core-purity` `0/80`, `check-code-smells` `0/101`, `70` commits / 14 ngày).
-- **Mốc kiểm tra:** Đã merge sạch PR #11 (`89e0660`) vào `feat/tv1-unity-full-ui-loop` (`0` xung đột), sẵn sàng mở PR #12 → Playtest & đóng gói Clean-room `.exe x64` (W5.8) + Video Demo + Báo cáo PDF 6 chương (W5.10) + Diễn tập `/grill-me` (W5.11).
+- **Phase hiện tại:** P5 (Testing, QA & Packaging — **100% Hợp Nhất Toàn Hệ Thống TV1 + TV2: 5/5 GoF, 6/6 Thuật Toán, 10-PCU JSON, Save/Load, Shop, `ScreenManager` 9 màn hình, `TilemapView`, `AudioManager`, `GameBootstrap` (`Combat`+`World`), Assets 4-dir Full-Action, `README.md` & `CREDITS.md`**) | **Trạng thái:** in_progress (**`237/237` test cases NUnit PASS**: `214` Core + `23` Presentation gồm PR #12 Regression & Disk Storage Tests; Unity 6 C# Compile `0 Errors / 0 Warnings`; `check-core-purity` `0/80`, `check-code-smells` `0/101`, `74+` commits / 15 ngày).
+- **Mốc kiểm tra:** Đã merge sạch PR #12 (`54177d4`) vào `feat/tv1-unity-full-ui-loop` (`0` xung đột), sẵn sàng PR #13 → `main` & `dev`, Playtest & Build Clean-room `.exe x64` (W5.8).
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)

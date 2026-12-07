@@ -79,3 +79,8 @@ Tài liệu này ghi lại các thông báo chuyển giao, thay đổi hợp đ�
 - **Gửi tới:** Nguyễn Công Huy (TV2)
 - **Nội dung:** Mình đã merge sạch PR #11 (`89e0660`) vào `feat/tv1-unity-full-ui-loop` với `0` xung đột; cả 2 mảnh `partial class GameBootstrap` (`Combat` + `World`) khớp hoàn hảo, đạt **`227/227` NUnit PASS**, Unity 6 Compile `0 Errors/0 Warnings`, Purity `0/80`, Smells `0/101`, `70` commits. Đã hoàn thiện thêm trọn bộ sprite 4 hướng × full-action (`18` Hero + `120` Enemy/Boss + Merchant 4 hướng animated + 6 Loot + 2 VFX + 3 UI BGs), `DirectionalSpriteBank.cs`, `CREDITS.md` và cập nhật `README.md`. Còn lại cùng nhau xuất bản Clean-room `.exe x64`, quay Video Demo 3–5p, soạn Báo cáo PDF 6 chương và diễn tập `/grill-me`!
 - **Hạn cần khớp:** Phase P5 (Hoàn tất đóng gói & Bảo vệ).
+
+### [2026-12-07][Đình Huy] Xác nhận hợp nhất sạch PR #12 (`237/237` PASS) & sẵn sàng PR #13 lên `main`
+- **Gửi tới:** Nguyễn Công Huy (TV2)
+- **Nội dung:** Mình đã merge sạch PR #12 (`54177d4` — `Tv1TestDoubles`, 6 TV2 regression tests, `FileSaveStorageIntegrationTests`) vào `feat/tv1-unity-full-ui-loop` với `0` xung đột. Toàn bộ **`237/237` NUnit PASS** (`214` Core + `23` Presentation), Unity 6 Compile `0 Errors/0 Warnings`, Purity `0/80`, Smells `0/101`. Mình sẽ gộp nhánh `feat/tv1-unity-full-ui-loop` (PR #13) lên `main` để khóa 100% mã nguồn trước khi đóng gói Clean-room `.exe x64`!
+- **Hạn cần khớp:** Phase P5.

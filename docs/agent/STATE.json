@@ -1,6 +1,6 @@
 ﻿{
     "schemaVersion":  1,
-    "updated":  "2026-12-06T23:28:23+07:00",
+    "updated":  "2026-12-07T23:07:02+07:00",
     "planLocked":  true,
     "phase":  "P4",
     "phaseStatus":  "in_progress",
@@ -27,13 +27,13 @@
                    "algorithms":  3,
                    "aiKinds":  7,
                    "gof":  3,
-                   "unitTests":  195,
+                   "unitTests":  202,
                    "integrationTests":  0,
                    "playtestCases":  0,
                    "bugs":  0,
                    "commits":  {
-                                   "TV1":  40,
-                                   "TV2":  14
+                                   "TV1":  41,
+                                   "TV2":  16
                                },
                    "blamePct":  {
                                     "TV1":  null,
