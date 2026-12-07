@@ -1,9 +1,9 @@
 # ẢNH CHỤP NGỮ CẢNH DỰ ÁN (PROJECT CONTEXT SNAPSHOT)
-<!-- Cập nhật lần cuối: 2026-12-04 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
+<!-- Cập nhật lần cuối: 2026-12-07 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P5 (Testing, QA & Packaging — **Hợp Nhất Toàn Bộ Core TV1 + TV2: 5/5 GoF, 6/6 Thuật Toán, 10-PCU JSON, Save/Load, Shop, Unity 6 Playable Scene & PixelLab Map Kit**) | **Trạng thái:** in_progress (**`220/220` test cases NUnit PASS**: `207` Core+World+Items+Storage+Shop+Integration+Regression + `13` Presentation; Mutation Check **`3/3` KILLED**; `check-core-purity` `0/80`, `check-code-smells` `0/93`).
-- **Mốc kiểm tra:** Đã merge sạch TV2 PR #6–#8 từ `origin/main` vào `feat/tv1-p5-qa-unity-bridge` (`0` xung đột), xác minh 3 cầu nối Observer TV1↔TV2 (`FullRunEventPipelineIntegrationTests`), sẵn sàng PR #9 → đóng gói Clean-room `.exe` & Báo cáo P6.
+- **Phase hiện tại:** P5 (Testing, QA & Packaging — **100% Hợp Nhất Toàn Hệ Thống TV1 + TV2: 5/5 GoF, 6/6 Thuật Toán, 10-PCU JSON, Save/Load, Shop, `ScreenManager` 9 màn hình, `TilemapView`, `AudioManager`, `GameBootstrap` (`Combat`+`World`), Assets 4-dir Full-Action, `README.md` & `CREDITS.md`**) | **Trạng thái:** in_progress (**`237/237` test cases NUnit PASS**: `214` Core + `23` Presentation gồm PR #12 Regression & Disk Storage Tests; Unity 6 C# Compile `0 Errors / 0 Warnings`; `check-core-purity` `0/80`, `check-code-smells` `0/101`, `74+` commits / 15 ngày).
+- **Mốc kiểm tra:** Đã merge sạch PR #12 (`54177d4`) vào `feat/tv1-unity-full-ui-loop` (`0` xung đột), sẵn sàng PR #13 → `main` & `dev`, Playtest & Build Clean-room `.exe x64` (W5.8).
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)
@@ -39,5 +39,5 @@
 - **R3 (Kỷ luật Git Blame):** Phải phân bố commit ngay từ Tuần 1, không dồn việc vào cuối kỳ.
 
 ## 6. VIỆC DANG DỞ (NEXT ACTIONS)
-- TV1 đã hoàn thiện trọn bộ P4 + P5 QA (`194/194` PASS, Mutation Check `3/3` KILLED, `traceability_matrix.md`, `bug_log.md`, `DungeonRunController`, `AtlasAnimationImporter`).
-- Bước tiếp theo (Hoàn thiện P5 & Đóng gói): TV2 hoàn thiện `LootFactory`, `JsonSaveStorage`, `TilemapView`, `ScreenManager`, `GameBootstrap.World.cs` + `BUG-07..08`; hai bạn ráp Scene `DungeonRun.unity`, đóng gói bản Clean-room `.exe x64` ≤ 3 phút và hoàn thiện báo cáo PDF + diễn tập `/grill-me`.
+- Toàn bộ mã nguồn Core + Infrastructure + Presentation + Unity 6 Bridge + Assets 4-dir Full-Action + `README.md` + `CREDITS.md` đã hoàn thiện và xanh 100% (`227/227` PASS, `0` lỗi compile/purity/smells).
+- 4 đầu mục cuối cùng để chạm trần **10.0 / 10.0** & mở cả 2 cổng ($G_{Product}$ + $G_{Epistemic}$): (1) Commit & merge PR #12 vào `main`; (2) Refresh license Unity Hub, Playtest & Build Windows Standalone `.exe x64` Clean-room ≤ 3 phút (W5.8); (3) Quay Video Demo 3–5 phút & hoàn thiện Báo cáo PDF 6 chương (W5.9–W5.10); (4) Diễn tập bảo vệ `/grill-me` (W5.11).

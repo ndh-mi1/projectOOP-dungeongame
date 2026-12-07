@@ -1,0 +1,15 @@
+{
+  "SchemaVersion": 1,
+  "Levels": [
+    { "Id": "floor_01", "FloorNumber": 1, "Name": "Hầm Mộ Bụi Tro", "Mode": "Story", "Biome": "Crypt", "Width": 45, "Height": 45, "MaxBspDepth": 3, "EnemyBudget": 5, "HasBoss": false, "BossType": "", "HazardDensity": 0.02 },
+    { "Id": "floor_02", "FloorNumber": 2, "Name": "Hành Lang Nấm Độc", "Mode": "Story", "Biome": "Fungal", "Width": 50, "Height": 50, "MaxBspDepth": 4, "EnemyBudget": 7, "HasBoss": false, "BossType": "", "HazardDensity": 0.05 },
+    { "Id": "floor_03", "FloorNumber": 3, "Name": "Đền Thờ Rắn Băng", "Mode": "Story", "Biome": "Cryo", "Width": 52, "Height": 52, "MaxBspDepth": 4, "EnemyBudget": 9, "HasBoss": true, "BossType": "CryoWardenBoss", "HazardDensity": 0.06 },
+    { "Id": "floor_04", "FloorNumber": 4, "Name": "Lò Rèn Dung Nham", "Mode": "Story", "Biome": "Forge", "Width": 56, "Height": 56, "MaxBspDepth": 4, "EnemyBudget": 10, "HasBoss": false, "BossType": "", "HazardDensity": 0.08 },
+    { "Id": "floor_05", "FloorNumber": 5, "Name": "Kho Báu Bị Nguyền", "Mode": "Story", "Biome": "Crypt", "Width": 58, "Height": 58, "MaxBspDepth": 4, "EnemyBudget": 12, "HasBoss": false, "BossType": "", "HazardDensity": 0.09 },
+    { "Id": "floor_06", "FloorNumber": 6, "Name": "Vực Sâu Sấm Sét", "Mode": "Story", "Biome": "Storm", "Width": 60, "Height": 60, "MaxBspDepth": 4, "EnemyBudget": 14, "HasBoss": true, "BossType": "ForgeTitanBoss", "HazardDensity": 0.10 },
+    { "Id": "floor_07", "FloorNumber": 7, "Name": "Thành Trì Pha Lê", "Mode": "Story", "Biome": "Crystal", "Width": 64, "Height": 64, "MaxBspDepth": 5, "EnemyBudget": 16, "HasBoss": false, "BossType": "", "HazardDensity": 0.12 },
+    { "Id": "floor_08", "FloorNumber": 8, "Name": "Ngai Vàng Hắc Kỵ Sĩ", "Mode": "Story", "Biome": "Crystal", "Width": 68, "Height": 68, "MaxBspDepth": 5, "EnemyBudget": 18, "HasBoss": true, "BossType": "DarkKnightBoss", "HazardDensity": 0.14 },
+    { "Id": "mode_endless", "FloorNumber": 1, "Name": "Endless Descent", "Mode": "Endless", "Biome": "Crystal", "Width": 60, "Height": 60, "MaxBspDepth": 4, "EnemyBudget": 15, "HasBoss": false, "BossType": "", "HazardDensity": 0.10 },
+    { "Id": "mode_boss_rush", "FloorNumber": 1, "Name": "Boss Rush Arena", "Mode": "BossRush", "Biome": "Forge", "Width": 40, "Height": 40, "MaxBspDepth": 2, "EnemyBudget": 3, "HasBoss": true, "BossType": "DarkKnightBoss", "HazardDensity": 0.05 }
+  ]
+}

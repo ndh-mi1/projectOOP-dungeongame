@@ -92,17 +92,24 @@ projectOOP-dungeongame/
 
 ---
 
-## ⚡ HƯỚNG DẪN KIỂM TRA & CHẠY THỬ
+## ⚡ HƯỚNG DẪN CHƠI, KIỂM TRA & CHẠY THỬ
 
-### 1. Kiểm tra Tính Thuần Khiết của Tầng Core & Code Smells
+### 1. Điều khiển trong trò chơi (`Assets/Scenes/DungeonRun.unity`)
+- **`WASD` / Phím mũi tên:** Di chuyển nhân vật Hiệp sĩ (4 hướng, va chạm Swept AABB).
+- **`Space` / Click chuột trái:** Tấn công cận chiến bằng vũ khí đang trang bị (`WeaponDecorator` hỗ trợ Lửa/Băng).
+- **`Left Shift`:** Lướt nhanh (Dash có i-frames).
+- **`E`:** Nhặt vật phẩm / vàng rơi trên sàn (tự động nhặt khi bước qua).
+- **`I`:** Mở/Đóng **Túi đồ & Trang bị** (uống bình máu/mana, mặc vũ khí/giáp, đọc cuộn phép).
+- **`B`:** Mở/Đóng **Cửa hàng Hầm Ngục** (mua vật phẩm từ `ShopSystem` bằng vàng).
+- **`Esc` / `P`:** Mở **Tạm dừng** (Lưu game JSON `slot1`, Tiếp tục, Về Menu chính).
+
+### 2. Chạy Automated Tests (Unity EditMode CLI) & Kiểm toán tĩnh
 ```powershell
 powershell -File tools/check-core-purity.ps1
 powershell -File tools/check-code-smells.ps1
-```
-
-### 2. Kiểm toán Hạ tầng Ngữ cảnh Agent
-```powershell
 powershell -File tools/check-agent-files.ps1
+powershell -File tools/git-audit.ps1
+"D:\Unity\Editor\6000.0.85f2\Editor\Unity.exe" -batchmode -runTests -testPlatform EditMode -testResults results.xml -projectPath .
 ```
 
 ### 3. Quy ước Commit trên Git
@@ -114,10 +121,4 @@ Mọi commit trên kho lưu trữ bắt buộc có tiền tố tác giả chuẩ
 ---
 
 ## 📜 BẢN QUYỀN & TÀI NGUYÊN (CREDITS)
-Toàn bộ tài nguyên âm thanh và hình ảnh trong dự án sử dụng các bộ asset miễn phí có giấy phép **CC0 (Public Domain)** hoặc **Free Commercial Use**:
-- *Voxel Dungeon Pack Full* bởi Cole Foster (CC0)
-- *Raven Fantasy Icons* bởi Raven (CC0)
-- *Tiny RPG Character Asset Pack* bởi Jesse M. (CC0)
-- *Tiny Swords Free Pack* bởi Pixel Frog (CC0)
-- *2D Pixel Dungeon v2* (CC0)
-- *Free Characters Animations* (CC0)
+Chi tiết đầy đủ bản quyền tài nguyên (100% CC0 / SIL OFL / PixelLab AI) được ghi nhận tại [CREDITS.md](CREDITS.md).
