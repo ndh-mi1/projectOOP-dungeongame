@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Game.Core.Combat;
 using Game.Core.Items;
 using Game.Core.Storage;
+using Game.Core.ValueObjects;
 using Game.Presentation.CombatViews;
 using Game.Presentation.UI;
 
@@ -33,12 +35,46 @@ namespace Game.Presentation.UnityBridge
         public string BiomeName { get; set; }
         public int DungeonSeed { get; set; }
         public int Gold { get; set; }
+        public int CrystalShards { get; set; }
+        public string PlayerStateLabel { get; set; }
+        public IReadOnlyList<StatusEffect> PlayerStatusEffects { get; set; }
+        public IWeapon EquippedWeapon { get; set; }
         public string EquippedWeaponName { get; set; }
         public int EquippedArmorValue { get; set; }
         public int GroundLootCount { get; set; }
         public string ActiveBossName { get; set; }
         public int ActiveBossHp { get; set; }
         public int ActiveBossMaxHp { get; set; }
+        public int ActiveBossPhase { get; set; }
+        public float BossPhaseFlashTimer { get; set; }
+        public string ReactionBannerTitle { get; set; }
+        public string ReactionBannerSubtitle { get; set; }
+        public Color ReactionBannerColor { get; set; }
+        public float ReactionBannerTimer { get; set; }
+        public int TotalReactionsTriggered { get; set; }
+        public float RunSummaryRevealElapsed { get; set; }
+        public float FireCooldown { get; set; }
+        public float IceCooldown { get; set; }
+        public float LightningCooldown { get; set; }
+        public float PoisonCooldown { get; set; }
+        public float DashCooldown { get; set; }
+        public float DashMaxCooldown { get; set; } = 1.80f;
+        public float MeleeCooldown { get; set; }
+        public float MeleeMaxCooldown { get; set; } = 0.38f;
+        public int AliveEnemyCount { get; set; }
+        public int TotalFloorEnemies { get; set; }
+        public bool ExitUnlocked { get; set; }
+        public bool IsGuarding { get; set; }
+        public bool IsMuted { get; set; }
+        public string CenterBannerTitle { get; set; }
+        public string CenterBannerSubtitle { get; set; }
+        public float CenterBannerTimer { get; set; }
+        public bool IsBoonChoiceOpen { get; set; }
+        public string[] BoonTitles { get; set; }
+        public string[] BoonDescriptions { get; set; }
+        public Action<int> OnSelectBoon { get; set; }
+        public Action OnToggleMute { get; set; }
+        public Action OnQuickHeal { get; set; }
         public string ToastMessage { get; set; }
         public float ToastTimer { get; set; }
 
@@ -59,43 +95,51 @@ namespace Game.Presentation.UnityBridge
     }
 
     /// <summary>
-    /// Pure visual IMGUI renderer for all screens registered in TV2's <see cref="ScreenManager"/>
-    /// (MainMenu, LevelSelect, Playing HUD, Pause, Inventory, Shop, HighScore, Victory, GameOver).
-    /// Contains zero gameplay logic; every button dispatches back to core commands via callbacks.
+    /// Pure visual IMGUI renderer for all 9 screens registered in <see cref="ScreenManager"/>.
+    /// Uses <see cref="PixelUiSkin"/> (9-slice pixel frames + zero-GC cached styles) and existing
+    /// Assets/Resources sprites for a cohesive Dark/Crystal Fantasy roguelike UI.
     /// </summary>
     public sealed class DungeonUiOverlay
     {
-        private readonly Font _font;
+        private readonly PixelUiSkin _skin;
+        private bool _assetsLoaded;
+
         private Texture2D _mainMenuBg;
         private Texture2D _victoryBg;
         private Texture2D _gameOverBg;
+        private Texture2D _heroIdleSheet;
+        private Texture2D _heroDashSheet;
+        private Texture2D _heroGuardSheet;
+        private Texture2D _merchantIdleSheet;
         private Texture2D _iconGold;
         private Texture2D _iconHealthPotion;
         private Texture2D _iconManaPotion;
         private Texture2D _iconScroll;
         private Texture2D _iconSword;
         private Texture2D _iconShield;
-        private Texture2D _panelBgTex;
-        private Texture2D _backdropTex;
-        private Texture2D _hpFillTex;
-        private Texture2D _mpFillTex;
-        private Texture2D _bossFillTex;
-        private Texture2D _barBgTex;
-        private Texture2D _buttonBgTex;
-        private Texture2D _buttonHoverTex;
-        private bool _stylesReady;
+        private Texture2D _iconBoonCrystal;
+        private Texture2D _iconFireball;
+        private Texture2D _iconFrostLance;
+        private Texture2D _iconLightningOrb;
+        private Texture2D _iconPoisonBolt;
 
-        private GUIStyle _panelStyle;
-        private GUIStyle _titleStyle;
-        private GUIStyle _subtitleStyle;
-        private GUIStyle _labelStyle;
-        private GUIStyle _buttonStyle;
-        private GUIStyle _hudBoxStyle;
-        private GUIStyle _toastStyle;
+        private float _hpTrailRatio = 1.0f;
+        private float _bossTrailRatio = 1.0f;
+        private int _selectedInventoryIndex;
+        private bool _isGuideOpen;
+        private int _guideTabIndex;
+
+        private sealed class InventoryDisplayGroup
+        {
+            public int FirstRealIndex { get; set; }
+            public Item SampleItem { get; set; }
+            public ItemDescriptor Descriptor { get; set; }
+            public int Count { get; set; }
+        }
 
         public DungeonUiOverlay(Font font)
         {
-            _font = font;
+            _skin = new PixelUiSkin(font);
         }
 
         public void Draw(DungeonUiViewModel vm)
@@ -105,7 +149,7 @@ namespace Game.Presentation.UnityBridge
                 return;
             }
 
-            EnsureStyles();
+            EnsureReady();
 
             ScreenId currentId = vm.ScreenManager.CurrentScreen.Id;
             if (currentId == ScreenId.Playing ||
@@ -119,40 +163,51 @@ namespace Game.Presentation.UnityBridge
             switch (currentId)
             {
                 case ScreenId.MainMenu:
-                    DrawMenuBackground(0.42f);
+                    DrawScreenBackground(_mainMenuBg, 0.28f);
                     DrawMainMenu(vm);
                     break;
                 case ScreenId.LevelSelect:
-                    DrawMenuBackground(0.58f);
+                    DrawScreenBackground(_mainMenuBg, 0.56f);
                     DrawLevelSelect(vm);
                     break;
                 case ScreenId.Pause:
-                    DrawBackdrop(0.55f);
+                    DrawBackdrop(0.58f);
                     DrawPauseOverlay(vm);
                     break;
                 case ScreenId.Inventory:
-                    DrawBackdrop(0.55f);
+                    DrawBackdrop(0.60f);
                     DrawInventoryOverlay(vm);
                     break;
                 case ScreenId.Shop:
-                    DrawBackdrop(0.55f);
+                    DrawBackdrop(0.60f);
                     DrawShopOverlay(vm);
                     break;
                 case ScreenId.HighScore:
-                    DrawMenuBackground(0.62f);
+                    DrawScreenBackground(_mainMenuBg, 0.62f);
                     DrawHighScoreScreen(vm);
                     break;
                 case ScreenId.Victory:
-                    DrawScreenBackground(_victoryBg ?? _mainMenuBg, 0.45f);
+                    DrawScreenBackground(_victoryBg ?? _mainMenuBg, 0.42f);
                     DrawRunSummary(vm.VictoryScreen, vm, isVictory: true);
                     break;
                 case ScreenId.GameOver:
-                    DrawScreenBackground(_gameOverBg ?? _mainMenuBg, 0.55f);
+                    DrawScreenBackground(_gameOverBg ?? _mainMenuBg, 0.54f);
                     DrawRunSummary(vm.GameOverScreen, vm, isVictory: false);
                     break;
                 case ScreenId.Playing:
                 default:
+                    if (vm.IsBoonChoiceOpen)
+                    {
+                        DrawBackdrop(0.66f);
+                        DrawBoonSelectionOverlay(vm);
+                    }
                     break;
+            }
+
+            if (_isGuideOpen)
+            {
+                DrawBackdrop(0.68f);
+                DrawHowToPlayOverlay();
             }
 
             if (!string.IsNullOrWhiteSpace(vm.ToastMessage) && vm.ToastTimer > 0.0f)
@@ -169,153 +224,432 @@ namespace Game.Presentation.UnityBridge
                 return;
             }
 
-            Rect hudRect = new Rect(14, 14, 430, 128);
-            GUI.Box(hudRect, string.Empty, _hudBoxStyle);
+            float targetHpRatio = hud.PlayerMaxHealth > 0 ? (float)hud.PlayerCurrentHealth / hud.PlayerMaxHealth : 0.0f;
+            _hpTrailRatio = _hpTrailRatio < targetHpRatio
+                ? targetHpRatio
+                : Mathf.MoveTowards(_hpTrailRatio, targetHpRatio, Time.deltaTime * 0.45f);
 
-            GUI.Label(
-                new Rect(26, 20, 410, 26),
-                $"TANG {vm.FloorNumber} - {vm.BiomeName}  (Seed {vm.DungeonSeed})",
-                _subtitleStyle);
+            bool isLowHp = targetHpRatio > 0.0f && targetHpRatio <= 0.30f;
+            if (isLowHp)
+            {
+                float pulse = 0.14f + (0.10f * Mathf.Abs(Mathf.Sin(Time.time * 4.5f)));
+                DrawLowHpVignette(pulse);
+            }
 
-            // HP bar
-            DrawBar(
-                new Rect(26, 48, 220, 20),
-                hud.PlayerMaxHealth > 0 ? (float)hud.PlayerCurrentHealth / hud.PlayerMaxHealth : 0.0f,
-                _hpFillTex,
-                $"HP {hud.PlayerCurrentHealth}/{hud.PlayerMaxHealth}");
+            // 1. TOP-LEFT: Compact Hero Portrait + Vitals Card
+            Rect card = new Rect(14, 14, 378, 114);
+            GUI.Box(card, string.Empty, _skin.HudCardStyle);
 
-            // MP bar
-            DrawBar(
-                new Rect(26, 72, 220, 18),
-                hud.PlayerMaxMana > 0 ? (float)hud.PlayerCurrentMana / hud.PlayerMaxMana : 0.0f,
-                _mpFillTex,
-                $"MP {hud.PlayerCurrentMana}/{hud.PlayerMaxMana}");
+            Rect portraitBox = new Rect(card.x + 10, card.y + 12, 56, 56);
+            GUI.Box(portraitBox, string.Empty, _skin.InsetStyle);
+            if (_heroIdleSheet != null)
+            {
+                _skin.DrawCroppedStripFrame(new Rect(portraitBox.x + 4, portraitBox.y + 4, 48, 48), _heroIdleSheet, 0);
+            }
 
-            // Right stats column
+            Color portraitBorder = isLowHp
+                ? PixelUiSkin.ColorCrimsonHi
+                : (vm.IsGuarding ? PixelUiSkin.ColorCyanAccent : PixelUiSkin.ColorBevelLight);
+            _skin.DrawBorderRect(portraitBox, portraitBorder, 1.5f);
+
+            float barX = card.x + 76;
+            float barW = card.width - 88;
+            _skin.DrawCrystalBar(
+                new Rect(barX, card.y + 13, barW, 24),
+                targetHpRatio,
+                _hpTrailRatio,
+                PixelUiSkin.ColorCrimson,
+                PixelUiSkin.ColorCrimsonHi,
+                $"HP  {hud.PlayerCurrentHealth} / {hud.PlayerMaxHealth}",
+                segments: 5);
+
+            float mpRatio = hud.PlayerMaxMana > 0 ? (float)hud.PlayerCurrentMana / hud.PlayerMaxMana : 0.0f;
+            _skin.DrawCrystalBar(
+                new Rect(barX, card.y + 42, barW, 20),
+                mpRatio,
+                mpRatio,
+                PixelUiSkin.ColorMana,
+                PixelUiSkin.ColorManaHi,
+                $"MP  {hud.PlayerCurrentMana} / {hud.PlayerMaxMana}",
+                segments: 4);
+
+            // Compact bottom row: 3 Crystal Pips + Gold + Level + Armor + Kills
+            float rowY = card.y + 76;
+            for (int c = 0; c < 3; c++)
+            {
+                Rect pip = new Rect(card.x + 12 + (c * 20), rowY + 2, 18, 22);
+                Color prev = GUI.color;
+                GUI.color = c < vm.CrystalShards ? Color.white : new Color(0.28f, 0.34f, 0.45f, 0.55f);
+                if (_iconBoonCrystal != null)
+                {
+                    GUI.DrawTexture(pip, _iconBoonCrystal, ScaleMode.ScaleToFit);
+                }
+                else
+                {
+                    GUI.DrawTexture(new Rect(pip.x + 3, pip.y + 4, 12, 12), _skin.PixelTex);
+                }
+
+                GUI.color = prev;
+            }
+
+            float statX = card.x + 78;
             if (_iconGold != null)
             {
-                GUI.DrawTexture(new Rect(256, 47, 20, 20), _iconGold, ScaleMode.ScaleToFit);
-                GUI.Label(new Rect(280, 46, 155, 24), $"{vm.Gold} G", _labelStyle);
+                GUI.DrawTexture(new Rect(statX, rowY + 3, 20, 20), _iconGold, ScaleMode.ScaleToFit);
+                statX += 24;
+            }
+
+            _skin.DrawShadowedLabel(new Rect(statX, rowY + 1, 74, 24), $"{vm.Gold} G", _skin.LabelStyle, PixelUiSkin.ColorGoldAccent);
+            statX += 72;
+
+            if (_iconShield != null)
+            {
+                GUI.DrawTexture(new Rect(statX, rowY + 3, 18, 20), _iconShield, ScaleMode.ScaleToFit);
+                statX += 22;
+            }
+
+            _skin.DrawShadowedLabel(new Rect(statX, rowY + 1, 40, 24), $"{vm.EquippedArmorValue}", _skin.LabelStyle, PixelUiSkin.ColorCyanAccent);
+            statX += 42;
+
+            _skin.DrawShadowedLabel(
+                new Rect(statX, rowY + 1, 130, 24),
+                $"LV.{hud.PlayerLevel} · {hud.TotalKillsObserved} diệt",
+                _skin.SmallLeftStyle,
+                Color.white);
+
+            // Status Effect Pills directly below Hero Card
+            DrawStatusEffectBadges(card.x, card.yMax + 6, vm.PlayerStatusEffects);
+
+            if (vm.GroundLootCount > 0)
+            {
+                Rect lootPill = new Rect(card.x, card.yMax + 34, 260, 24);
+                GUI.Box(lootPill, string.Empty, _skin.InsetStyle);
+                _skin.DrawShadowedLabel(
+                    lootPill,
+                    $"[E] Nhặt {vm.GroundLootCount} vật phẩm trên sàn",
+                    _skin.SmallCenteredStyle,
+                    PixelUiSkin.ColorGoldAccent);
+            }
+
+            // 2. TOP-CENTER: Boss HP Bar OR Sleek Biome Floor Ribbon + Exit Gate Status
+            bool hasBoss = !string.IsNullOrWhiteSpace(vm.ActiveBossName) && vm.ActiveBossMaxHp > 0 && vm.ActiveBossHp > 0;
+            float reactionTopY = 86.0f;
+            if (hasBoss)
+            {
+                DrawTopBossBar(vm);
+                reactionTopY = 100.0f;
             }
             else
             {
-                GUI.Label(new Rect(258, 46, 175, 24), $"VANG: {vm.Gold} G", _labelStyle);
+                float ribW = 340.0f;
+                Rect rib = new Rect((Screen.width - ribW) * 0.5f, 14, ribW, 32);
+                GUI.Box(rib, string.Empty, _skin.HudCardStyle);
+                _skin.DrawShadowedLabel(
+                    rib,
+                    $"TẦNG {vm.FloorNumber}  ·  {vm.BiomeName.ToUpperInvariant()}",
+                    _skin.SubtitleStyle,
+                    PixelUiSkin.ColorGoldAccent);
+
+                // Gate Unlock / Remaining Enemies Counter Pill
+                Rect gatePill = new Rect((Screen.width - ribW) * 0.5f, 50, ribW, 24);
+                GUI.Box(gatePill, string.Empty, _skin.InsetStyle);
+                if (vm.ExitUnlocked)
+                {
+                    _skin.DrawBorderRect(gatePill, PixelUiSkin.ColorUpgrade, 1.5f);
+                    _skin.DrawShadowedLabel(gatePill, "✦ CỔNG TẦNG SAU ĐÃ MỞ! TÌM CẦU THANG", _skin.SmallCenteredStyle, PixelUiSkin.ColorUpgrade);
+                }
+                else
+                {
+                    _skin.DrawBorderRect(gatePill, PixelUiSkin.ColorGoldAccent, 1.0f);
+                    _skin.DrawShadowedLabel(
+                        gatePill,
+                        $"⚔ Quái còn lại: {vm.AliveEnemyCount}/{Math.Max(vm.AliveEnemyCount, vm.TotalFloorEnemies)}  ·  Diệt hết để mở cổng",
+                        _skin.SmallCenteredStyle,
+                        PixelUiSkin.ColorGoldAccent);
+                }
             }
-            GUI.Label(new Rect(258, 68, 175, 24), $"LV {hud.PlayerLevel} | HA GUC: {hud.TotalKillsObserved}", _labelStyle);
 
-            string weaponLine = $"VU KHI: {vm.EquippedWeaponName}  |  GIAP: {vm.EquippedArmorValue}";
-            GUI.Label(new Rect(26, 94, 408, 22), weaponLine, _labelStyle);
+            // Elemental Reaction Banner (never collides with Boss Bar)
+            if (vm.ReactionBannerTimer > 0.0f && !string.IsNullOrWhiteSpace(vm.ReactionBannerTitle))
+            {
+                DrawReactionBanner(vm.ReactionBannerTitle, vm.ReactionBannerSubtitle, vm.ReactionBannerColor, reactionTopY);
+            }
 
-            string lootHint = vm.GroundLootCount > 0
-                ? $"Vat pham tren san: {vm.GroundLootCount} (Nhan [E] de nhat)"
-                : "Di chuyen: WASD | Danh: Space/Click | Luot: Shift";
-            GUI.Label(new Rect(26, 114, 408, 22), lootHint, _labelStyle);
+            // Dramatic Center Banner (Boss Intro / Boss Defeated)
+            if (vm.CenterBannerTimer > 0.0f && !string.IsNullOrWhiteSpace(vm.CenterBannerTitle))
+            {
+                DrawCenterBanner(vm.CenterBannerTitle, vm.CenterBannerSubtitle, vm.CenterBannerTimer);
+            }
 
-            // Top-right quick buttons
-            float btnW = 104.0f;
-            float topRight = Screen.width - 14.0f;
-            if (GUI.Button(new Rect(topRight - btnW, 14, btnW, 34), "Tam dung [P]", _buttonStyle))
+            // 3. TOP-RIGHT: Compact 1-Row Utility Pill Bar
+            const float pillW = 76.0f;
+            const float pillGap = 6.0f;
+            float rightEdge = Screen.width - 14.0f;
+            if (GUI.Button(new Rect(rightEdge - pillW, 14, pillW, 32), "[P] Dừng", _skin.PillButtonStyle))
             {
                 vm.OnTogglePause?.Invoke();
             }
 
-            if (GUI.Button(new Rect(topRight - (btnW * 2) - 8, 14, btnW, 34), "Cua hang [B]", _buttonStyle))
+            if (GUI.Button(new Rect(rightEdge - (pillW * 2) - pillGap, 14, pillW, 32), vm.IsMuted ? "[M] Tắt" : "[M] Nhạc", _skin.PillButtonStyle))
+            {
+                vm.OnToggleMute?.Invoke();
+            }
+
+            if (GUI.Button(new Rect(rightEdge - (pillW * 3) - (pillGap * 2), 14, pillW, 32), "[H] Máu", _skin.PillButtonStyle))
+            {
+                vm.OnQuickHeal?.Invoke();
+            }
+
+            if (GUI.Button(new Rect(rightEdge - (pillW * 4) - (pillGap * 3), 14, pillW, 32), "[B] Shop", _skin.PillButtonStyle))
             {
                 vm.OnToggleShop?.Invoke();
             }
 
-            if (GUI.Button(new Rect(topRight - (btnW * 3) - 16, 14, btnW, 34), "Tui do [I]", _buttonStyle))
+            if (GUI.Button(new Rect(rightEdge - (pillW * 5) - (pillGap * 4), 14, pillW, 32), "[I] Túi", _skin.PillButtonStyle))
             {
                 vm.OnToggleInventory?.Invoke();
             }
 
-            // Boss HP bar at bottom center when boss is alive
-            if (!string.IsNullOrWhiteSpace(vm.ActiveBossName) && vm.ActiveBossMaxHp > 0 && vm.ActiveBossHp > 0)
+            // 4. BOTTOM-CENTER: Permanent 6-Slot Pixel Icon Action Hotbar (Always visible even during Boss!)
+            DrawBottomSkillBar(vm, hud.PlayerCurrentMana);
+        }
+
+        private void DrawTopBossBar(DungeonUiViewModel vm)
+        {
+            float bossRatio = (float)vm.ActiveBossHp / vm.ActiveBossMaxHp;
+            _bossTrailRatio = _bossTrailRatio < bossRatio
+                ? bossRatio
+                : Mathf.MoveTowards(_bossTrailRatio, bossRatio, Time.deltaTime * 0.35f);
+
+            float bw = Mathf.Min(540.0f, Screen.width - 80.0f);
+            float bx = (Screen.width - bw) * 0.5f;
+            Rect frame = new Rect(bx - 10, 12, bw + 20, 74);
+            GUI.Box(frame, string.Empty, _skin.HudCardStyle);
+
+            if (vm.BossPhaseFlashTimer > 0.0f)
             {
-                float bw = Mathf.Min(540.0f, Screen.width - 60.0f);
-                float bx = (Screen.width - bw) * 0.5f;
-                float by = Screen.height - 54.0f;
-                DrawBar(
-                    new Rect(bx, by, bw, 28),
-                    (float)vm.ActiveBossHp / vm.ActiveBossMaxHp,
-                    _bossFillTex,
-                    $"BOSS: {vm.ActiveBossName} ({vm.ActiveBossHp}/{vm.ActiveBossMaxHp})");
+                _skin.DrawBorderRect(frame, new Color(1.0f, 0.35f, 0.60f, Mathf.Clamp01(vm.BossPhaseFlashTimer)), 2.5f);
             }
+
+            int phase = Math.Max(1, vm.ActiveBossPhase);
+            string phasePips = phase >= 3 ? "♦ ♦ ♦  CUỒNG NỘ" : (phase == 2 ? "♦ ♦ ◇  PHA 2" : "♦ ◇ ◇  PHA 1");
+            _skin.DrawShadowedLabel(
+                new Rect(bx, 16, bw * 0.65f, 24),
+                $"BOSS · {vm.ActiveBossName.ToUpperInvariant()}",
+                _skin.LabelStyle,
+                PixelUiSkin.ColorGoldAccent);
+            _skin.DrawShadowedLabel(
+                new Rect(bx + (bw * 0.55f), 16, bw * 0.45f, 24),
+                phasePips,
+                _skin.LabelRightStyle,
+                phase >= 3 ? PixelUiSkin.ColorCrimsonHi : PixelUiSkin.ColorCyanAccent);
+
+            _skin.DrawCrystalBar(
+                new Rect(bx, 44, bw, 28),
+                bossRatio,
+                _bossTrailRatio,
+                PixelUiSkin.ColorBossFill,
+                PixelUiSkin.ColorBossHi,
+                $"{vm.ActiveBossHp} / {vm.ActiveBossMaxHp}",
+                segments: 3);
+        }
+
+        private void DrawBottomSkillBar(DungeonUiViewModel vm, int currentMana)
+        {
+            const float slotW = 62.0f;
+            const float slotH = 68.0f;
+            const float gap = 8.0f;
+            const int slotCount = 6;
+            float totalW = (slotW * slotCount) + (gap * (slotCount - 1));
+            float startX = (Screen.width - totalW) * 0.5f;
+            float y = Screen.height - slotH - 14.0f;
+
+            // Subtle dark tray behind the 6 skill slots
+            GUI.Box(new Rect(startX - 10, y - 6, totalW + 20, slotH + 12), string.Empty, _skin.HudCardStyle);
+
+            // Sleek melee swing cooldown indicator bar right above the hotbar
+            if (vm.MeleeCooldown > 0.0f && vm.MeleeMaxCooldown > 0.01f)
+            {
+                float meleeRatio = 1.0f - Mathf.Clamp01(vm.MeleeCooldown / vm.MeleeMaxCooldown);
+                _skin.DrawCrystalBar(
+                    new Rect(startX + (totalW - 140.0f) * 0.5f, y - 16, 140.0f, 8.0f),
+                    meleeRatio,
+                    meleeRatio,
+                    PixelUiSkin.ColorGoldAccent,
+                    Color.white,
+                    string.Empty);
+            }
+
+            float dashMax = vm.DashMaxCooldown > 0.05f ? vm.DashMaxCooldown : 1.80f;
+            DrawSkillSlot(startX + (slotW + gap) * 0, y, slotW, slotH, "1", "12MP", vm.FireCooldown, 0.70f, currentMana >= 12, false, _iconFireball, false, new Color(1.0f, 0.48f, 0.18f, 1.0f));
+            DrawSkillSlot(startX + (slotW + gap) * 1, y, slotW, slotH, "2/Q", "12MP", vm.IceCooldown, 0.85f, currentMana >= 12, false, _iconFrostLance, false, new Color(0.42f, 0.90f, 1.0f, 1.0f));
+            DrawSkillSlot(startX + (slotW + gap) * 2, y, slotW, slotH, "3/F", "15MP", vm.LightningCooldown, 1.15f, currentMana >= 15, false, _iconLightningOrb, false, new Color(1.0f, 0.92f, 0.30f, 1.0f));
+            DrawSkillSlot(startX + (slotW + gap) * 3, y, slotW, slotH, "4", "14MP", vm.PoisonCooldown, 1.40f, currentMana >= 14, false, _iconPoisonBolt, false, new Color(0.45f, 0.96f, 0.42f, 1.0f));
+            DrawSkillSlot(startX + (slotW + gap) * 4, y, slotW, slotH, "SHF", "Lướt", vm.DashCooldown, dashMax, true, false, _heroDashSheet, true, PixelUiSkin.ColorCyanAccent);
+            DrawSkillSlot(startX + (slotW + gap) * 5, y, slotW, slotH, "C", "Khiên", 0.0f, 1.0f, true, vm.IsGuarding, _heroGuardSheet, true, PixelUiSkin.ColorGoldAccent);
+        }
+
+        private void DrawSkillSlot(
+            float x,
+            float y,
+            float w,
+            float h,
+            string keyLabel,
+            string subLabel,
+            float cd,
+            float maxCd,
+            bool hasMana,
+            bool isActive,
+            Texture2D iconTex,
+            bool isStripSheet,
+            Color accent)
+        {
+            Rect r = new Rect(x, y, w, h);
+            GUI.Box(r, string.Empty, isActive ? _skin.ActiveSlotStyle : _skin.InsetStyle);
+
+            bool ready = cd <= 0.0f && hasMana;
+            Color prev = GUI.color;
+            GUI.color = ready ? Color.white : new Color(0.42f, 0.44f, 0.52f, 0.72f);
+
+            Rect iconRect = new Rect(x + (w - 34) * 0.5f, y + 12, 34, 34);
+            if (iconTex != null)
+            {
+                if (isStripSheet)
+                {
+                    _skin.DrawCroppedStripFrame(iconRect, iconTex, 1);
+                }
+                else
+                {
+                    GUI.DrawTexture(iconRect, iconTex, ScaleMode.ScaleToFit);
+                }
+            }
+
+            GUI.color = prev;
+
+            // Vertical cooldown sweep curtain
+            if (cd > 0.0f && maxCd > 0.01f)
+            {
+                float ratio = Mathf.Clamp01(cd / maxCd);
+                float sweepH = (h - 4.0f) * ratio;
+                GUI.color = new Color(0.02f, 0.04f, 0.08f, 0.72f);
+                GUI.DrawTexture(new Rect(x + 2, y + h - 2 - sweepH, w - 4, sweepH), _skin.PixelTex);
+                GUI.color = prev;
+                _skin.DrawShadowedLabel(new Rect(x, y + 18, w, 24), $"{cd:F1}s", _skin.LabelCenteredStyle, Color.white);
+            }
+
+            // Keycap badge at top-left
+            GUI.color = new Color(0.05f, 0.08f, 0.14f, 0.92f);
+            GUI.DrawTexture(new Rect(x + 2, y + 2, 26, 15), _skin.PixelTex);
+            GUI.color = prev;
+            _skin.DrawShadowedLabel(new Rect(x + 2, y + 1, 26, 16), keyLabel, _skin.KeycapStyle, ready ? accent : PixelUiSkin.ColorMutedText);
+
+            // Bottom label (MP cost or action)
+            _skin.DrawShadowedLabel(
+                new Rect(x, y + h - 19, w, 18),
+                subLabel,
+                _skin.SmallCenteredStyle,
+                ready ? new Color(0.90f, 0.94f, 1.0f, 1.0f) : new Color(0.95f, 0.48f, 0.48f, 1.0f));
         }
 
         private void DrawMainMenu(DungeonUiViewModel vm)
         {
-            Rect box = CenteredRect(440, 390);
-            GUI.Box(box, string.Empty, _panelStyle);
+            // Left-aligned heroic panel so main_menu_bg.png shines on the right
+            float panelW = Mathf.Min(416.0f, Screen.width - 48.0f);
+            float panelH = 498.0f;
+            float panelX = Screen.width >= 960 ? 56.0f : (Screen.width - panelW) * 0.5f;
+            float panelY = (Screen.height - panelH) * 0.5f;
+            Rect box = new Rect(panelX, panelY, panelW, panelH);
 
-            GUI.Label(new Rect(box.x, box.y + 22, box.width, 46), "CRYSTAL DEPTHS", _titleStyle);
-            GUI.Label(new Rect(box.x, box.y + 68, box.width, 28), "HAM NGUC PHA LE  -  MI4090 OOP", _subtitleStyle);
+            GUI.Box(box, string.Empty, _skin.PanelStyle);
 
-            float y = box.y + 116;
-            float btnW = 300;
-            float btnX = box.x + ((box.width - btnW) * 0.5f);
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 18, box.width, 46), "CRYSTAL DEPTHS", _skin.TitleStyle, PixelUiSkin.ColorCyanAccent);
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 62, box.width, 26), "HẦM NGỤC PHA LÊ  ·  ROGUELIKE 2D", _skin.SubtitleStyle, PixelUiSkin.ColorGoldAccent);
+            _skin.DrawDivider(box.x + 28, box.y + 96, box.width - 56, PixelUiSkin.ColorCyanAccent);
 
-            if (GUI.Button(new Rect(btnX, y, btnW, 42), "CHOI MOI (NEW GAME)", _buttonStyle))
+            float y = box.y + 112;
+            float btnW = box.width - 68;
+            float btnX = box.x + 34;
+
+            if (GUI.Button(new Rect(btnX, y, btnW, 44), "⚔  CHƠI MỚI (NEW GAME)", _skin.PrimaryButtonStyle))
             {
+                _isGuideOpen = false;
                 vm.OnStartNewGame?.Invoke();
             }
 
-            y += 52;
+            y += 54;
             bool canContinue = vm.MainMenuScreen != null && vm.MainMenuScreen.CanContinue;
             GUI.enabled = canContinue;
-            string continueLabel = canContinue ? "CHOI TIEP (CONTINUE SAVE)" : "CHOI TIEP (CHUA CO FILE LUU)";
-            if (GUI.Button(new Rect(btnX, y, btnW, 42), continueLabel, _buttonStyle))
+            string continueLabel = canContinue ? "▶  CHƠI TIẾP (CONTINUE)" : "CHƠI TIẾP (CHƯA CÓ FILE LƯU)";
+            if (GUI.Button(new Rect(btnX, y, btnW, 40), continueLabel, _skin.ButtonStyle))
             {
+                _isGuideOpen = false;
                 vm.OnContinueGame?.Invoke();
             }
 
             GUI.enabled = true;
-            y += 52;
-            if (GUI.Button(new Rect(btnX, y, btnW, 42), "CHON TANG & CHE DO (10 PCU)", _buttonStyle))
+            y += 50;
+            if (GUI.Button(new Rect(btnX, y, btnW, 40), "CHỌN TẦNG & CHẾ ĐỘ", _skin.ButtonStyle))
             {
+                _isGuideOpen = false;
                 vm.OnOpenLevelSelect?.Invoke();
             }
 
-            y += 52;
-            if (GUI.Button(new Rect(btnX, y, btnW, 42), "BANG XEP HANG (HIGH SCORES)", _buttonStyle))
+            y += 50;
+            if (GUI.Button(new Rect(btnX, y, btnW, 40), "📖  HƯỚNG DẪN CHƠI CHI TIẾT", _skin.ButtonStyle))
             {
+                _isGuideOpen = true;
+                _guideTabIndex = 0;
+            }
+
+            y += 50;
+            if (GUI.Button(new Rect(btnX, y, btnW, 40), "BẢNG XẾP HẠNG (TOP SCORES)", _skin.ButtonStyle))
+            {
+                _isGuideOpen = false;
                 vm.OnOpenHighScores?.Invoke();
             }
 
             y += 52;
-            if (GUI.Button(new Rect(btnX, y, btnW, 38), "THOAT GAME", _buttonStyle))
+            if (GUI.Button(new Rect(btnX, y, btnW, 38), "THOÁT TRÒ CHƠI", _skin.DangerButtonStyle))
             {
                 vm.OnQuitGame?.Invoke();
             }
+
+            _skin.DrawShadowedLabel(
+                new Rect(box.x + 16, box.yMax - 30, box.width - 32, 22),
+                "MI4090 OOP · Unity 6 URP 2D · Diệt hết quái để mở cổng!",
+                _skin.SmallCenteredStyle,
+                PixelUiSkin.ColorMutedText);
         }
 
         private void DrawLevelSelect(DungeonUiViewModel vm)
         {
-            Rect box = CenteredRect(620, 460);
-            GUI.Box(box, string.Empty, _panelStyle);
+            Rect box = CenteredRect(640, 480);
+            GUI.Box(box, string.Empty, _skin.PanelStyle);
 
-            GUI.Label(new Rect(box.x, box.y + 18, box.width, 40), "CHON TANG & CHE DO (LEVELS.JSON)", _titleStyle);
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 16, box.width, 38), "CHỌN TẦNG & CHẾ ĐỘ CHƠI", _skin.HeaderStyle, PixelUiSkin.ColorCyanAccent);
+            _skin.DrawDivider(box.x + 28, box.y + 58, box.width - 56, PixelUiSkin.ColorGoldAccent);
 
             IReadOnlyList<LevelDefinition> levels = vm.LevelSelectScreen != null
                 ? vm.LevelSelectScreen.Levels
                 : Array.Empty<LevelDefinition>();
 
-            float y = box.y + 72;
+            float y = box.y + 74;
             int maxShown = Math.Min(levels.Count, 8);
             for (int i = 0; i < maxShown; i++)
             {
                 LevelDefinition lv = levels[i];
-                string bossTag = lv.HasBoss ? " [BOSS]" : string.Empty;
-                string label = $"Tang {lv.FloorNumber}: {lv.Name} [{lv.Biome} - {lv.Mode}]{bossTag}";
-                if (GUI.Button(new Rect(box.x + 28, y, box.width - 56, 36), label, _buttonStyle))
+                string bossTag = lv.HasBoss ? "  [★ BOSS]" : string.Empty;
+                string label = $"Tầng {lv.FloorNumber}  ·  {lv.Name}   [{lv.Biome} - {lv.Mode}]{bossTag}";
+                GUIStyle st = lv.HasBoss ? _skin.PrimaryButtonStyle : _skin.ButtonStyle;
+                if (GUI.Button(new Rect(box.x + 28, y, box.width - 56, 38), label, st))
                 {
                     vm.OnStartSelectedLevel?.Invoke(i);
                 }
 
-                y += 42;
+                y += 44;
             }
 
-            if (GUI.Button(new Rect(box.x + ((box.width - 220) * 0.5f), box.y + box.height - 52, 220, 38), "QUAY LAI MENU", _buttonStyle))
+            if (GUI.Button(new Rect(box.x + ((box.width - 220) * 0.5f), box.yMax - 52, 220, 38), "QUAY LẠI MENU", _skin.ButtonStyle))
             {
                 vm.OnReturnToMainMenu?.Invoke();
             }
@@ -323,131 +657,417 @@ namespace Game.Presentation.UnityBridge
 
         private void DrawPauseOverlay(DungeonUiViewModel vm)
         {
-            Rect box = CenteredRect(400, 310);
-            GUI.Box(box, string.Empty, _panelStyle);
+            Rect box = CenteredRect(420, 405);
+            GUI.Box(box, string.Empty, _skin.PanelStyle);
 
-            GUI.Label(new Rect(box.x, box.y + 20, box.width, 40), "TAM DUNG", _titleStyle);
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 18, box.width, 38), "TẠM DỪNG", _skin.HeaderStyle, PixelUiSkin.ColorCyanAccent);
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 56, box.width, 24), $"Tầng {vm.FloorNumber} · {vm.BiomeName}", _skin.SubtitleStyle, PixelUiSkin.ColorGoldAccent);
+            _skin.DrawDivider(box.x + 28, box.y + 86, box.width - 56, PixelUiSkin.ColorCyanAccent);
 
-            float btnW = 270;
+            float btnW = 280;
             float btnX = box.x + ((box.width - btnW) * 0.5f);
-            float y = box.y + 82;
+            float y = box.y + 104;
 
-            if (GUI.Button(new Rect(btnX, y, btnW, 42), "TIEP TUC CHOI [ESC/P]", _buttonStyle))
+            if (GUI.Button(new Rect(btnX, y, btnW, 42), "TIẾP TỤC CHƠI [ESC/P]", _skin.PrimaryButtonStyle))
             {
+                _isGuideOpen = false;
                 vm.OnResumeGame?.Invoke();
             }
 
             y += 52;
-            if (GUI.Button(new Rect(btnX, y, btnW, 42), "LUU GAME (SAVE SLOT 1)", _buttonStyle))
+            if (GUI.Button(new Rect(btnX, y, btnW, 40), "📖  HƯỚNG DẪN CHƠI", _skin.ButtonStyle))
+            {
+                _isGuideOpen = true;
+                _guideTabIndex = 0;
+            }
+
+            y += 50;
+            if (GUI.Button(new Rect(btnX, y, btnW, 40), "LƯU TIẾN TRÌNH (SAVE JSON)", _skin.ButtonStyle))
             {
                 vm.OnSaveGame?.Invoke();
             }
 
-            y += 52;
-            if (GUI.Button(new Rect(btnX, y, btnW, 42), "VE MENU CHINH", _buttonStyle))
+            y += 50;
+            if (GUI.Button(new Rect(btnX, y, btnW, 40), vm.IsMuted ? "ÂM THANH: ĐANG TẮT [M]" : "ÂM THANH: ĐANG BẬT [M]", _skin.ButtonStyle))
             {
-                vm.OnReturnToMainMenu?.Invoke();
+                vm.OnToggleMute?.Invoke();
             }
 
-            if (vm.PauseScreen != null && !string.IsNullOrWhiteSpace(vm.PauseScreen.LastSaveMessage))
+            y += 52;
+            if (GUI.Button(new Rect(btnX, y, btnW, 40), "VỀ MENU CHÍNH", _skin.DangerButtonStyle))
             {
-                GUI.Label(new Rect(box.x + 20, box.y + 252, box.width - 40, 32), vm.PauseScreen.LastSaveMessage, _subtitleStyle);
+                _isGuideOpen = false;
+                vm.OnReturnToMainMenu?.Invoke();
             }
         }
 
         private void DrawInventoryOverlay(DungeonUiViewModel vm)
         {
-            Rect box = CenteredRect(560, 440);
-            GUI.Box(box, string.Empty, _panelStyle);
-
-            GUI.Label(new Rect(box.x, box.y + 16, box.width, 40), "TUI DO & TRANG BI [I]", _titleStyle);
-            GUI.Label(
-                new Rect(box.x + 24, box.y + 58, box.width - 48, 26),
-                $"Dang cam: {vm.EquippedWeaponName}  |  Giap: {vm.EquippedArmorValue}  |  Vang: {vm.Gold} G",
-                _subtitleStyle);
+            Rect box = CenteredRect(760, 510);
+            GUI.Box(box, string.Empty, _skin.PanelStyle);
 
             IReadOnlyList<Item> items = vm.InventoryScreen != null
                 ? vm.InventoryScreen.Items
                 : Array.Empty<Item>();
+            List<InventoryDisplayGroup> groups = BuildStackedInventoryGroups(items);
 
-            float y = box.y + 96;
-            if (items.Count == 0)
+            string invHeader = items.Count > 0
+                ? $"TÚI ĐỒ & TRANG BỊ  [I]  ·  {items.Count} món ({groups.Count} loại)"
+                : "TÚI ĐỒ & TRANG BỊ  [I]";
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 14, box.width, 36), invHeader, _skin.HeaderStyle, PixelUiSkin.ColorCyanAccent);
+            _skin.DrawDivider(box.x + 24, box.y + 54, box.width - 48, PixelUiSkin.ColorGoldAccent);
+
+            float leftX = box.x + 22;
+            float leftW = 414;
+            float rightX = leftX + leftW + 16;
+            float rightW = box.xMax - rightX - 22;
+            float contentY = box.y + 68;
+
+            // LEFT COLUMN: Stacked Item List with Rarity Stripe & xN badge
+            GUI.Box(new Rect(leftX, contentY, leftW, 376), string.Empty, _skin.InsetStyle);
+            if (groups.Count == 0)
             {
-                GUI.Label(new Rect(box.x + 24, y + 30, box.width - 48, 34), "Tui do trong. Ha quai de nhat vat pham hoac mua o Cua hang [B].", _labelStyle);
+                _skin.DrawShadowedLabel(
+                    new Rect(leftX + 18, contentY + 40, leftW - 36, 60),
+                    "Túi đồ đang trống.\nHạ quái để nhặt chiến lợi phẩm hoặc ghé Cửa hàng [B].",
+                    _skin.LabelWrappedStyle,
+                    PixelUiSkin.ColorMutedText);
             }
             else
             {
-                int maxShown = Math.Min(items.Count, 7);
+                if (_selectedInventoryIndex >= groups.Count) _selectedInventoryIndex = groups.Count - 1;
+                if (_selectedInventoryIndex < 0) _selectedInventoryIndex = 0;
+
+                float y = contentY + 10;
+                int maxShown = Math.Min(groups.Count, 8);
                 for (int i = 0; i < maxShown; i++)
                 {
-                    Item item = items[i];
-                    ItemDescriptor desc = item.Describe();
+                    InventoryDisplayGroup g = groups[i];
+                    ItemDescriptor desc = g.Descriptor;
+                    bool isSelected = i == _selectedInventoryIndex;
+                    Rect rowRect = new Rect(leftX + 10, y, leftW - 20, 40);
+
+                    if (isSelected)
+                    {
+                        GUI.Box(rowRect, string.Empty, _skin.ActiveSlotStyle);
+                    }
+
+                    // 4px Rarity Accent Stripe
+                    Color prev = GUI.color;
+                    GUI.color = PixelUiSkin.ResolveRarityColor(desc.Rarity.ToString());
+                    GUI.DrawTexture(new Rect(rowRect.x + 2, rowRect.y + 3, 4, rowRect.height - 6), _skin.PixelTex);
+                    GUI.color = prev;
+
                     Texture2D icon = ResolveIconByKind(desc.Kind);
-                    float textX = box.x + 24;
+                    float textX = rowRect.x + 12;
                     if (icon != null)
                     {
-                        GUI.DrawTexture(new Rect(box.x + 24, y + 3, 28, 28), icon, ScaleMode.ScaleToFit);
-                        textX = box.x + 58;
+                        GUI.DrawTexture(new Rect(rowRect.x + 12, rowRect.y + 6, 28, 28), icon, ScaleMode.ScaleToFit);
+                        textX = rowRect.x + 46;
                     }
 
-                    string info = $"{i + 1}. [{desc.Kind}] {desc.Name} ({desc.Rarity})";
-                    GUI.Label(new Rect(textX, y + 6, box.width - 204, 30), info, _labelStyle);
-                    if (GUI.Button(new Rect(box.x + box.width - 138, y, 114, 34), "Dung/Mac", _buttonStyle))
+                    string qtySuffix = g.Count > 1 ? $"   ×{g.Count}" : string.Empty;
+                    float btnWidth = rowRect.width - (textX - rowRect.x) - 6;
+                    if (GUI.Button(new Rect(textX, rowRect.y + 2, btnWidth, 36), $"{desc.Name}  [{desc.Rarity}]{qtySuffix}", _skin.ButtonStyle))
                     {
-                        vm.OnUseInventoryIndex?.Invoke(i);
+                        _selectedInventoryIndex = i;
                     }
 
-                    y += 40;
+                    y += 44;
                 }
             }
 
-            if (GUI.Button(new Rect(box.x + ((box.width - 200) * 0.5f), box.y + box.height - 50, 200, 36), "DONG TUI DO [I]", _buttonStyle))
+            // RIGHT COLUMN TOP: Equipped Loadout + Hero Portrait
+            Rect equipBox = new Rect(rightX, contentY, rightW, 134);
+            GUI.Box(equipBox, string.Empty, _skin.InsetStyle);
+            _skin.DrawShadowedLabel(new Rect(equipBox.x + 10, equipBox.y + 6, equipBox.width - 20, 22), "TRANG BỊ HIỆN TẠI", _skin.SubtitleStyle, PixelUiSkin.ColorGoldAccent);
+
+            if (_heroIdleSheet != null)
+            {
+                Rect pRect = new Rect(equipBox.x + 12, equipBox.y + 36, 56, 56);
+                GUI.Box(pRect, string.Empty, _skin.HudCardStyle);
+                _skin.DrawCroppedStripFrame(new Rect(pRect.x + 4, pRect.y + 4, 48, 48), _heroIdleSheet, 0);
+            }
+
+            string eqDmg = vm.EquippedWeapon != null
+                ? $"DMG {vm.EquippedWeapon.BaseDamage} · Crit {Mathf.RoundToInt(vm.EquippedWeapon.CritChance * 100)}%"
+                : "Tay không";
+            _skin.DrawShadowedLabel(new Rect(equipBox.x + 78, equipBox.y + 34, equipBox.width - 88, 22), vm.EquippedWeaponName, _skin.LabelStyle, PixelUiSkin.ColorCyanAccent);
+            _skin.DrawShadowedLabel(new Rect(equipBox.x + 78, equipBox.y + 56, equipBox.width - 88, 20), eqDmg, _skin.SmallLeftStyle, Color.white);
+            _skin.DrawShadowedLabel(new Rect(equipBox.x + 78, equipBox.y + 78, equipBox.width - 88, 20), $"Giáp: {vm.EquippedArmorValue}  ·  Vàng: {vm.Gold} G", _skin.SmallLeftStyle, PixelUiSkin.ColorGoldAccent);
+
+            // RIGHT COLUMN BOTTOM: Selected Item Inspector & Comparison
+            Rect inspectBox = new Rect(rightX, contentY + 144, rightW, 232);
+            GUI.Box(inspectBox, string.Empty, _skin.InsetStyle);
+            if (groups.Count > 0 && _selectedInventoryIndex >= 0 && _selectedInventoryIndex < groups.Count)
+            {
+                InventoryDisplayGroup sel = groups[_selectedInventoryIndex];
+                DrawItemTooltipPanel(inspectBox, sel.SampleItem, vm, sel.FirstRealIndex);
+            }
+            else
+            {
+                _skin.DrawShadowedLabel(new Rect(inspectBox.x + 14, inspectBox.y + 18, inspectBox.width - 28, 40), "Chọn một vật phẩm bên trái để xem chi tiết & so sánh chỉ số.", _skin.LabelWrappedStyle, PixelUiSkin.ColorMutedText);
+            }
+
+            if (GUI.Button(new Rect(box.x + ((box.width - 220) * 0.5f), box.yMax - 50, 220, 36), "ĐÓNG TÚI ĐỒ  [I]", _skin.ButtonStyle))
             {
                 vm.OnToggleInventory?.Invoke();
             }
         }
 
+        private static List<InventoryDisplayGroup> BuildStackedInventoryGroups(IReadOnlyList<Item> items)
+        {
+            var groups = new List<InventoryDisplayGroup>();
+            var keyToIndex = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int i = 0; i < items.Count; i++)
+            {
+                Item item = items[i];
+                if (item == null) continue;
+                ItemDescriptor d = item.Describe();
+                string key = $"{d.Kind}|{d.Name}|{d.Rarity}|{d.PrimaryValue}|{d.DamageTypeCode}|{d.IsBlunt}";
+                if (keyToIndex.TryGetValue(key, out int gIdx))
+                {
+                    groups[gIdx].Count++;
+                }
+                else
+                {
+                    keyToIndex[key] = groups.Count;
+                    groups.Add(new InventoryDisplayGroup
+                    {
+                        FirstRealIndex = i,
+                        SampleItem = item,
+                        Descriptor = d,
+                        Count = 1
+                    });
+                }
+            }
+
+            return groups;
+        }
+
+        private void DrawHowToPlayOverlay()
+        {
+            Rect box = CenteredRect(780, 520);
+            GUI.Box(box, string.Empty, _skin.PanelStyle);
+
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 14, box.width, 36), "HƯỚNG DẪN CHƠI CHI TIẾT — CRYSTAL DEPTHS", _skin.HeaderStyle, PixelUiSkin.ColorCyanAccent);
+            _skin.DrawDivider(box.x + 26, box.y + 54, box.width - 52, PixelUiSkin.ColorGoldAccent);
+
+            // 3 Navigation Tabs
+            string[] tabTitles = { "1. ĐIỀU KHIỂN & CHIẾN ĐẤU", "2. 5 PHẢN ỨNG NGUYÊN TỐ", "3. QUA TẦNG, BOSS & MẸO" };
+            float tabW = (box.width - 68) / 3.0f;
+            float tabY = box.y + 66;
+            for (int t = 0; t < tabTitles.Length; t++)
+            {
+                GUIStyle st = _guideTabIndex == t ? _skin.PrimaryButtonStyle : _skin.ButtonStyle;
+                if (GUI.Button(new Rect(box.x + 24 + (tabW + 10) * t, tabY, tabW, 34), tabTitles[t], st))
+                {
+                    _guideTabIndex = t;
+                }
+            }
+
+            Rect body = new Rect(box.x + 24, box.y + 110, box.width - 48, 344);
+            GUI.Box(body, string.Empty, _skin.InsetStyle);
+
+            if (_guideTabIndex == 0)
+            {
+                string[] lines =
+                {
+                    "• DI CHUYỂN: Phím [W A S D] hoặc các phím mũi tên.",
+                    "• TẤN CÔNG CẬN CHIẾN: [Chuột Trái] hoặc [Space] — Combo 3 nhịp (hồi chiêu 0.38s; nhịp 3 chém rộng + đẩy lùi, hồi 0.54s). Mỗi cú đánh trúng hồi +5 MP.",
+                    "• LƯỚT NÉ ĐÒN: [Left Shift] — Lướt xa ~3.2 ô xuyên qua đạn địch kèm bất tử ngắn (hồi chiêu 1.8s; giảm còn 0.95s với Phước Lành Bước Chân Gió).",
+                    "• GIƠ KHIÊN THỦ THẾ: Giữ phím [C] để vào tư thế phòng thủ 4 hướng.",
+                    "• 4 PHÉP NGUYÊN TỐ (nhắm theo tâm ngắm chuột):",
+                    "    [1 / Chuột Phải] Cầu Lửa (12 MP)  ·  [2 / Q] Thương Băng (12 MP)",
+                    "    [3 / F] Sét Lan (15 MP)            ·  [4] Nổ Độc (14 MP)",
+                    "• TƯƠNG TÁC & TIỆN ÍCH: [E] Mở Rương / Chạm Bệ Pha Lê hồi HP-MP / Nhặt đồ · [H] Uống bình máu nhanh · [I] Túi đồ · [B] Cửa hàng · [M] Tắt/Bật nhạc · [P/Esc] Tạm dừng."
+                };
+                DrawGuideLines(body, lines);
+            }
+            else if (_guideTabIndex == 1)
+            {
+                string[] lines =
+                {
+                    "Tận dụng địa hình Nước / Dung Nham và 4 phép để kích hoạt 5 phản ứng mạnh mẽ:",
+                    "1. DẬP HỎA (EXTINGUISH): Nước gặp mục tiêu đang Cháy → dập lửa, tạo màn khói trắng che tầm nhìn.",
+                    "2. THỦY ĐIỆN KÍCH (ELECTROCUTE): Bắn Sét [3/F] vào vũng Nước → tia điện lan truyền qua toàn bộ vũng nước gây sát thương & làm choáng!",
+                    "3. BÙNG NỔ ĐỘC HỎA (COMBUSTION): Bắn Lửa [1] vào kẻ địch đang Trúng Độc [4] → phát nổ diện rộng cực lớn!",
+                    "4. BĂNG TOÁI x2.5 (SHATTER): Dùng đòn nặng / nhịp 3 đánh vào mục tiêu đang Đóng Băng [2/Q] → phá băng gây sát thương x2.5!",
+                    "5. ĐÔNG CỨNG (SOLIDIFY): Bắn Băng [2/Q] vào Dung Nham → hóa đá Basalt đi qua an toàn trong 5 giây (nhấp nháy cam báo hiệu trước khi tan!)."
+                };
+                DrawGuideLines(body, lines);
+            }
+            else
+            {
+                string[] lines =
+                {
+                    "• LUẬT MỞ CỔNG SANG TẦNG: Cổng cầu thang pha lê ban đầu bị phong ấn. Bạn PHẢI tiêu diệt toàn bộ quái vật trên tầng để mở khóa cổng!",
+                    "• PHƯỚC LÀNH PHA LÊ (BOON 1/3): Mỗi khi xuống tầng mới, bạn được chọn 1 trong 3 sức mạnh cổ đại (Hút Máu, Bão Nguyên Tố, Bước Chân Gió) cộng dồn vĩnh viễn.",
+                    "• CỬA HÀNG & RƯƠNG KHO BÁU: Mỗi tầng có Thương nhân ở phòng đầu, 2–3 Rương kho báu và 1 Bệ Pha Lê hồi HP/MP [E].",
+                    "• CẨN THẬN RƯƠNG GIẢ MIMIC: Từ Tầng 2 trở đi, một số rương là quái Mimic ngụy trang — hãy quan sát kỹ khi lại gần!",
+                    "• BOSS TẦNG 3 — HẮC KỴ SĨ (3 PHA): Kích thước khổng lồ với 3 pha chiến đấu (Pha 1 đuổi chém, Pha 2 đạn xoay 6 tia, Pha 3 cuồng nộ 8 tia). Hạ Boss để khôi phục Trái Tim Pha Lê và chiến thắng!"
+                };
+                DrawGuideLines(body, lines);
+            }
+
+            if (GUI.Button(new Rect(box.x + ((box.width - 220) * 0.5f), box.yMax - 50, 220, 36), "ĐÃ HIỂU — ĐÓNG HƯỚNG DẪN", _skin.PrimaryButtonStyle))
+            {
+                _isGuideOpen = false;
+            }
+        }
+
+        private void DrawGuideLines(Rect body, string[] lines)
+        {
+            float y = body.y + 12;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                float h = lines[i].Length > 85 ? 44.0f : 32.0f;
+                Color c = i == 0 && _guideTabIndex == 1 ? PixelUiSkin.ColorGoldAccent : Color.white;
+                _skin.DrawShadowedLabel(new Rect(body.x + 16, y, body.width - 32, h), lines[i], _skin.LabelWrappedStyle, c);
+                y += h + 2.0f;
+            }
+        }
+
+        private void DrawItemTooltipPanel(Rect rect, Item item, DungeonUiViewModel vm, int itemIndex)
+        {
+            ItemDescriptor d = item.Describe();
+            Color rarityCol = PixelUiSkin.ResolveRarityColor(d.Rarity.ToString());
+            _skin.DrawShadowedLabel(new Rect(rect.x + 12, rect.y + 8, rect.width - 24, 24), d.Name, _skin.LabelStyle, rarityCol);
+            _skin.DrawShadowedLabel(new Rect(rect.x + 12, rect.y + 30, rect.width - 24, 20), $"{d.Kind}  ·  {d.Rarity}", _skin.SmallLeftStyle, PixelUiSkin.ColorMutedText);
+            _skin.DrawDivider(rect.x + 12, rect.y + 54, rect.width - 24, rarityCol);
+
+            string detailLine;
+            string compareLine;
+            Color compareColor = new Color(0.86f, 0.90f, 0.96f, 1.0f);
+            string actionLabel = "SỬ DỤNG";
+
+            if (string.Equals(d.Kind, "Weapon", StringComparison.OrdinalIgnoreCase))
+            {
+                DamageType elem = (DamageType)d.DamageTypeCode;
+                string bluntTag = d.IsBlunt ? "\n• Vũ khí nặng (Phá băng x2.5)" : string.Empty;
+                int newCritPct = Mathf.RoundToInt(d.CritChance * 100);
+                detailLine = $"Sát thương: {d.PrimaryValue}  |  Nguyên tố: {elem}\nChí mạng: {newCritPct}%{bluntTag}";
+                int curDmg = vm.EquippedWeapon != null ? vm.EquippedWeapon.BaseDamage : 0;
+                int curCritPct = vm.EquippedWeapon != null ? Mathf.RoundToInt(vm.EquippedWeapon.CritChance * 100) : 0;
+                int dmgDiff = d.PrimaryValue - curDmg;
+                int critDiff = newCritPct - curCritPct;
+                string dmgSign = dmgDiff >= 0 ? $"+{dmgDiff}" : dmgDiff.ToString();
+                string critSign = critDiff >= 0 ? $"+{critDiff}%" : $"{critDiff}%";
+                compareLine = $"So sánh: {dmgSign} DMG  |  {critSign} Crit";
+                compareColor = dmgDiff > 0 ? PixelUiSkin.ColorUpgrade : (dmgDiff < 0 ? PixelUiSkin.ColorDowngrade : Color.white);
+                actionLabel = "TRANG BỊ VŨ KHÍ";
+            }
+            else if (string.Equals(d.Kind, "Armor", StringComparison.OrdinalIgnoreCase))
+            {
+                detailLine = $"Chỉ số Giáp: +{d.PrimaryValue}\nGiảm trực tiếp sát thương nhận vào.";
+                int diff = d.PrimaryValue - vm.EquippedArmorValue;
+                string sign = diff >= 0 ? $"+{diff}" : diff.ToString();
+                compareLine = $"So với giáp hiện tại: {sign} Giáp";
+                compareColor = diff > 0 ? PixelUiSkin.ColorUpgrade : (diff < 0 ? PixelUiSkin.ColorDowngrade : Color.white);
+                actionLabel = "MẶC GIÁP";
+            }
+            else if (string.Equals(d.Kind, "HealthPotion", StringComparison.OrdinalIgnoreCase))
+            {
+                detailLine = $"Hồi ngay +{d.PrimaryValue} HP cho nhân vật.";
+                compareLine = "Mẹo: Nhấn nhanh phím [H] trong chiến đấu!";
+                compareColor = PixelUiSkin.ColorUpgrade;
+                actionLabel = "UỐNG BÌNH MÁU";
+            }
+            else if (string.Equals(d.Kind, "ManaPotion", StringComparison.OrdinalIgnoreCase))
+            {
+                detailLine = $"Hồi ngay +{d.PrimaryValue} MP cho nhân vật.";
+                compareLine = "Dùng để tung liên hoàn 4 phép [1-4].";
+                compareColor = PixelUiSkin.ColorCyanAccent;
+                actionLabel = "UỐNG BÌNH MANA";
+            }
+            else
+            {
+                detailLine = "Cuộn phép phù phép nguyên tố trực tiếp lên vũ khí đang cầm (WeaponDecorator).";
+                compareLine = "Cộng dồn hiệu ứng nguyên tố & phản ứng!";
+                compareColor = new Color(0.95f, 0.78f, 1.0f, 1.0f);
+                actionLabel = "PHÙ PHÉP VŨ KHÍ";
+            }
+
+            _skin.DrawShadowedLabel(new Rect(rect.x + 12, rect.y + 62, rect.width - 24, 62), detailLine, _skin.LabelWrappedStyle, Color.white);
+            _skin.DrawShadowedLabel(new Rect(rect.x + 12, rect.y + 128, rect.width - 24, 38), compareLine, _skin.LabelWrappedStyle, compareColor);
+
+            if (GUI.Button(new Rect(rect.x + 14, rect.yMax - 48, rect.width - 28, 38), actionLabel, _skin.PrimaryButtonStyle))
+            {
+                vm.OnUseInventoryIndex?.Invoke(itemIndex);
+            }
+        }
+
         private void DrawShopOverlay(DungeonUiViewModel vm)
         {
-            Rect box = CenteredRect(600, 450);
-            GUI.Box(box, string.Empty, _panelStyle);
+            Rect box = CenteredRect(700, 505);
+            GUI.Box(box, string.Empty, _skin.PanelStyle);
 
-            GUI.Label(new Rect(box.x, box.y + 16, box.width, 40), "CUA HANG HAM NGUC [B]", _titleStyle);
-            GUI.Label(new Rect(box.x + 24, box.y + 56, box.width - 48, 26), $"Vang hien co: {vm.Gold} G", _subtitleStyle);
+            // Merchant Header with Portrait & Gold Balance Pill
+            Rect head = new Rect(box.x + 20, box.y + 16, box.width - 40, 68);
+            GUI.Box(head, string.Empty, _skin.InsetStyle);
+            if (_merchantIdleSheet != null)
+            {
+                _skin.DrawCroppedStripFrame(new Rect(head.x + 10, head.y + 8, 52, 52), _merchantIdleSheet, 0);
+            }
+
+            _skin.DrawShadowedLabel(new Rect(head.x + 72, head.y + 8, 340, 28), "CỬA HÀNG THƯƠNG NHÂN  [B]", _skin.LabelStyle, PixelUiSkin.ColorGoldAccent);
+            _skin.DrawShadowedLabel(new Rect(head.x + 72, head.y + 36, 360, 22), "\"Chọn trang bị tốt nhất trước khi xuống tầng sâu!\"", _skin.SmallLeftStyle, PixelUiSkin.ColorMutedText);
+
+            Rect goldPill = new Rect(head.xMax - 154, head.y + 16, 142, 36);
+            GUI.Box(goldPill, string.Empty, _skin.HudCardStyle);
+            if (_iconGold != null)
+            {
+                GUI.DrawTexture(new Rect(goldPill.x + 10, goldPill.y + 7, 22, 22), _iconGold, ScaleMode.ScaleToFit);
+            }
+
+            _skin.DrawShadowedLabel(new Rect(goldPill.x + 36, goldPill.y + 6, 98, 24), $"{vm.Gold} G", _skin.LabelStyle, PixelUiSkin.ColorGoldAccent);
 
             IReadOnlyList<ShopOffer> offers = vm.ShopScreen != null
                 ? vm.ShopScreen.Offers
                 : Array.Empty<ShopOffer>();
 
-            float y = box.y + 94;
+            float y = box.y + 98;
             int maxShown = Math.Min(offers.Count, 7);
             for (int i = 0; i < maxShown; i++)
             {
                 ShopOffer offer = offers[i];
+                Rect row = new Rect(box.x + 20, y, box.width - 40, 44);
+                GUI.Box(row, string.Empty, _skin.InsetStyle);
+
                 Texture2D icon = ResolveIconByOfferId(offer.OfferId, offer.DisplayName);
-                float textX = box.x + 24;
+                float textX = row.x + 12;
                 if (icon != null)
                 {
-                    GUI.DrawTexture(new Rect(box.x + 24, y + 3, 28, 28), icon, ScaleMode.ScaleToFit);
-                    textX = box.x + 58;
+                    GUI.DrawTexture(new Rect(row.x + 10, row.y + 7, 30, 30), icon, ScaleMode.ScaleToFit);
+                    textX = row.x + 48;
                 }
 
-                string line = $"{offer.DisplayName}  -  {offer.Price} G  (Con: {offer.Stock})";
-                GUI.Label(new Rect(textX, y + 6, box.width - 200, 30), line, _labelStyle);
+                bool enoughGold = vm.Gold >= offer.Price;
+                string statusText = offer.IsSoldOut
+                    ? "[HẾT HÀNG]"
+                    : (enoughGold ? $"Còn: {offer.Stock} · Đủ vàng" : $"Còn: {offer.Stock} · Thiếu {offer.Price - vm.Gold} G");
+                Color statusCol = offer.IsSoldOut
+                    ? PixelUiSkin.ColorMutedText
+                    : (enoughGold ? PixelUiSkin.ColorUpgrade : PixelUiSkin.ColorDowngrade);
 
-                bool canBuy = !offer.IsSoldOut && vm.Gold >= offer.Price;
-                GUI.enabled = canBuy;
-                string btnText = offer.IsSoldOut ? "Het hang" : "Mua";
-                if (GUI.Button(new Rect(box.x + box.width - 130, y, 106, 34), btnText, _buttonStyle))
+                _skin.DrawShadowedLabel(new Rect(textX, row.y + 3, 320, 22), offer.DisplayName, _skin.LabelStyle, Color.white);
+                _skin.DrawShadowedLabel(new Rect(textX, row.y + 23, 320, 18), statusText, _skin.SmallLeftStyle, statusCol);
+
+                GUI.enabled = !offer.IsSoldOut;
+                GUIStyle btnStyle = offer.IsSoldOut
+                    ? _skin.ButtonStyle
+                    : (enoughGold ? _skin.PrimaryButtonStyle : _skin.DangerButtonStyle);
+                string btnText = offer.IsSoldOut ? "Hết hàng" : $"Mua · {offer.Price} G";
+                if (GUI.Button(new Rect(row.xMax - 134, row.y + 5, 124, 34), btnText, btnStyle))
                 {
                     vm.OnBuyShopOffer?.Invoke(offer.OfferId);
                 }
 
                 GUI.enabled = true;
-                y += 42;
+                y += 49;
             }
 
-            if (GUI.Button(new Rect(box.x + ((box.width - 220) * 0.5f), box.y + box.height - 50, 220, 36), "DONG CUA HANG [B]", _buttonStyle))
+            if (GUI.Button(new Rect(box.x + ((box.width - 220) * 0.5f), box.yMax - 48, 220, 36), "ĐÓNG CỬA HÀNG  [B]", _skin.ButtonStyle))
             {
                 vm.OnToggleShop?.Invoke();
             }
@@ -455,10 +1075,11 @@ namespace Game.Presentation.UnityBridge
 
         private void DrawHighScoreScreen(DungeonUiViewModel vm)
         {
-            Rect box = CenteredRect(560, 430);
-            GUI.Box(box, string.Empty, _panelStyle);
+            Rect box = CenteredRect(620, 450);
+            GUI.Box(box, string.Empty, _skin.PanelStyle);
 
-            GUI.Label(new Rect(box.x, box.y + 18, box.width, 40), "BANG XEP HANG (TOP SCORES)", _titleStyle);
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 16, box.width, 38), "BẢNG XẾP HẠNG (TOP SCORES)", _skin.HeaderStyle, PixelUiSkin.ColorGoldAccent);
+            _skin.DrawDivider(box.x + 28, box.y + 58, box.width - 56, PixelUiSkin.ColorGoldAccent);
 
             IReadOnlyList<HighScoreEntry> entries = vm.HighScoreScreen != null
                 ? vm.HighScoreScreen.Entries
@@ -467,7 +1088,7 @@ namespace Game.Presentation.UnityBridge
             float y = box.y + 74;
             if (entries.Count == 0)
             {
-                GUI.Label(new Rect(box.x + 24, y + 30, box.width - 48, 30), "Chua co ky luc nao duoc ghi nhan.", _subtitleStyle);
+                _skin.DrawShadowedLabel(new Rect(box.x + 24, y + 30, box.width - 48, 30), "Chưa có kỷ lục nào được ghi nhận.", _skin.SubtitleStyle, PixelUiSkin.ColorMutedText);
             }
             else
             {
@@ -475,14 +1096,21 @@ namespace Game.Presentation.UnityBridge
                 for (int i = 0; i < maxShown; i++)
                 {
                     HighScoreEntry e = entries[i];
-                    string tag = e.Victory ? "THANG" : "THUA";
-                    string line = $"#{i + 1}  {e.PlayerName}  |  Diem: {e.Score}  |  Tang {e.FloorReached}  |  Ha guc: {e.EnemiesDefeated}  [{tag}]";
-                    GUI.Label(new Rect(box.x + 26, y, box.width - 52, 30), line, _labelStyle);
-                    y += 34;
+                    Rect row = new Rect(box.x + 24, y, box.width - 48, 34);
+                    GUI.Box(row, string.Empty, _skin.InsetStyle);
+
+                    Color rankCol = i == 0
+                        ? PixelUiSkin.ColorGoldAccent
+                        : (i == 1 ? new Color(0.82f, 0.88f, 0.96f, 1.0f) : (i == 2 ? new Color(0.90f, 0.60f, 0.36f, 1.0f) : Color.white));
+                    string tag = e.Victory ? "CHIẾN THẮNG" : "GỤC NGÃ";
+                    string line = $"#{i + 1}   {e.PlayerName}   ·   {e.Score} điểm   ·   Tầng {e.FloorReached}   ·   Diệt {e.EnemiesDefeated}";
+                    _skin.DrawShadowedLabel(new Rect(row.x + 12, row.y + 5, row.width - 130, 24), line, _skin.LabelStyle, rankCol);
+                    _skin.DrawShadowedLabel(new Rect(row.xMax - 120, row.y + 5, 110, 24), tag, _skin.LabelRightStyle, e.Victory ? PixelUiSkin.ColorUpgrade : PixelUiSkin.ColorDowngrade);
+                    y += 38;
                 }
             }
 
-            if (GUI.Button(new Rect(box.x + ((box.width - 220) * 0.5f), box.y + box.height - 52, 220, 38), "QUAY LAI MENU", _buttonStyle))
+            if (GUI.Button(new Rect(box.x + ((box.width - 220) * 0.5f), box.yMax - 52, 220, 38), "QUAY LẠI MENU", _skin.ButtonStyle))
             {
                 vm.OnReturnToMainMenu?.Invoke();
             }
@@ -490,54 +1118,172 @@ namespace Game.Presentation.UnityBridge
 
         private void DrawRunSummary(RunSummaryScreen summary, DungeonUiViewModel vm, bool isVictory)
         {
-            Rect box = CenteredRect(460, 340);
-            GUI.Box(box, string.Empty, _panelStyle);
+            Rect box = CenteredRect(560, 420);
+            GUI.Box(box, string.Empty, _skin.PanelStyle);
 
-            string heading = isVictory ? "CHIEN THANG HAM NGUC!" : "BAN DA GUC NGA!";
-            GUI.Label(new Rect(box.x, box.y + 22, box.width, 44), heading, _titleStyle);
+            string heading = isVictory ? "CHIẾN THẮNG HẦM NGỤC!" : "BẠN ĐÃ GỤC NGÃ!";
+            Color headCol = isVictory ? PixelUiSkin.ColorGoldAccent : PixelUiSkin.ColorCrimsonHi;
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 18, box.width, 42), heading, _skin.TitleStyle, headCol);
+            _skin.DrawShadowedLabel(
+                new Rect(box.x, box.y + 60, box.width, 24),
+                isVictory ? "TRÁI TIM PHA LÊ ĐÃ ĐƯỢC KHÔI PHỤC" : "HÀNH TRÌNH TẠM DỪNG NƠI HẦM TỐI",
+                _skin.SubtitleStyle,
+                PixelUiSkin.ColorCyanAccent);
+            _skin.DrawDivider(box.x + 32, box.y + 92, box.width - 64, headCol);
 
             if (summary != null)
             {
-                GUI.Label(new Rect(box.x + 36, box.y + 84, box.width - 72, 28), $"Diem tong: {summary.FinalScore}", _subtitleStyle);
-                GUI.Label(new Rect(box.x + 36, box.y + 116, box.width - 72, 26), $"So tang vuot qua: {summary.FloorsCleared}", _labelStyle);
-                GUI.Label(new Rect(box.x + 36, box.y + 144, box.width - 72, 26), $"Quai ha guc: {summary.EnemiesKilled}  |  Boss: {summary.BossesKilled}", _labelStyle);
-                GUI.Label(new Rect(box.x + 36, box.y + 172, box.width - 72, 26), $"Thoi gian: {summary.ElapsedSeconds:F1}s", _labelStyle);
+                float reveal = vm.RunSummaryRevealElapsed;
+                (string Label, string Value, Color Col)[] rows =
+                {
+                    ("Điểm tổng kết", $"{summary.FinalScore}", PixelUiSkin.ColorGoldAccent),
+                    ("Tầng đạt được", $"Tầng {Math.Max(vm.FloorNumber, summary.FloorsCleared + 1)} (vượt {summary.FloorsCleared})", Color.white),
+                    ("Quái / Boss hạ gục", $"{summary.EnemiesKilled} quái  ·  {summary.BossesKilled} Boss", Color.white),
+                    ("Vàng & Phản ứng", $"{vm.Gold} G  ·  {vm.TotalReactionsTriggered} phản ứng", PixelUiSkin.ColorCyanAccent),
+                    ("Trang bị cuối", $"{vm.EquippedWeaponName}  (Giáp {vm.EquippedArmorValue})", Color.white),
+                    ("Thời gian", $"{summary.ElapsedSeconds:F1} giây", PixelUiSkin.ColorMutedText)
+                };
+
+                Rect statsBox = new Rect(box.x + 28, box.y + 106, box.width - 56, 212);
+                GUI.Box(statsBox, string.Empty, _skin.InsetStyle);
+
+                float y = statsBox.y + 10;
+                for (int i = 0; i < rows.Length; i++)
+                {
+                    if (reveal >= i * 0.14f)
+                    {
+                        _skin.DrawShadowedLabel(new Rect(statsBox.x + 16, y, 210, 26), rows[i].Label, _skin.LabelStyle, PixelUiSkin.ColorMutedText);
+                        _skin.DrawShadowedLabel(new Rect(statsBox.x + 220, y, statsBox.width - 236, 26), rows[i].Value, _skin.LabelRightStyle, rows[i].Col);
+                    }
+
+                    y += 32;
+                }
             }
 
-            if (GUI.Button(new Rect(box.x + 40, box.y + 224, 180, 42), "CHOI LAI", _buttonStyle))
+            if (GUI.Button(new Rect(box.x + 56, box.yMax - 64, 206, 44), "CHƠI LẠI", _skin.PrimaryButtonStyle))
             {
                 vm.OnStartNewGame?.Invoke();
             }
 
-            if (GUI.Button(new Rect(box.x + 240, box.y + 224, 180, 42), "VE MENU CHINH", _buttonStyle))
+            if (GUI.Button(new Rect(box.xMax - 262, box.yMax - 64, 206, 44), "VỀ MENU CHÍNH", _skin.ButtonStyle))
             {
                 vm.OnReturnToMainMenu?.Invoke();
             }
         }
 
+        private void DrawBoonSelectionOverlay(DungeonUiViewModel vm)
+        {
+            Rect box = CenteredRect(760, 380);
+            GUI.Box(box, string.Empty, _skin.PanelStyle);
+
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 16, box.width, 38), "PHƯỚC LÀNH PHA LÊ  —  CHỌN 1 TRONG 3", _skin.HeaderStyle, PixelUiSkin.ColorGoldAccent);
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 54, box.width, 24), "Sức mạnh cổ đại gia cường vĩnh viễn cho hành trình xuống tầng sau", _skin.SmallCenteredStyle, PixelUiSkin.ColorMutedText);
+            _skin.DrawDivider(box.x + 32, box.y + 84, box.width - 64, PixelUiSkin.ColorCyanAccent);
+
+            if (vm.BoonTitles == null || vm.BoonDescriptions == null) return;
+            int count = Math.Min(3, Math.Min(vm.BoonTitles.Length, vm.BoonDescriptions.Length));
+            Color[] accents =
+            {
+                PixelUiSkin.ColorCrimsonHi,
+                PixelUiSkin.ColorCyanAccent,
+                PixelUiSkin.ColorUpgrade
+            };
+
+            float cardW = 224.0f;
+            float gap = 16.0f;
+            float startX = box.x + ((box.width - ((cardW * count) + (gap * (count - 1)))) * 0.5f);
+            float y = box.y + 100.0f;
+
+            for (int i = 0; i < count; i++)
+            {
+                Rect card = new Rect(startX + (cardW + gap) * i, y, cardW, 252.0f);
+                GUI.Box(card, string.Empty, _skin.InsetStyle);
+                Color acc = accents[i % accents.Length];
+                _skin.DrawBorderRect(card, acc, 1.5f);
+
+                // Top color ribbon
+                Color prev = GUI.color;
+                GUI.color = new Color(acc.r, acc.g, acc.b, 0.22f);
+                GUI.DrawTexture(new Rect(card.x + 2, card.y + 2, card.width - 4, 62), _skin.PixelTex);
+                GUI.color = prev;
+
+                if (_iconBoonCrystal != null)
+                {
+                    GUI.DrawTexture(new Rect(card.x + (cardW - 46) * 0.5f, card.y + 10, 46, 46), _iconBoonCrystal, ScaleMode.ScaleToFit);
+                }
+
+                _skin.DrawShadowedLabel(new Rect(card.x + 10, card.y + 72, cardW - 20, 28), vm.BoonTitles[i], _skin.SubtitleStyle, acc);
+                _skin.DrawShadowedLabel(new Rect(card.x + 14, card.y + 106, cardW - 28, 86), vm.BoonDescriptions[i], _skin.LabelWrappedStyle, Color.white);
+
+                if (GUI.Button(new Rect(card.x + 18, card.yMax - 48, cardW - 36, 36), "CHỌN PHƯỚC LÀNH", _skin.PrimaryButtonStyle))
+                {
+                    vm.OnSelectBoon?.Invoke(i);
+                }
+            }
+        }
+
+        private void DrawStatusEffectBadges(float startX, float y, IReadOnlyList<StatusEffect> effects)
+        {
+            if (effects == null || effects.Count == 0)
+            {
+                return;
+            }
+
+            float x = startX;
+            for (int i = 0; i < effects.Count && i < 4; i++)
+            {
+                StatusEffect eff = effects[i];
+                if (eff == null || eff.IsExpired) continue;
+
+                Color badgeCol = ResolveStatusColor(eff.EffectType);
+                Rect pill = new Rect(x, y, 92, 22);
+                GUI.Box(pill, string.Empty, _skin.InsetStyle);
+                _skin.DrawBorderRect(pill, badgeCol, 1.5f);
+                _skin.DrawShadowedLabel(pill, $"{eff.EffectType.ToString().ToUpperInvariant()} {eff.RemainingDuration:F1}s", _skin.SmallCenteredStyle, badgeCol);
+                x += 98;
+            }
+        }
+
+        private void DrawCenterBanner(string title, string subtitle, float timer)
+        {
+            float alpha = Mathf.Clamp01(timer * 1.4f);
+            float w = Mathf.Min(580.0f, Screen.width - 40.0f);
+            Rect r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.22f, w, 80.0f);
+            Color prev = GUI.color;
+            GUI.color = new Color(1.0f, 1.0f, 1.0f, alpha);
+            GUI.Box(r, string.Empty, _skin.PanelStyle);
+            _skin.DrawShadowedLabel(new Rect(r.x, r.y + 10, r.width, 34), title, _skin.HeaderStyle, PixelUiSkin.ColorGoldAccent);
+            _skin.DrawShadowedLabel(new Rect(r.x, r.y + 46, r.width, 24), subtitle ?? string.Empty, _skin.SubtitleStyle, Color.white);
+            GUI.color = prev;
+        }
+
+        private void DrawReactionBanner(string title, string subtitle, Color color, float topY)
+        {
+            float w = Mathf.Min(430.0f, Screen.width - 60.0f);
+            Rect r = new Rect((Screen.width - w) * 0.5f, topY, w, 54.0f);
+            GUI.Box(r, string.Empty, _skin.HudCardStyle);
+            _skin.DrawBorderRect(r, color, 1.5f);
+            _skin.DrawShadowedLabel(new Rect(r.x, r.y + 4, r.width, 26), title, _skin.SubtitleStyle, color);
+            _skin.DrawShadowedLabel(new Rect(r.x + 10, r.y + 28, r.width - 20, 20), subtitle, _skin.SmallCenteredStyle, Color.white);
+        }
+
+        private void DrawLowHpVignette(float alpha)
+        {
+            Color prev = GUI.color;
+            GUI.color = new Color(0.85f, 0.08f, 0.12f, alpha);
+            const float t = 18.0f;
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, t), _skin.PixelTex);
+            GUI.DrawTexture(new Rect(0, Screen.height - t, Screen.width, t), _skin.PixelTex);
+            GUI.DrawTexture(new Rect(0, t, t, Screen.height - (t * 2)), _skin.PixelTex);
+            GUI.DrawTexture(new Rect(Screen.width - t, t, t, Screen.height - (t * 2)), _skin.PixelTex);
+            GUI.color = prev;
+        }
+
         private void DrawToast(string message)
         {
             float w = Mathf.Min(540.0f, Screen.width - 40.0f);
-            Rect r = new Rect((Screen.width - w) * 0.5f, Screen.height - 96.0f, w, 34.0f);
-            GUI.Box(r, message, _toastStyle);
-        }
-
-        private void DrawBar(Rect rect, float ratio, Texture2D fillTex, string text)
-        {
-            float clamped = Mathf.Clamp01(ratio);
-            GUI.DrawTexture(rect, _barBgTex);
-            if (clamped > 0.0f)
-            {
-                GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width * clamped, rect.height), fillTex);
-            }
-
-            var centered = new GUIStyle(_labelStyle) { alignment = TextAnchor.MiddleCenter };
-            GUI.Label(rect, text, centered);
-        }
-
-        private void DrawMenuBackground(float dimAlpha)
-        {
-            DrawScreenBackground(_mainMenuBg, dimAlpha);
+            Rect r = new Rect((Screen.width - w) * 0.5f, Screen.height - 122.0f, w, 34.0f);
+            GUI.Box(r, message, _skin.ToastStyle);
         }
 
         private void DrawScreenBackground(Texture2D bgTex, float dimAlpha)
@@ -548,6 +1294,14 @@ namespace Game.Presentation.UnityBridge
             }
 
             DrawBackdrop(dimAlpha);
+        }
+
+        private void DrawBackdrop(float alpha)
+        {
+            Color prev = GUI.color;
+            GUI.color = new Color(0.02f, 0.03f, 0.07f, alpha);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), _skin.PixelTex);
+            GUI.color = prev;
         }
 
         private Texture2D ResolveIconByKind(string kind)
@@ -570,12 +1324,16 @@ namespace Game.Presentation.UnityBridge
             return _iconSword;
         }
 
-        private void DrawBackdrop(float alpha)
+        private static Color ResolveStatusColor(StatusEffectType type)
         {
-            Color prev = GUI.color;
-            GUI.color = new Color(0.03f, 0.04f, 0.08f, alpha);
-            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), _backdropTex);
-            GUI.color = prev;
+            switch (type)
+            {
+                case StatusEffectType.Burn: return new Color(1.0f, 0.45f, 0.18f, 1.0f);
+                case StatusEffectType.Poison: return new Color(0.45f, 0.92f, 0.35f, 1.0f);
+                case StatusEffectType.Freeze: return new Color(0.45f, 0.90f, 1.0f, 1.0f);
+                case StatusEffectType.Regen: return new Color(0.55f, 1.0f, 0.65f, 1.0f);
+                default: return Color.white;
+            }
         }
 
         private static Rect CenteredRect(float width, float height)
@@ -585,9 +1343,10 @@ namespace Game.Presentation.UnityBridge
             return new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
         }
 
-        private void EnsureStyles()
+        private void EnsureReady()
         {
-            if (_stylesReady)
+            _skin.EnsureReady();
+            if (_assetsLoaded)
             {
                 return;
             }
@@ -595,78 +1354,22 @@ namespace Game.Presentation.UnityBridge
             _mainMenuBg = Resources.Load<Texture2D>("Art/UI/main_menu_bg");
             _victoryBg = Resources.Load<Texture2D>("Art/UI/victory_bg");
             _gameOverBg = Resources.Load<Texture2D>("Art/UI/gameover_bg");
+            _heroIdleSheet = LoadCrispIcon("Art/Heroes/knight/knight_down_idle");
+            _heroDashSheet = LoadCrispIcon("Art/Heroes/knight/knight_down_dash");
+            _heroGuardSheet = LoadCrispIcon("Art/Heroes/knight/knight_down_guard");
+            _merchantIdleSheet = LoadCrispIcon("Art/NPC/merchant/merchant_down_idle");
             _iconGold = LoadCrispIcon("Art/Loot/loot_gold_pile");
             _iconHealthPotion = LoadCrispIcon("Art/Loot/loot_health_potion");
             _iconManaPotion = LoadCrispIcon("Art/Loot/loot_mana_potion");
             _iconScroll = LoadCrispIcon("Art/Loot/loot_enchant_scroll");
             _iconSword = LoadCrispIcon("Art/Loot/loot_crystal_sword");
             _iconShield = LoadCrispIcon("Art/Loot/loot_crystal_shield");
-
-            _panelBgTex = MakeSolidTexture(new Color(0.09f, 0.11f, 0.17f, 0.94f));
-            _backdropTex = MakeSolidTexture(Color.white);
-            _hpFillTex = MakeSolidTexture(new Color(0.80f, 0.18f, 0.22f, 1.0f));
-            _mpFillTex = MakeSolidTexture(new Color(0.18f, 0.45f, 0.85f, 1.0f));
-            _bossFillTex = MakeSolidTexture(new Color(0.68f, 0.14f, 0.62f, 1.0f));
-            _barBgTex = MakeSolidTexture(new Color(0.16f, 0.17f, 0.22f, 1.0f));
-            _buttonBgTex = MakeSolidTexture(new Color(0.18f, 0.23f, 0.34f, 1.0f));
-            _buttonHoverTex = MakeSolidTexture(new Color(0.28f, 0.36f, 0.52f, 1.0f));
-
-            _panelStyle = new GUIStyle(GUI.skin.box);
-            _panelStyle.normal.background = _panelBgTex;
-
-            _hudBoxStyle = new GUIStyle(GUI.skin.box);
-            _hudBoxStyle.normal.background = MakeSolidTexture(new Color(0.06f, 0.08f, 0.13f, 0.86f));
-
-            _titleStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = 30,
-                fontStyle = FontStyle.Bold
-            };
-            _titleStyle.normal.textColor = new Color(0.55f, 0.88f, 1.0f, 1.0f);
-
-            _subtitleStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = 18
-            };
-            _subtitleStyle.normal.textColor = new Color(0.96f, 0.88f, 0.55f, 1.0f);
-
-            _labelStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                fontSize = 17
-            };
-            _labelStyle.normal.textColor = new Color(0.93f, 0.94f, 0.96f, 1.0f);
-
-            _buttonStyle = new GUIStyle(GUI.skin.button)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = 18
-            };
-            _buttonStyle.normal.background = _buttonBgTex;
-            _buttonStyle.hover.background = _buttonHoverTex;
-            _buttonStyle.normal.textColor = Color.white;
-            _buttonStyle.hover.textColor = new Color(1.0f, 0.96f, 0.72f, 1.0f);
-
-            _toastStyle = new GUIStyle(GUI.skin.box)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = 18
-            };
-            _toastStyle.normal.background = MakeSolidTexture(new Color(0.10f, 0.30f, 0.24f, 0.94f));
-            _toastStyle.normal.textColor = new Color(0.95f, 1.0f, 0.92f, 1.0f);
-
-            if (_font != null)
-            {
-                _titleStyle.font = _font;
-                _subtitleStyle.font = _font;
-                _labelStyle.font = _font;
-                _buttonStyle.font = _font;
-                _toastStyle.font = _font;
-            }
-
-            _stylesReady = true;
+            _iconBoonCrystal = LoadCrispIcon("Art/UI/ui_boon_crystal");
+            _iconFireball = LoadCrispIcon("Art/Vfx/fx_fireball");
+            _iconFrostLance = LoadCrispIcon("Art/Vfx/fx_frost_lance");
+            _iconLightningOrb = LoadCrispIcon("Art/Vfx/fx_lightning_orb");
+            _iconPoisonBolt = LoadCrispIcon("Art/Vfx/fx_poison_bolt");
+            _assetsLoaded = true;
         }
 
         private static Texture2D LoadCrispIcon(string resourcePath)
@@ -677,14 +1380,6 @@ namespace Game.Presentation.UnityBridge
                 tex.filterMode = FilterMode.Point;
             }
 
-            return tex;
-        }
-
-        private static Texture2D MakeSolidTexture(Color color)
-        {
-            var tex = new Texture2D(1, 1);
-            tex.SetPixel(0, 0, color);
-            tex.Apply();
             return tex;
         }
     }

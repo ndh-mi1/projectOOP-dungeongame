@@ -1,9 +1,9 @@
 # ẢNH CHỤP NGỮ CẢNH DỰ ÁN (PROJECT CONTEXT SNAPSHOT)
-<!-- Cập nhật lần cuối: 2026-12-07 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
+<!-- Cập nhật lần cuối: 2026-12-08 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P5 (Testing, QA & Packaging — **100% Hợp Nhất Toàn Hệ Thống TV1 + TV2: 5/5 GoF, 6/6 Thuật Toán, 10-PCU JSON, Save/Load, Shop, `ScreenManager` 9 màn hình, `TilemapView`, `AudioManager`, `GameBootstrap` (`Combat`+`World`), Assets 4-dir Full-Action, `README.md` & `CREDITS.md`**) | **Trạng thái:** in_progress (**`237/237` test cases NUnit PASS**: `214` Core + `23` Presentation gồm PR #12 Regression & Disk Storage Tests; Unity 6 C# Compile `0 Errors / 0 Warnings`; `check-core-purity` `0/80`, `check-code-smells` `0/101`, `74+` commits / 15 ngày).
-- **Mốc kiểm tra:** Đã merge sạch PR #12 (`54177d4`) vào `feat/tv1-unity-full-ui-loop` (`0` xung đột), sẵn sàng PR #13 → `main` & `dev`, Playtest & Build Clean-room `.exe x64` (W5.8).
+- **Phase hiện tại:** P5 (Testing, QA, Game Feel Polish & Packaging — **100% Hợp Nhất TV1+TV2 + Đợt Polish Game Feel, UI/UX 9-Slice, MAP Redesign, Luật mở cổng diệt hết quái, Boss 1.85×, Attack/Dash Cooldown, Gộp đồ `×N`, Hướng dẫn 3 tab**) | **Trạng thái:** in_progress (**`237/237` test cases NUnit PASS**: `214` Core + `23` Presentation; Unity 6 C# Compile `0 Errors / 0 Warnings`; `check-core-purity` `0/80`; `check-code-smells` `0/104`; `0` tệp `src/Game.Core/` bị sửa trên nhánh polish).
+- **Mốc kiểm tra:** Đang ở nhánh `feat/tv1-polish-game-feel` (chưa commit, chờ TV1 playtest trực tiếp trong Unity Editor và đóng gói lại Windows x64 `.exe`).
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)
@@ -39,5 +39,5 @@
 - **R3 (Kỷ luật Git Blame):** Phải phân bố commit ngay từ Tuần 1, không dồn việc vào cuối kỳ.
 
 ## 6. VIỆC DANG DỞ (NEXT ACTIONS)
-- Toàn bộ mã nguồn Core + Infrastructure + Presentation + Unity 6 Bridge + Assets 4-dir Full-Action + `README.md` + `CREDITS.md` đã hoàn thiện và xanh 100% (`227/227` PASS, `0` lỗi compile/purity/smells).
-- 4 đầu mục cuối cùng để chạm trần **10.0 / 10.0** & mở cả 2 cổng ($G_{Product}$ + $G_{Epistemic}$): (1) Commit & merge PR #12 vào `main`; (2) Refresh license Unity Hub, Playtest & Build Windows Standalone `.exe x64` Clean-room ≤ 3 phút (W5.8); (3) Quay Video Demo 3–5 phút & hoàn thiện Báo cáo PDF 6 chương (W5.9–W5.10); (4) Diễn tập bảo vệ `/grill-me` (W5.11).
+- Nhánh `feat/tv1-polish-game-feel` đã hoàn thiện toàn bộ nâng cấp Presentation (UI/UX 9-slice, MAP AO + Wang nước 16 ô + quầng sáng pixel, khóa cổng diệt hết quái, Boss 1.85×, Attack/Dash Cooldown, gộp đồ túi `×N`, Hướng dẫn chơi 3 tab) với `0` sửa đổi `src/Game.Core/`.
+- 4 đầu mục tiếp theo: (1) TV1 playtest thực tế trong Unity Editor & tự commit/merge `feat/tv1-polish-game-feel` → `main`; (2) Build lại bản Windows Standalone `.exe x64` Clean-room ≤ 3 phút (W5.8); (3) Quay Video Demo 3–5 phút & hoàn thiện Báo cáo PDF 6 chương (W5.9–W5.10); (4) Diễn tập vấn đáp `/grill-me` (W5.11).
