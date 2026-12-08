@@ -1,5 +1,5 @@
 # Crystal Depths – Hầm Ngục Pha Lê (Roguelike Dungeon 2D)
-<!-- Cập nhật: 2026-11-19 | Đơn vị: SAMI – ĐHBK Hà Nội -->
+<!-- Cập nhật: 2026-12-08 | Đơn vị: SAMI – ĐHBK Hà Nội -->
 
 [![Course](https://img.shields.io/badge/Course-MI4090%20(K69)-blue.svg)](https://sami.hust.edu.vn/)
 [![University](https://img.shields.io/badge/University-HUST-red.svg)](https://hust.edu.vn/)
@@ -18,7 +18,7 @@
 | STT | Họ và Tên | Mã Số Sinh Viên (MSSV) | Vai Trò & Phân Hệ Sở Hữu | GitHub / Email |
 |:---:|---|:---:|---|---|
 | 1 | **Nguyễn Đình Huy** | **202418918** | **Lead Combat & Engine Core**<br>• Thực thể & Chiến đấu (Entities, Combat)<br>• 7 Kiểu AI Quái vật (Strategy Pattern)<br>• Va chạm Swept AABB 60Hz & Spatial Hash<br>• Vòng lặp Fixed Timestep & Animation Adapter | [@ndh-mi1](https://github.com/ndh-mi1)<br>`dinggwee03@gmail.com` |
-| 2 | **Nguyễn Công Huy** | **202418914** | **Lead World, Meta & Storage**<br>• Sinh tầng hầm ngẫu nhiên (BSP + MST)<br>• Ghép ngói tự động Blob47 Autotiler<br>• Kho đồ & Trang bị (Decorator Pattern)<br>• Lưu trữ JSON an toàn & UI ScreenManager | `huy.nc2418914@sis.hust.edu.vn` |
+| 2 | **Nguyễn Công Huy** | **202418914** | **Lead World, Meta & Storage**<br>• Sinh tầng hầm ngẫu nhiên (BSP + MST), `HazardPlacer` & 3 chế độ (`FloorProgressionService`)<br>• Ghép ngói tự động `Blob47Autotiler` & `TilemapView`<br>• Kho đồ, Trang bị (`WeaponDecorator`), `LootFactory` + `LootRoller` (Pity), `Wallet` & `ShopSystem`<br>• Lưu trữ JSON an toàn (`SaveManager`, `HighScoreTracker`, `GameConfig`), `AudioManager` & `ScreenManager` (9 màn) | [@tomhay123](https://github.com/tomhay123)<br>`huy.nc2418914@sis.hust.edu.vn` |
 
 ---
 
@@ -42,7 +42,7 @@
    - Hai phân hệ của Đình Huy và Công Huy giao tiếp độc quyền thông qua 2 hợp đồng trừu tượng thuần C# tại `src/Game.Core/Contracts/`:
      - `ITileQuery`: Cung cấp hàm truy vấn ô tường cản mà không lộ mảng dữ liệu nội bộ.
      - `IGameEventBus`: Hệ thống Publish-Subscribe phát sự kiện (quái chết, nhặt đồ, đổi máu) không ghép cứng.
-   - Điểm gắn kết duy nhất (Composition Root): `GameBootstrap.cs` được thiết kế dưới dạng `partial class`.
+   - Điểm gắn kết duy nhất (Composition Root): `partial class GameBootstrap` tách thành `GameBootstrap.Combat.cs` (TV1) và `GameBootstrap.World.cs` (TV2).
 3. **Mẫu Thiết Kế GoF Thực Chất:**
    - **Strategy:** `IEnemyAI` (7 thuật toán quái) và `IAttackPattern` (vũ khí).
    - **State:** `ActorState` (Idle, Walk, Attack, Stunned) bảo vệ trạng thái hoạt ảnh.
@@ -72,12 +72,14 @@ projectOOP-dungeongame/
 │   ├── ref/                      # Hướng dẫn kỹ thuật và cẩm nang phối hợp asset
 │   ├── report/                   # Khung mẫu soạn thảo Báo cáo BTL 6 chương
 │   └── understanding/            # Sổ theo dõi năng lực hiểu bài (TV1 & TV2 ledgers)
-├── src/                          # Mã nguồn trò chơi (Triển khai trong Phase P0-P4)
-│   ├── Game.Core/                # Nghiệp vụ thuần C# (0 using UnityEngine)
-│   ├── Game.Presentation/        # Adapter mỏng MonoBehaviour, TilemapView, HUD UI
-│   └── Game.Infrastructure/      # Đọc ghi file JSON, Audio, PlayerPrefs
-├── tests/                        # Suite kiểm thử tự động NUnit EditMode
-│   └── Game.Core.Tests/          # 34 automated tests (24 Unit Tests + 10 Integration Tests)
+├── StreamingAssets/Data/         # Dữ liệu ngoài JSON (levels.json 10 PCU, balancing.json)
+├── src/                          # Mã nguồn trò chơi (Kiến trúc 3 tầng sạch)
+│   ├── Game.Core/                # Nghiệp vụ thuần C# (0 using UnityEngine, 82 tệp)
+│   ├── Game.Presentation/        # Adapter mỏng, TilemapView, AudioManager, ScreenManager, UnityBridge
+│   └── Game.Infrastructure/      # Đọc ghi file JSON nguyên tử (FileSaveStorage, JsonSaveSerializer)
+├── tests/                        # Suite kiểm thử tự động NUnit EditMode (243/243 PASS)
+│   ├── Game.Core.Tests/          # Unit Tests, Integration Tests, Regression Tests & TV1/TV2 Test Doubles
+│   └── Game.Presentation.Tests/  # ScreenManager, TilemapView, AudioManager, FileSaveStorage & Bootstrap Tests
 ├── tools/                        # Bộ script PowerShell kiểm toán tự động
 │   ├── check-core-purity.ps1     # Quét using cấm trong Core
 │   ├── check-code-smells.ps1     # Quét Anti-patterns, catch rỗng, field public
