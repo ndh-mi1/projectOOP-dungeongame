@@ -77,7 +77,7 @@ namespace Game.Presentation.UnityBridge
     {
         private static readonly string[] Directions = { "down", "side", "up" };
         private static readonly string[] EnemyActions = { "idle", "walk", "attack", "hurt", "death" };
-        private static readonly string[] HeroActions = { "idle", "walk", "attack", "dash", "hurt", "death" };
+        private static readonly string[] HeroActions = { "idle", "walk", "attack", "dash", "cast", "interact", "guard", "hurt", "death" };
 
         private readonly Dictionary<string, ActorDirectionalClips> _bank =
             new Dictionary<string, ActorDirectionalClips>(StringComparer.OrdinalIgnoreCase);
