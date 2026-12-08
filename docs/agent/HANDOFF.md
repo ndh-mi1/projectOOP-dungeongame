@@ -69,3 +69,18 @@ Tài liệu này ghi lại các thông báo chuyển giao, thay đổi hợp đ�
 - **Gửi tới:** Nguyễn Công Huy (TV2)
 - **Nội dung:** Mình đã merge `origin/main` (`93c4b84`) vào `feat/tv1-p5-qa-unity-bridge` với **`0` xung đột** và thêm [FullRunEventPipelineIntegrationTests.cs](file:///d:/project/projectOOPnew/tests/Game.Core.Tests/Integration/FullRunEventPipelineIntegrationTests.cs) kiểm chứng cả 3 cầu nối Observer TV1↔TV2 (`EnemyKilledEvent` → `LootDirector`, `RunEndedEvent` → `HighScoreRunListener`, `ReactionTriggeredEvent.Solidify` → `FloorReactionListener`). Toàn bộ **`220/220` NUnit PASS**, Core Purity **`0/80`**, Code Smells **`0/93`**. Bước kế tiếp chỉ còn mở/merge PR #9, ghép UI `ScreenManager` + đóng gói Clean-room `.exe x64` và viết Báo cáo PDF cuối kỳ!
 - **Hạn cần khớp:** Phase P5–P6.
+
+### [2026-12-05][Đình Huy] Nối trọn bộ `ScreenManager` (PR #10), Shop, Inventory, Loot, Boss & Save/Load lên Giao diện Unity 6
+- **Gửi tới:** Nguyễn Công Huy (TV2)
+- **Nội dung:** Mình đã đồng bộ PR #10 (`8188a08`) và không sửa bất kỳ file sở hữu nào của bạn. Đã tạo [DungeonUiOverlay.cs](file:///d:/project/projectOOPnew/src/Game.Presentation/UnityBridge/DungeonUiOverlay.cs) và nâng cấp [DungeonRunController.cs](file:///d:/project/projectOOPnew/src/Game.Presentation/UnityBridge/DungeonRunController.cs) để nối toàn bộ 9 màn hình `ScreenManager`, `ContentCatalogLoader` (`Assets/StreamingAssets/Data/`), `LootDirector`, `Inventory`, `ShopSystem`, `WeaponAttackExecutor`, `BossEnemy` 3 pha, `SaveManager` và `HighScoreTracker` thành bản chơi thật trong Unity 6 (`0 Errors / 0 Warnings`, **`224/224` NUnit PASS**, Purity `0/80`, Smells `0/97`). Bước tiếp theo chỉ còn mở Unity Editor playtest thực tế, xuất bản Clean-room `.exe x64` và viết báo cáo PDF!
+- **Hạn cần khớp:** Phase P5.
+
+### [2026-12-06][Đình Huy] Hợp nhất sạch PR #11 (`TilemapView`, `AudioManager`, `GameBootstrap.World`), hoàn thiện Assets 4-dir & `CREDITS.md`
+- **Gửi tới:** Nguyễn Công Huy (TV2)
+- **Nội dung:** Mình đã merge sạch PR #11 (`89e0660`) vào `feat/tv1-unity-full-ui-loop` với `0` xung đột; cả 2 mảnh `partial class GameBootstrap` (`Combat` + `World`) khớp hoàn hảo, đạt **`227/227` NUnit PASS**, Unity 6 Compile `0 Errors/0 Warnings`, Purity `0/80`, Smells `0/101`, `70` commits. Đã hoàn thiện thêm trọn bộ sprite 4 hướng × full-action (`18` Hero + `120` Enemy/Boss + Merchant 4 hướng animated + 6 Loot + 2 VFX + 3 UI BGs), `DirectionalSpriteBank.cs`, `CREDITS.md` và cập nhật `README.md`. Còn lại cùng nhau xuất bản Clean-room `.exe x64`, quay Video Demo 3–5p, soạn Báo cáo PDF 6 chương và diễn tập `/grill-me`!
+- **Hạn cần khớp:** Phase P5 (Hoàn tất đóng gói & Bảo vệ).
+
+### [2026-12-07][Đình Huy] Xác nhận hợp nhất sạch PR #12 (`237/237` PASS) & sẵn sàng PR #13 lên `main`
+- **Gửi tới:** Nguyễn Công Huy (TV2)
+- **Nội dung:** Mình đã merge sạch PR #12 (`54177d4` — `Tv1TestDoubles`, 6 TV2 regression tests, `FileSaveStorageIntegrationTests`) vào `feat/tv1-unity-full-ui-loop` với `0` xung đột. Toàn bộ **`237/237` NUnit PASS** (`214` Core + `23` Presentation), Unity 6 Compile `0 Errors/0 Warnings`, Purity `0/80`, Smells `0/101`. Mình sẽ gộp nhánh `feat/tv1-unity-full-ui-loop` (PR #13) lên `main` để khóa 100% mã nguồn trước khi đóng gói Clean-room `.exe x64`!
+- **Hạn cần khớp:** Phase P5.
