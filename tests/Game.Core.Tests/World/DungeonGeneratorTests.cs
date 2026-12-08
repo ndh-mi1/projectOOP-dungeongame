@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Game.Core.Combat;
+using Game.Core.Entities;
 using Game.Core.ValueObjects;
 using Game.Core.World;
 using NUnit.Framework;
@@ -12,63 +14,56 @@ namespace Game.Core.Tests.World
         private const int TestSeed = 42;
 
         [Test]
-        public void BspNode_Split_CreatesLeafChildrenWithValidDimensions()
+        public void Generate_ProducesUniformSquareRoomsWithStartAndBossRoom()
         {
             // Arrange
-            var root = new BspNode(0, 0, 50, 50);
-            var random = new Random(TestSeed);
+            var generator = new DungeonGenerator(new Random(TestSeed));
 
             // Act
-            root.Split(random, 0, 3);
+            Floor floor = generator.Generate(1, 50, 50, maxBspDepth: 4);
 
-            // Assert
-            Assert.IsFalse(root.IsLeaf);
-            Assert.IsNotNull(root.Left);
-            Assert.IsNotNull(root.Right);
+            // Assert: 3x3 = 9 rooms, all identical squares
+            Assert.AreEqual(9, floor.Rooms.Count);
+            int expectedSize = floor.Rooms[0].Width;
+            Assert.GreaterOrEqual(expectedSize, 5);
 
-            var leaves = new List<BspNode>();
-            CollectLeaves(root, leaves);
-            Assert.GreaterOrEqual(leaves.Count, 2);
-
-            foreach (BspNode leaf in leaves)
+            bool hasBossRoom = false;
+            foreach (RoomNode room in floor.Rooms)
             {
-                Assert.GreaterOrEqual(leaf.Width, 3, "Leaf width must be >= 3");
-                Assert.GreaterOrEqual(leaf.Height, 3, "Leaf height must be >= 3");
+                Assert.AreEqual(expectedSize, room.Width, "Every room must share identical square width.");
+                Assert.AreEqual(expectedSize, room.Height, "Every room must be a square (Width == Height).");
+                if (room.Type == RoomType.Boss) hasBossRoom = true;
             }
+
+            Assert.AreEqual(RoomType.Start, floor.Rooms[0].Type);
+            Assert.AreEqual(RoomState.Cleared, floor.Rooms[0].State);
+            Assert.IsTrue(hasBossRoom, "Farthest room must be marked as RoomType.Boss.");
         }
 
         [Test]
-        public void BspNode_SmallNode_DoesNotSplit()
-        {
-            // Arrange: node too small to split (< MinLeafSize * 2 = 14)
-            var node = new BspNode(0, 0, 10, 10);
-            var random = new Random(TestSeed);
-
-            // Act
-            node.Split(random, 0, 5);
-
-            // Assert
-            Assert.IsTrue(node.IsLeaf);
-        }
-
-        [Test]
-        public void BspNode_CreateRoom_ReturnsRoomWithinBounds()
+        public void Generate_PlacesWalkableDoorsAtCorridorEntrances()
         {
             // Arrange
-            var leaf = new BspNode(5, 5, 15, 15);
-            var random = new Random(TestSeed);
+            var generator = new DungeonGenerator(new Random(TestSeed));
 
             // Act
-            RoomNode room = leaf.CreateRoom(random, 0);
+            Floor floor = generator.Generate(1, 48, 48, maxBspDepth: 3);
 
-            // Assert
-            Assert.IsNotNull(room);
-            Assert.GreaterOrEqual(room.X, leaf.X);
-            Assert.GreaterOrEqual(room.Y, leaf.Y);
-            Assert.LessOrEqual(room.X + room.Width, leaf.X + leaf.Width);
-            Assert.LessOrEqual(room.Y + room.Height, leaf.Y + leaf.Height);
-            Assert.GreaterOrEqual(room.Width, 3);
-            Assert.GreaterOrEqual(room.Height, 3);
+            // Assert: at least one Door tile exists and is walkable
+            int doorCount = 0;
+            for (int x = 0; x < floor.Width; x++)
+            {
+                for (int y = 0; y < floor.Height; y++)
+                {
+                    if (floor.GetTile(x, y).Type == TileType.Door)
+                    {
+                        doorCount++;
+                        Assert.IsTrue(floor.IsWalkable(x, y));
+                    }
+                }
+            }
+
+            Assert.GreaterOrEqual(doorCount, 6, "Rooms must be joined by 3-tile wide doors.");
         }
 
         [Test]
@@ -81,7 +76,7 @@ namespace Game.Core.Tests.World
             Floor floor = generator.Generate(1, 60, 60, maxBspDepth: 4);
 
             // Assert
-            Assert.GreaterOrEqual(floor.Rooms.Count, 2);
+            Assert.GreaterOrEqual(floor.Rooms.Count, 4);
             Assert.IsTrue(floor.IsWalkable(floor.StartPosition.X, floor.StartPosition.Y),
                 "Start position must be walkable.");
             Assert.IsTrue(floor.IsWalkable(floor.ExitPosition.X, floor.ExitPosition.Y),
@@ -157,12 +152,26 @@ namespace Game.Core.Tests.World
             }
         }
 
-        private void CollectLeaves(BspNode node, List<BspNode> leaves)
+        [Test]
+        public void TileKind_ElementalObstacles_ApplyDamageAndTV1StatusEffects()
         {
-            if (node == null) return;
-            if (node.IsLeaf) { leaves.Add(node); return; }
-            CollectLeaves(node.Left, leaves);
-            CollectLeaves(node.Right, leaves);
+            // Arrange
+            var player = new RoguePlayer("Huy", 0f, 0f, maxHealth: 100, baseSpeed: 5f, maxMana: 50);
+            var effects = new StatusEffectManager(player);
+
+            // Act: step on Fire, Poison, Ice, Trap
+            TileKind.Fire.OnStep(player, effects);
+            TileKind.Poison.OnStep(player, effects);
+            TileKind.Ice.OnStep(player, effects);
+            TileKind.Trap.OnStep(player, effects);
+
+            // Assert: 8 (Fire) + 6 (Poison) + 4 (Ice) + 10 (Trap) = 28 damage, all 3 status effects applied
+            Assert.AreEqual(72, player.CurrentHealth);
+            Assert.IsTrue(effects.HasEffect(StatusEffectType.Burn));
+            Assert.IsTrue(effects.HasEffect(StatusEffectType.Poison));
+            Assert.IsTrue(effects.HasEffect(StatusEffectType.Freeze));
+            Assert.IsFalse(TileKind.LockedDoor.IsWalkable);
+            Assert.IsTrue(TileKind.LockedDoor.IsOpaque);
         }
     }
 
@@ -172,49 +181,41 @@ namespace Game.Core.Tests.World
         [Test]
         public void ComputeBitmask_IsolatedFloorTile_SurroundedByWalls_ReturnsFullMask()
         {
-            // Arrange: 5x5 floor, single floor tile at (2,2), rest are walls
+            // Arrange
             var floor = new Floor(1, 5, 5);
             floor.SetTile(2, 2, TileKind.Floor);
 
             // Act
-            int mask = Blob47Autotiler.ComputeBitmask(floor, 2, 2, TileType.Wall);
-
-            // Assert: not a wall itself, so bitmask for wall matching at (2,2) = 0
-            // But checking wall bitmask for a wall neighbor:
             int wallMask = Blob47Autotiler.ComputeBitmask(floor, 1, 2, TileType.Wall);
 
-            // Wall at (1,2) has walls at N(1,3), S(1,1), W(0,2) and floor at E(2,2)
-            // N=wall=match, S=wall=match, W=wall=match, E=floor=no match
-            // Expected cardinals: N+S+W = 1+4+8 = 13
+            // Assert: N+S+W = 1+4+8 = 13
             Assert.AreEqual(1 | 4 | 8, wallMask & 0x0F, "Cardinal bits should be N+S+W");
         }
 
         [Test]
         public void ComputeBitmask_OutOfBoundsNeighbors_TreatedAsMatchType()
         {
-            // Arrange: 5x5 all walls, check corner at (0,0)
+            // Arrange
             var floor = new Floor(1, 5, 5);
-            // All tiles are Wall by default after construction
 
-            // Act: wall at corner (0,0), neighbors out of bounds default to Wall (match)
+            // Act
             int mask = Blob47Autotiler.ComputeBitmask(floor, 0, 0, TileType.Wall);
 
-            // Assert: all 8 neighbors match (3 out-of-bounds + 5 actual walls)
+            // Assert
             Assert.AreEqual(255, mask, "Corner wall with all neighbors matching should have full bitmask.");
         }
 
         [Test]
         public void ComputeBitmask_DiagonalBit_OnlySetWhenBothAdjacentCardinalsMatch()
         {
-            // Arrange: custom layout where NE diagonal exists but N is not wall
+            // Arrange
             var floor = new Floor(1, 5, 5);
-            // Set up: (2,2)=Wall, (3,2)=Wall(E), (2,3)=Floor(N), (3,3)=Wall(NE)
-            floor.SetTile(2, 3, TileKind.Floor); // N neighbor is floor
+            floor.SetTile(2, 3, TileKind.Floor);
 
             // Act
             int mask = Blob47Autotiler.ComputeBitmask(floor, 2, 2, TileType.Wall);
 
-            // Assert: NE bit (16) should NOT be set because N is not a wall
+            // Assert
             Assert.AreEqual(0, mask & 16, "NE diagonal bit must not be set when N cardinal is not matching.");
         }
 

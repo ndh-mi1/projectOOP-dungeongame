@@ -4,30 +4,42 @@ using Game.Core.ValueObjects;
 namespace Game.Core.World
 {
     /// <summary>
-    /// Summary report produced by <see cref="HazardPlacer"/> describing placed hazards and doors.
+    /// Summary report produced by <see cref="HazardPlacer"/> describing placed room obstacles and doors.
     /// </summary>
     public sealed class HazardPlacementReport
     {
         public int WaterCount { get; }
         public int LavaCount { get; }
         public int TrapCount { get; }
+        public int IceCount { get; }
+        public int PoisonCount { get; }
+        public int FireCount { get; }
         public int DoorCount { get; }
-        public int TotalHazards => WaterCount + LavaCount + TrapCount;
+        public int TotalHazards => WaterCount + LavaCount + TrapCount + IceCount + PoisonCount + FireCount;
 
-        public HazardPlacementReport(int waterCount, int lavaCount, int trapCount, int doorCount)
+        public HazardPlacementReport(
+            int waterCount,
+            int lavaCount,
+            int trapCount,
+            int doorCount,
+            int iceCount = 0,
+            int poisonCount = 0,
+            int fireCount = 0)
         {
             WaterCount = waterCount;
             LavaCount = lavaCount;
             TrapCount = trapCount;
             DoorCount = doorCount;
+            IceCount = iceCount;
+            PoisonCount = poisonCount;
+            FireCount = fireCount;
         }
     }
 
     /// <summary>
-    /// Populates a generated <see cref="Floor"/> with biome-themed hazards (Water, Lava, Spike Traps)
-    /// and doorway tiles at corridor-to-room entrances.
-    /// Enforces safety invariants: never places hazards on Start/Exit positions or within a 1-tile safe zone,
-    /// and preserves 100% walkability across all rooms.
+    /// Populates generated square rooms with elemental obstacles (Ice, Poison, Fire, Spike Traps, Water, Lava).
+    /// Enforces safety invariants: never places obstacles on Start/Exit positions, within 1 tile of room
+    /// entrances/doors, or inside the Start room.
     /// </summary>
     public sealed class HazardPlacer
     {
@@ -42,7 +54,7 @@ namespace Game.Core.World
         }
 
         /// <summary>
-        /// Places biome hazards inside non-Start rooms and doorway tiles at room entrances.
+        /// Places biome-themed obstacles (Ice, Poison, Fire, Trap, Water, Lava) inside non-Start rooms.
         /// </summary>
         public HazardPlacementReport Populate(Floor floor, string biome, float hazardDensity)
         {
@@ -60,17 +72,21 @@ namespace Game.Core.World
             int waterCount = 0;
             int lavaCount = 0;
             int trapCount = 0;
+            int iceCount = 0;
+            int poisonCount = 0;
+            int fireCount = 0;
 
             if (hazardDensity > 0.0f)
             {
                 for (int i = 0; i < floor.Rooms.Count; i++)
                 {
                     RoomNode room = floor.Rooms[i];
-                    if (room.Type == RoomType.Start || IsRoomContainingPosition(room, floor.StartPosition))
+                    if (room.Type == RoomType.Start || room.Contains(floor.StartPosition.X, floor.StartPosition.Y))
                     {
                         continue;
                     }
 
+                    // Leave a 1-tile walking ring around the room walls so players never spawn-trap at doors
                     for (int x = room.X + 1; x < room.X + room.Width - 1; x++)
                     {
                         for (int y = room.Y + 1; y < room.Y + room.Height - 1; y++)
@@ -93,16 +109,22 @@ namespace Game.Core.World
                             TileKind hazard = PickHazardForBiome(normalizedBiome);
                             floor.SetTile(x, y, hazard);
 
-                            if (hazard.Type == TileType.Water) waterCount++;
-                            else if (hazard.Type == TileType.Lava) lavaCount++;
-                            else if (hazard.Type == TileType.Trap) trapCount++;
+                            switch (hazard.Type)
+                            {
+                                case TileType.Water: waterCount++; break;
+                                case TileType.Lava: lavaCount++; break;
+                                case TileType.Trap: trapCount++; break;
+                                case TileType.Ice: iceCount++; break;
+                                case TileType.Poison: poisonCount++; break;
+                                case TileType.Fire: fireCount++; break;
+                            }
                         }
                     }
                 }
             }
 
-            int doorCount = PlaceRoomDoors(floor);
-            return new HazardPlacementReport(waterCount, lavaCount, trapCount, doorCount);
+            int doorCount = CountDoors(floor);
+            return new HazardPlacementReport(waterCount, lavaCount, trapCount, doorCount, iceCount, poisonCount, fireCount);
         }
 
         private TileKind PickHazardForBiome(string normalizedBiome)
@@ -111,92 +133,50 @@ namespace Game.Core.World
             switch (normalizedBiome)
             {
                 case "forge":
-                    return roll < 0.65 ? TileKind.Lava : TileKind.Trap;
+                    if (roll < 0.45) return TileKind.Lava;
+                    if (roll < 0.75) return TileKind.Fire;
+                    return TileKind.Trap;
                 case "cryo":
+                    if (roll < 0.50) return TileKind.Ice;
+                    if (roll < 0.80) return TileKind.Water;
+                    return TileKind.Trap;
+                case "fungal":
+                    if (roll < 0.55) return TileKind.Poison;
+                    if (roll < 0.80) return TileKind.Water;
+                    return TileKind.Trap;
                 case "storm":
-                    return roll < 0.70 ? TileKind.Water : TileKind.Trap;
+                    if (roll < 0.45) return TileKind.Water;
+                    if (roll < 0.75) return TileKind.Ice;
+                    return TileKind.Trap;
                 case "crystal":
-                    if (roll < 0.35) return TileKind.Lava;
-                    return roll < 0.70 ? TileKind.Water : TileKind.Trap;
-                default: // crypt, fungal
-                    return roll < 0.45 ? TileKind.Water : TileKind.Trap;
+                    if (roll < 0.25) return TileKind.Ice;
+                    if (roll < 0.50) return TileKind.Fire;
+                    if (roll < 0.75) return TileKind.Poison;
+                    return TileKind.Trap;
+                default: // crypt: mix of all 4 core obstacles (Ice, Poison, Fire, Trap)
+                    if (roll < 0.25) return TileKind.Fire;
+                    if (roll < 0.50) return TileKind.Poison;
+                    if (roll < 0.75) return TileKind.Ice;
+                    return TileKind.Trap;
             }
         }
 
-        private static int PlaceRoomDoors(Floor floor)
+        private static int CountDoors(Floor floor)
         {
-            int doors = 0;
-            for (int i = 0; i < floor.Rooms.Count; i++)
+            int count = 0;
+            for (int x = 0; x < floor.Width; x++)
             {
-                RoomNode room = floor.Rooms[i];
-                doors += ScanHorizontalEdge(floor, room, room.Y - 1, room.Y);
-                doors += ScanHorizontalEdge(floor, room, room.Y + room.Height, room.Y + room.Height - 1);
-                doors += ScanVerticalEdge(floor, room, room.X - 1, room.X);
-                doors += ScanVerticalEdge(floor, room, room.X + room.Width, room.X + room.Width - 1);
-            }
-
-            return doors;
-        }
-
-        private static int ScanHorizontalEdge(Floor floor, RoomNode room, int outsideY, int insideY)
-        {
-            int placed = 0;
-            for (int x = room.X; x < room.X + room.Width; x++)
-            {
-                if (IsCorridorDoorCandidate(floor, x, outsideY, x, insideY, horizontalCorridor: false))
+                for (int y = 0; y < floor.Height; y++)
                 {
-                    floor.SetTile(x, outsideY, TileKind.Door);
-                    placed++;
+                    TileType t = floor.GetTile(x, y).Type;
+                    if (t == TileType.Door || t == TileType.LockedDoor)
+                    {
+                        count++;
+                    }
                 }
             }
 
-            return placed;
-        }
-
-        private static int ScanVerticalEdge(Floor floor, RoomNode room, int outsideX, int insideX)
-        {
-            int placed = 0;
-            for (int y = room.Y; y < room.Y + room.Height; y++)
-            {
-                if (IsCorridorDoorCandidate(floor, outsideX, y, insideX, y, horizontalCorridor: true))
-                {
-                    floor.SetTile(outsideX, y, TileKind.Door);
-                    placed++;
-                }
-            }
-
-            return placed;
-        }
-
-        private static bool IsCorridorDoorCandidate(Floor floor, int x, int y, int roomX, int roomY, bool horizontalCorridor)
-        {
-            if (!floor.IsInBounds(x, y) || !floor.IsInBounds(roomX, roomY))
-            {
-                return false;
-            }
-
-            if (floor.GetTile(x, y).Type != TileType.Floor || floor.GetTile(roomX, roomY).Type != TileType.Floor)
-            {
-                return false;
-            }
-
-            if (floor.GetRoomAt(x, y) != null)
-            {
-                return false;
-            }
-
-            // Door must sit between two flanking walls perpendicular to the corridor direction
-            if (horizontalCorridor)
-            {
-                return floor.GetTile(x, y - 1).Type == TileType.Wall && floor.GetTile(x, y + 1).Type == TileType.Wall;
-            }
-
-            return floor.GetTile(x - 1, y).Type == TileType.Wall && floor.GetTile(x + 1, y).Type == TileType.Wall;
-        }
-
-        private static bool IsRoomContainingPosition(RoomNode room, GridPos pos)
-        {
-            return room.Contains(pos.X, pos.Y);
+            return count;
         }
 
         private static bool IsWithinSafeZone(int x, int y, GridPos anchor)

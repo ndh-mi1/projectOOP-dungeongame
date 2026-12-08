@@ -24,7 +24,7 @@ namespace Game.Core.Tests.World
             // Assert
             Assert.Greater(report.TotalHazards, 0);
             Assert.AreEqual(0, report.WaterCount, "Forge biome should not spawn water hazards.");
-            Assert.Greater(report.LavaCount, 0);
+            Assert.Greater(report.LavaCount + report.FireCount, 0);
 
             Assert.AreEqual(TileType.Floor, floor.GetTile(floor.StartPosition.X, floor.StartPosition.Y).Type);
             Assert.AreEqual(TileType.StairsDown, floor.GetTile(floor.ExitPosition.X, floor.ExitPosition.Y).Type);
@@ -52,7 +52,7 @@ namespace Game.Core.Tests.World
             HazardPlacementReport report = placer.Populate(floor, "Cryo", hazardDensity: 0.20f);
 
             // Assert
-            Assert.Greater(report.WaterCount, 0);
+            Assert.Greater(report.IceCount + report.WaterCount, 0);
             Assert.AreEqual(0, report.LavaCount);
         }
 
