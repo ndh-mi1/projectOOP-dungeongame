@@ -1,0 +1,53 @@
+@startuml FixedTick60Hz_Sequence
+title Sequence Diagram 1 (TV1): 1 FixedUpdate Tick (60Hz Headless Simulation Loop)
+
+participant "CombatSessionContext\n(Presentation)" as Ctx
+participant "FxPlayer" as Fx
+participant "GameLoop\n(Core.Loop)" as Loop
+participant "IInputProvider\n(DIP Contract)" as Input
+participant "RoguePlayer\n(Core.Entities)" as Player
+participant "CollisionDetector\n(Swept AABB)" as Phys
+participant "Floor : ITileQuery\n(TV2 World)" as Floor
+participant "Enemy + IEnemyAI\n(Strategy)" as Enemy
+participant "RuleEngine" as Rules
+participant "IGameEventBus\n(Observer)" as Bus
+
+Ctx -> Fx : Update(frameDeltaTime)
+alt FxPlayer.IsHitStopActive == false
+    Ctx -> Loop : Step(frameDeltaTime)
+    activate Loop
+    note over Loop : Guard: LifecycleState == Playing\nAccumulate dt (clamp <= 0.25s)
+
+    loop while accumulator >= 1/60s (FixedDeltaTime)
+        Loop -> Input : PollNextCommand()
+        Input --> Loop : IPlayerCommand (Move / Dash / Attack)
+
+        opt command != null
+            Loop -> Player : Execute(command)
+            Player -> Phys : ResolveTileMovement(pos, vel, dt, tileQuery)
+            Phys -> Floor : IsWalkable(x, y)
+            Floor --> Phys : bool (false for Wall / LockedDoor)
+            Phys --> Player : Safe resolved position
+        end
+
+        Loop -> Player : Update(FixedDeltaTime)
+
+        loop for each alive Enemy in _enemies
+            Loop -> Enemy : PerformAITurn(Player, Floor, FixedDeltaTime)
+            Enemy -> Floor : IsWalkable / IsOpaque (A* + Bresenham LOS)
+            Floor --> Enemy : tile state
+            Enemy -> Phys : ResolveTileMovement(...) [BUG-07 Swept AABB]
+            Enemy -> Enemy : Update(FixedDeltaTime)
+        end
+
+        Loop -> Rules : CheckVictory / CheckGameOver
+        opt Player.IsDead
+            Loop -> Bus : Publish(RunEndedEvent(IsVictory=false))
+        end
+    end
+    deactivate Loop
+end
+
+Ctx -> Ctx : PlayerView.SyncView() & HudView.SyncPlayer()
+
+@enduml
