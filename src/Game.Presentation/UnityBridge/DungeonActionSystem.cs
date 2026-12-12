@@ -355,7 +355,8 @@ namespace Game.Presentation.UnityBridge
             IReadOnlyList<Enemy> enemies,
             BossEnemy activeBoss,
             IReadOnlyList<GridPos> chests,
-            GridPos? merchantPos)
+            GridPos? merchantPos,
+            IReadOnlyList<GridPos> unclearedRooms = null)
         {
             if (_disposed || floor == null || player == null) return;
             EnsureStyles(null);
@@ -390,6 +391,17 @@ namespace Game.Presentation.UnityBridge
 
                     float py = oy + ((floor.Height - 1 - y) * cellPx);
                     GUI.DrawTexture(new Rect(ox + (x * cellPx), py, cellPx, cellPx), _pixelTex);
+                }
+            }
+
+            // Uncleared / fogged combat room beacons (pulsing amber) so player always knows where remaining enemies are
+            if (unclearedRooms != null)
+            {
+                float beaconPulse = 0.60f + (0.40f * Mathf.Abs(Mathf.Sin(Time.time * 4.0f)));
+                Color beaconCol = new Color(1.0f, 0.65f, 0.20f, beaconPulse);
+                for (int i = 0; i < unclearedRooms.Count; i++)
+                {
+                    DrawMapDot(ox, oy, floor.Height, cellPx, unclearedRooms[i].X, unclearedRooms[i].Y, 6.5f, beaconCol);
                 }
             }
 

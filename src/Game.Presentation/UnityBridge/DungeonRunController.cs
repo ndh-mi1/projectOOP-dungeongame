@@ -138,6 +138,7 @@ namespace Game.Presentation.UnityBridge
         private int _activeBiomeIndex;
         private int _crystalShardsCollected;
         private bool _runInitialized;
+        private string _selectedHeroKey = "knight";
         private float _bossPhaseFlashTimer;
         private float _runSummaryRevealElapsed;
         private int _lastPlayerHp = DefaultPlayerMaxHp;
@@ -174,6 +175,7 @@ namespace Game.Presentation.UnityBridge
         private GridPos? _altarPos;
         private bool _altarUsedThisFloor;
         private bool _isGuarding;
+        private float _guardParryWindow;
         private int _lastBossPhase = 1;
         private float _meleeAttackCooldown;
         private float _meleeAttackMaxCooldown = 0.38f;
@@ -185,6 +187,10 @@ namespace Game.Presentation.UnityBridge
         private float _exitLockToastCooldown;
         private GameObject _exitSealObject;
         private GameObject _exitHaloObject;
+        private DungeonRoomLockdown _roomLockdown;
+        private readonly HashSet<GridPos> _occupiedCells = new HashSet<GridPos>();
+        private readonly List<Enemy> _allFloorEnemies = new List<Enemy>();
+        private readonly Dictionary<Guid, float> _enemyMeleeCooldowns = new Dictionary<Guid, float>();
         private Sprite _groundShadowSprite;
         private Sprite _wallShadowSprite;
         private Sprite _pixelLightHaloSprite;
@@ -415,6 +421,7 @@ namespace Game.Presentation.UnityBridge
 
             if (Input.GetKeyDown(KeyCode.C))
             {
+                _guardParryWindow = 0.28f;
                 PlaySfx(_sfxButtonClick, 0.45f);
             }
 
@@ -458,9 +465,11 @@ namespace Game.Presentation.UnityBridge
                 }
 
                 _session.TickFrame(Time.deltaTime);
+                _roomLockdown?.Tick(Time.deltaTime, _player, HandleWakeEnemy, HandleRoomLocked, HandleRoomCleared);
                 _floorReactionListener?.Tick(Time.deltaTime);
                 _playerEffects?.TickAll(Time.deltaTime);
                 TickEnemyStatusEffects(Time.deltaTime);
+                TickEnemyMeleeAttacks(Time.deltaTime);
                 TickEnemyRangedAttacks(Time.deltaTime);
                 TickFloorHazardEffects(Time.deltaTime);
                 _actionSystem?.Update(
@@ -495,7 +504,8 @@ namespace Game.Presentation.UnityBridge
 
                 var chestPositions = new List<GridPos>(_treasureChests.Count);
                 for (int i = 0; i < _treasureChests.Count; i++) chestPositions.Add(_treasureChests[i].Pos);
-                _actionSystem?.DrawMinimap(_activeFloor, _player, _session?.Loop.Enemies, _activeBoss, chestPositions, _merchantPos);
+                var unclearedRooms = _roomLockdown != null ? _roomLockdown.GetUnvisitedCombatRoomCenters() : null;
+                _actionSystem?.DrawMinimap(_activeFloor, _player, _session?.Loop.Enemies, _activeBoss, chestPositions, _merchantPos, unclearedRooms);
             }
 
             var vm = new DungeonUiViewModel
@@ -525,7 +535,9 @@ namespace Game.Presentation.UnityBridge
                     : "Unarmed",
                 EquippedArmorValue = _equipment != null ? _equipment.TotalArmor : 0,
                 GroundLootCount = _lootDirector != null ? _lootDirector.GroundLoot.Count : 0,
-                ActiveBossName = _activeBoss != null && !_activeBoss.IsDead ? _activeBoss.Name : null,
+                ActiveBossName = _activeBoss != null && !_activeBoss.IsDead && (_roomLockdown == null || _roomLockdown.IsBossAwake)
+                    ? _activeBoss.Name
+                    : null,
                 ActiveBossHp = _activeBoss != null ? _activeBoss.CurrentHealth : 0,
                 ActiveBossMaxHp = _activeBoss != null ? _activeBoss.MaxHealth : 0,
                 ActiveBossPhase = _activeBoss != null ? _activeBoss.CurrentPhase : 0,
@@ -547,7 +559,14 @@ namespace Game.Presentation.UnityBridge
                 AliveEnemyCount = CountAliveEnemies(),
                 TotalFloorEnemies = _totalFloorEnemies,
                 ExitUnlocked = _exitUnlocked,
+                IsRoomLocked = _roomLockdown != null && _roomLockdown.IsAnyRoomLocked,
+                LockedRoomEnemiesLeft = _roomLockdown != null ? _roomLockdown.LockedRoomEnemiesRemaining : 0,
                 IsGuarding = _isGuarding,
+                BoonVampireSoul = _boonVampireSoul,
+                BoonElementalStorm = _boonElementalStorm,
+                BoonWindStep = _boonWindStep,
+                SelectedHeroKey = _selectedHeroKey,
+                OnStartWithHero = HandleStartWithHero,
                 IsMuted = _isMuted,
                 CenterBannerTitle = _centerBannerTitle,
                 CenterBannerSubtitle = _centerBannerSubtitle,
@@ -645,21 +664,43 @@ namespace Game.Presentation.UnityBridge
             _boonVampireSoul = false;
             _boonElementalStorm = false;
             _boonWindStep = false;
-            _boonSpellMultiplier = 1.0f;
+            bool isMage = string.Equals(_selectedHeroKey, "mage", StringComparison.OrdinalIgnoreCase);
+            bool isDarkKnight = string.Equals(_selectedHeroKey, "dark_knight", StringComparison.OrdinalIgnoreCase);
+            _boonSpellMultiplier = isMage ? 1.35f : 1.0f;
             _isBoonChoiceOpen = false;
             _bossDeathPending = false;
             _wallet = new Wallet(StartingGold);
             _inventory = new Inventory(capacity: 12);
             _equipment = new EquipmentSlots();
-            _equipment.EquipWeapon(new Weapon("Kiem Sat Tan Thu", 18, DamageType.Physical, 0.10f, false, ItemRarity.Common));
+
+            int startHp = isDarkKnight ? 130 : (isMage ? 80 : DefaultPlayerMaxHp);
+            int startMp = isMage ? 110 : (isDarkKnight ? 45 : 65);
+            float startSpeed = isMage ? 5.7f : (isDarkKnight ? 5.1f : DefaultPlayerSpeed);
+            string heroDisplayName = isMage ? "Pháp Sư" : (isDarkKnight ? "Hắc Kỵ Sĩ" : "Hiệp Sĩ");
+
+            if (isMage)
+            {
+                _equipment.EquipWeapon(new Weapon("Trượng Băng Giá", 14, DamageType.Ice, 0.12f, false, ItemRarity.Rare));
+                _inventory.AddItem(new ManaPotion(35, ItemRarity.Common));
+            }
+            else if (isDarkKnight)
+            {
+                _equipment.EquipWeapon(new Weapon("Đại Kiếm Hắc Ám", 24, DamageType.Physical, 0.18f, true, ItemRarity.Rare));
+            }
+            else
+            {
+                _equipment.EquipWeapon(new Weapon("Kiếm Pha Lê", 18, DamageType.Physical, 0.10f, false, ItemRarity.Common));
+            }
+
             _inventory.AddItem(new HealthPotion(35, ItemRarity.Common));
-            _inventory.AddItem(new EnchantScroll("Cuon Phep Lua", w => new FireEnchantment(w), ItemRarity.Rare));
+            _inventory.AddItem(new EnchantScroll("Cuộn Phép Lửa", w => new FireEnchantment(w), ItemRarity.Rare));
 
             _shop = new ShopSystem(ContentCatalogLoader.BuildShopOffers(_balancingCatalog));
             _weaponExecutor = new WeaponAttackExecutor(_combatResolver, new System.Random(seed + 77));
 
-            _player = new RoguePlayer("Hero", 0.5f, 0.5f, DefaultPlayerMaxHp, DefaultPlayerSpeed, DefaultPlayerMaxMana);
-            BuildFloorSession(startFloor, seed, preservePlayerState: false);
+            _heroClips = _spriteBank.Get(_selectedHeroKey) ?? _heroClips;
+            _player = new RoguePlayer(heroDisplayName, 0.5f, 0.5f, startHp, startSpeed, startMp);
+            BuildFloorSession(startFloor, seed, preservePlayerState: true);
             SetupScreenManager(_session.EventBus);
 
             _runInitialized = true;
@@ -704,6 +745,7 @@ namespace Game.Presentation.UnityBridge
             var config = new DungeonRunConfiguration(_floorNumber, _mapWidth, _mapHeight, 3, _dungeonSeed, _playerEntityKey);
             var generator = new DungeonGenerator(new System.Random(config.DungeonSeed));
             _activeFloor = generator.Generate(config.FloorNumber, config.MapWidth, config.MapHeight, config.MaxBspDepth);
+            WidenCorridorsToTwoTiles();
 
             GridPos start = _activeFloor.StartPosition;
             if (!preservePlayerState || _player == null)
@@ -778,6 +820,8 @@ namespace Game.Presentation.UnityBridge
             _altarUsedThisFloor = false;
             _bossDeathPending = false;
             _enemyAttackCooldowns.Clear();
+            _enemyMeleeCooldowns.Clear();
+            _allFloorEnemies.Clear();
             _session.EventBus.Subscribe<LootSpawnedEvent>(HandleLootSpawned);
 
             PlaceInteractiveHazards();
@@ -789,18 +833,13 @@ namespace Game.Presentation.UnityBridge
             }
 
             SpawnRoomEnemies(config.DungeonSeed);
-            _totalFloorEnemies = _session.Loop.Enemies.Count;
+            _totalFloorEnemies = _allFloorEnemies.Count;
             _previousAliveEnemies = _totalFloorEnemies;
             _session.Loop.Start();
 
             RenderWorldAndActors();
             SnapCameraToPlayer();
             UpdateBiomeMusic();
-
-            if (_activeBoss != null)
-            {
-                ShowCenterBanner("CHUA TE PHA LE - HAC KY SI", "Boss 3 Pha da thuc tinh trong Thanh Dien!", 2.8f);
-            }
         }
 
         private void SpawnRoomEnemies(int seed)
@@ -811,8 +850,7 @@ namespace Game.Presentation.UnityBridge
             IReadOnlyList<RoomNode> rooms = _activeFloor.Rooms;
             int spawned = 0;
 
-            bool shouldSpawnBoss = _floorNumber >= 3;
-            int maxRegularEnemies = _floorNumber <= 1 ? 7 : (_floorNumber == 2 ? 9 : 7);
+            int maxRegularEnemies = _floorNumber <= 1 ? 7 : (_floorNumber == 2 ? 8 : 7);
             int mimicsSpawned = 0;
             RoomNode bossRoom = null;
 
@@ -824,7 +862,7 @@ namespace Game.Presentation.UnityBridge
                     continue;
                 }
 
-                if (shouldSpawnBoss && (room.Type == RoomType.Boss || i == rooms.Count - 1))
+                if (room.Type == RoomType.Boss || i == rooms.Count - 1)
                 {
                     bossRoom = room;
                     continue;
@@ -840,64 +878,76 @@ namespace Game.Presentation.UnityBridge
                     string enemyType;
                     if (_floorNumber <= 1)
                     {
-                        // Floor 1 (Crystal Crypt): approachable early roster (no Golem/Mimic ambush yet)
-                        int roll = rng.Next(4);
+                        // Floor 1 (Crystal Crypt): 6 distinct enemy types
+                        int roll = rng.Next(6);
                         if (roll == 0) { ai = new ChaseAI(); enemyType = "slime_blue"; }
                         else if (roll == 1) { ai = new PatrolAI(new[] { c, new GridPos(c.X + 1, c.Y) }); enemyType = "goblin"; }
-                        else if (roll == 2) { ai = new KiteAI(); enemyType = "skeleton"; }
-                        else { ai = new KiteAI(); enemyType = "mage_frost"; }
+                        else if (roll == 2) { ai = new ChargeAI(); enemyType = "hobgoblin"; }
+                        else if (roll == 3) { ai = new KiteAI(); enemyType = "skeleton"; }
+                        else if (roll == 4) { ai = new KiteAI(); enemyType = "mage_frost"; }
+                        else { ai = new SlamAI(); enemyType = "golem"; }
                     }
                     else if (_floorNumber == 2)
                     {
-                        // Floor 2 (Magma Forge): introduces Orc, Magma Golem, and at most 1 Mimic
+                        // Floor 2 (Magma Forge): introduces Scorpion, Red Scorpion, Orc, Magma Golem & Mimic
                         int roll = rng.Next(6);
                         if (roll == 0) { ai = new SlamAI(); enemyType = "golem_magma"; }
                         else if (roll == 1) { ai = new ChargeAI(); enemyType = "orc"; }
-                        else if (roll == 2) { ai = new KiteAI(); enemyType = "mage_frost"; }
-                        else if (roll == 3) { ai = new KiteAI(); enemyType = "skeleton"; }
+                        else if (roll == 2) { ai = new ChaseAI(); enemyType = "scorpion"; }
+                        else if (roll == 3) { ai = new KiteAI(); enemyType = "scorpion_red"; }
                         else if (roll == 4 && mimicsSpawned < 1) { ai = new AmbushAI(); enemyType = "mimic"; mimicsSpawned++; }
-                        else { ai = new PatrolAI(new[] { c, new GridPos(c.X + 1, c.Y) }); enemyType = "goblin"; }
+                        else { ai = new ChargeAI(); enemyType = "hobgoblin"; }
                     }
                     else
                     {
-                        // Floor 3 (Royal Sanctum): elite guard roster leading to Boss
+                        // Floor 3 (Royal Sanctum): elite guard roster + Gold Mimic
                         int roll = rng.Next(5);
                         if (roll == 0) { ai = new ChargeAI(); enemyType = "orc"; }
-                        else if (roll == 1) { ai = new SlamAI(); enemyType = "golem_magma"; }
+                        else if (roll == 1) { ai = new KiteAI(); enemyType = "scorpion_red"; }
                         else if (roll == 2) { ai = new KiteAI(); enemyType = "mage_frost"; }
-                        else if (roll == 3 && mimicsSpawned < 1) { ai = new AmbushAI(); enemyType = "mimic"; mimicsSpawned++; }
-                        else { ai = new KiteAI(); enemyType = "skeleton"; }
+                        else if (roll == 3 && mimicsSpawned < 1) { ai = new AmbushAI(); enemyType = "mimic_gold"; mimicsSpawned++; }
+                        else { ai = new SlamAI(); enemyType = "golem"; }
                     }
+                    (int roleHp, float roleSpeed) = ResolveEnemyRoleStats(enemyType, _floorNumber);
                     var enemy = new Enemy(
                         Guid.NewGuid(),
                         enemyType,
                         enemyType,
                         c.X + 0.5f,
                         c.Y + 0.5f,
-                        maxHealth: 45 + (_floorNumber * 12),
-                        baseSpeed: 2.6f,
+                        maxHealth: roleHp,
+                        baseSpeed: roleSpeed,
                         experienceReward: 25,
                         initialAI: ai,
                         eventBus: _session.EventBus);
 
-                    _session.Loop.AddEnemy(enemy);
+                    _allFloorEnemies.Add(enemy);
                     _enemyEffects[enemy.Id] = new StatusEffectManager(enemy);
-                    _enemyAttackCooldowns[enemy.Id] = 1.2f + (float)rng.NextDouble() * 1.4f;
+                    _enemyAttackCooldowns[enemy.Id] = 0.75f + (float)rng.NextDouble() * 0.8f;
+                    _enemyMeleeCooldowns[enemy.Id] = 0.35f;
                     spawned++;
                 }
             }
 
-            if (shouldSpawnBoss && bossRoom != null)
+            if (bossRoom != null)
             {
                 GridPos bc = bossRoom.Center;
+                string bossName = _floorNumber <= 1
+                    ? "Tù Trưởng Orc"
+                    : (_floorNumber == 2 ? "Cự Nhân Dung Nham" : "Hắc Kỵ Sĩ Pha Lê");
+                string bossType = _floorNumber <= 1
+                    ? "OrcBoss"
+                    : (_floorNumber == 2 ? "MagmaBoss" : "CrystalBoss");
+                int bossHp = _floorNumber <= 1 ? 155 : (_floorNumber == 2 ? 210 : 265);
+                float bossSpeed = _floorNumber <= 1 ? 2.7f : (_floorNumber == 2 ? 2.4f : 2.9f);
                 _activeBoss = new BossEnemy(
                     Guid.NewGuid(),
-                    "Chua Te Pha Le",
-                    "CrystalBoss",
+                    bossName,
+                    bossType,
                     bc.X + 0.5f,
                     bc.Y + 0.5f,
-                    maxHealth: 160 + (_floorNumber * 30),
-                    baseSpeed: 2.8f,
+                    maxHealth: bossHp,
+                    baseSpeed: bossSpeed,
                     experienceReward: 150,
                     phase1AI: new ChaseAI(),
                     phase2AI: new ChargeAI(),
@@ -913,8 +963,10 @@ namespace Game.Presentation.UnityBridge
                     ShowToast($"BOSS CHUYEN PHA {next}! Tang toc & doi chien thuat!");
                 };
 
-                _session.Loop.AddEnemy(_activeBoss);
+                _allFloorEnemies.Add(_activeBoss);
                 _enemyEffects[_activeBoss.Id] = new StatusEffectManager(_activeBoss);
+                _enemyAttackCooldowns[_activeBoss.Id] = 1.0f;
+                _enemyMeleeCooldowns[_activeBoss.Id] = 0.55f;
             }
         }
 
@@ -950,10 +1002,20 @@ namespace Game.Presentation.UnityBridge
 
         private void HandleStartNewGame()
         {
+            HandleStartWithHero(_selectedHeroKey);
+        }
+
+        private void HandleStartWithHero(string heroKey)
+        {
+            _selectedHeroKey = string.IsNullOrWhiteSpace(heroKey) ? "knight" : heroKey;
+            _heroClips = _spriteBank.Get(_selectedHeroKey) ?? _heroClips;
             _floorNumber = 1;
             _dungeonSeed++;
             InitializeNewRunState(_floorNumber, _dungeonSeed, openIntoMainMenu: false);
-            ShowToast("Bat dau hanh trinh Ham Nguc Pha Le!");
+            string roleTitle = string.Equals(_selectedHeroKey, "mage", StringComparison.OrdinalIgnoreCase)
+                ? "PHÁP SƯ NGUYÊN TỐ"
+                : (string.Equals(_selectedHeroKey, "dark_knight", StringComparison.OrdinalIgnoreCase) ? "HẮC KỴ SĨ" : "HIỆP SĨ PHA LÊ");
+            ShowToast($"Bắt đầu hành trình với {roleTitle}!");
         }
 
         private void HandleStartSelectedLevel(int levelIndex)
@@ -1387,14 +1449,28 @@ namespace Game.Presentation.UnityBridge
 
             if (_activeBoss != null && _activeBoss.IsDead)
             {
-                _bossDeathX = _activeBoss.PositionX;
-                _bossDeathY = _activeBoss.PositionY;
+                string defeatedName = _activeBoss.Name;
+                float bx = _activeBoss.PositionX;
+                float by = _activeBoss.PositionY;
                 _activeBoss = null;
-                _bossDeathPending = true;
-                _bossDeathSequenceTimer = 0.85f;
-                PlaySfx(_sfxReactionCombustion, 0.95f);
-                ShowCenterBanner("DA HA GUC CHUA TE PHA LE!", "Trai Tim Pha Le dang duoc khoi phuc...", 2.0f);
-                return;
+
+                if (_floorNumber >= 3)
+                {
+                    _bossDeathX = bx;
+                    _bossDeathY = by;
+                    _bossDeathPending = true;
+                    _bossDeathSequenceTimer = 0.85f;
+                    PlaySfx(_sfxReactionCombustion, 0.95f);
+                    ShowCenterBanner("ĐÃ HẠ GỤC CHÚA TỂ PHA LÊ!", "Trái Tim Pha Lê đang được khôi phục...", 2.0f);
+                    return;
+                }
+
+                // Floor 1 & Floor 2 Bosses: award Boss bounty & continue to stairs!
+                _wallet?.AddGold(50);
+                _session.Loop.AddGold(50);
+                SpawnTransientVfx(_fxElementalBurstSprite, bx, by + 0.25f, 0.45f, 1.8f, false);
+                PlaySfx(_sfxReactionCombustion, 0.90f);
+                ShowCenterBanner($"ĐÃ HẠ GỤC {defeatedName.ToUpperInvariant()}!", "+50 Vàng chiến lợi phẩm · Tiến tới cầu thang xuống tầng sau!", 2.6f);
             }
 
             int aliveEnemies = CountAliveEnemies();
@@ -1435,12 +1511,15 @@ namespace Game.Presentation.UnityBridge
 
         private int CountAliveEnemies()
         {
-            if (_session == null || _session.Loop == null) return 0;
-            int alive = 0;
-            IReadOnlyList<Enemy> enemies = _session.Loop.Enemies;
-            for (int i = 0; i < enemies.Count; i++)
+            if (_roomLockdown != null && _session != null && _session.Loop != null)
             {
-                if (!enemies[i].IsDead) alive++;
+                return _roomLockdown.CountAllAliveEnemies(_session.Loop.Enemies);
+            }
+
+            int alive = 0;
+            for (int i = 0; i < _allFloorEnemies.Count; i++)
+            {
+                if (!_allFloorEnemies[i].IsDead) alive++;
             }
 
             return alive;
@@ -1453,6 +1532,14 @@ namespace Game.Presentation.UnityBridge
 
             _hazardTileRenderers.Clear();
             _treasureChests.Clear();
+            _occupiedCells.Clear();
+
+            // Initialize Soul Knight Room Lockdown (Fog-of-War + sleeping enemies + doorways)
+            _roomLockdown?.Dispose();
+            _roomLockdown = new DungeonRoomLockdown(_activeFloor, _worldRoot.transform, _allFloorEnemies, _activeBoss);
+            _roomLockdown.ReserveDoorwaysAndBuffers(_occupiedCells);
+            _occupiedCells.Add(_activeFloor.StartPosition);
+            _occupiedCells.Add(_activeFloor.ExitPosition);
 
             EnsureProceduralMapSprites();
             for (int x = 0; x < _activeFloor.Width; x++)
@@ -1460,6 +1547,13 @@ namespace Game.Presentation.UnityBridge
                 for (int y = 0; y < _activeFloor.Height; y++)
                 {
                     TileType tileType = _activeFloor.GetTile(x, y).Type;
+                    bool isWall = tileType == TileType.Wall;
+                    if (isWall && !HasAdjacentWalkable(x, y))
+                    {
+                        // Outer void wall: skip sprite clutter so dark backdrop frames the dungeon cleanly
+                        continue;
+                    }
+
                     int mask = ComputeWallWangMask(x, y);
                     Sprite tileSprite = _wallWang[mask] ?? _wallWang[0];
                     if (tileSprite == null) continue;
@@ -1474,6 +1568,7 @@ namespace Game.Presentation.UnityBridge
                         sr.sprite = _waterWang[wMask] ?? _waterWang[15] ?? tileSprite;
                         sr.sortingOrder = 1;
                         _hazardTileRenderers[new GridPos(x, y)] = sr;
+                        _occupiedCells.Add(new GridPos(x, y));
                     }
                     else if (tileType == TileType.Lava)
                     {
@@ -1481,6 +1576,7 @@ namespace Game.Presentation.UnityBridge
                         sr.color = new Color(1.0f, 0.36f, 0.12f, 1.0f);
                         sr.sortingOrder = 1;
                         _hazardTileRenderers[new GridPos(x, y)] = sr;
+                        _occupiedCells.Add(new GridPos(x, y));
                         SpawnPixelLightHalo(x + 0.5f, y + 0.5f, new Color(1.0f, 0.38f, 0.10f, 0.24f), 1.45f, 2);
                     }
                     else
@@ -1489,18 +1585,23 @@ namespace Game.Presentation.UnityBridge
                         sr.sortingOrder = mask == 0 ? 0 : 1;
                         if (mask == 0)
                         {
-                            // Subtle architectural contrast: rooms slightly warmer/brighter with micro-checker, corridors cooler/darker
+                            // Clean contrast: rooms brighter with subtle checker, 2-tile corridors slightly cooler
                             bool inRoom = IsInsideAnyRoom(x, y);
-                            float checker = ((x + y) & 1) == 0 ? 1.0f : 0.955f;
+                            float checker = ((x + y) & 1) == 0 ? 1.0f : 0.96f;
                             sr.color = inRoom
                                 ? new Color(checker, checker, checker, 1.0f)
-                                : new Color(0.84f * checker, 0.86f * checker, 0.92f * checker, 1.0f);
+                                : new Color(0.84f * checker, 0.87f * checker, 0.93f * checker, 1.0f);
 
-                            // 2.5D Wall Drop-Shadow AO strip along north wall edge
+                            // Crisp 2.5D Wall Drop-Shadow along north wall edge
                             if (IsWallAt(x, y + 1) && _wallShadowSprite != null)
                             {
                                 SpawnSpriteAt($"WallAO_{x}_{y}", _wallShadowSprite, x + 0.5f, y + 0.84f, 2);
                             }
+                        }
+                        else if (IsWallAt(x, y - 1))
+                        {
+                            // Roof/side walls slightly darker than south-facing front walls for instant 2.5D depth
+                            sr.color = new Color(0.80f, 0.82f, 0.88f, 1.0f);
                         }
                     }
                 }
@@ -1538,6 +1639,7 @@ namespace Game.Presentation.UnityBridge
             {
                 int mTileX = _activeFloor.IsWalkable(start.X + 2, start.Y) ? start.X + 2 : start.X - 2;
                 _merchantPos = new GridPos(mTileX, start.Y);
+                _occupiedCells.Add(_merchantPos.Value);
                 var merchantGo = new GameObject("NPC_Merchant");
                 merchantGo.transform.SetParent(_worldRoot.transform, false);
                 merchantGo.transform.position = new Vector3(mTileX + 0.5f, start.Y + 0.5f, 0.0f);
@@ -1566,6 +1668,7 @@ namespace Game.Presentation.UnityBridge
                     AttachGroundShadow(altarGo.transform, scaleX: 1.1f, scaleY: 0.9f);
                     SpawnPixelLightHalo(ap.X + 0.5f, ap.Y + 0.5f, new Color(0.35f, 0.92f, 1.0f, 0.30f), 1.9f, 3);
                     _altarPos = ap;
+                    _occupiedCells.Add(ap);
                     break;
                 }
             }
@@ -1589,6 +1692,7 @@ namespace Game.Presentation.UnityBridge
                     csr.sortingOrder = 6;
                     AttachGroundShadow(chestGo.transform, scaleX: 0.95f, scaleY: 0.8f);
                     _treasureChests.Add((cp, chestGo));
+                    _occupiedCells.Add(cp);
                     placedChests++;
                 }
             }
@@ -1625,16 +1729,16 @@ namespace Game.Presentation.UnityBridge
             AttachGroundShadow(playerGo.transform, scaleX: 0.92f, scaleY: 0.85f);
 
             _enemyViews.Clear();
-            IReadOnlyList<Enemy> enemies = _session.Loop.Enemies;
-            for (int i = 0; i < enemies.Count; i++)
+            for (int i = 0; i < _allFloorEnemies.Count; i++)
             {
-                Enemy enemy = enemies[i];
+                Enemy enemy = _allFloorEnemies[i];
                 var enemyGo = new GameObject($"Enemy_{enemy.EnemyType}_{i}");
                 enemyGo.transform.SetParent(_worldRoot.transform, false);
                 bool isBoss = enemy == _activeBoss;
                 if (isBoss)
                 {
-                    enemyGo.transform.localScale = new Vector3(1.85f, 1.85f, 1.0f);
+                    float bossScale = _floorNumber <= 1 ? 2.0f : (_floorNumber == 2 ? 2.2f : 2.1f);
+                    enemyGo.transform.localScale = new Vector3(bossScale, bossScale, 1.0f);
                 }
 
                 var sr = enemyGo.AddComponent<SpriteRenderer>();
@@ -1642,16 +1746,18 @@ namespace Game.Presentation.UnityBridge
                 Sprite[] initFrames = clips != null ? clips.GetFrames("down", "idle") : Array.Empty<Sprite>();
                 sr.sprite = initFrames.Length > 0 ? initFrames[0] : _knightDown;
                 sr.sortingOrder = isBoss ? 11 : 9;
-                AttachGroundShadow(enemyGo.transform, scaleX: isBoss ? 1.65f : 0.85f, scaleY: isBoss ? 1.35f : 0.80f);
+                AttachGroundShadow(enemyGo.transform, scaleX: isBoss ? 1.75f : 0.85f, scaleY: isBoss ? 1.40f : 0.80f);
                 if (isBoss && _pixelLightHaloSprite != null)
                 {
                     var aura = new GameObject("BossFloorAura");
                     aura.transform.SetParent(enemyGo.transform, false);
                     aura.transform.localPosition = new Vector3(0.0f, -0.22f, 0.0f);
-                    aura.transform.localScale = new Vector3(1.5f, 1.15f, 1.0f);
+                    aura.transform.localScale = new Vector3(1.55f, 1.20f, 1.0f);
                     var asr = aura.AddComponent<SpriteRenderer>();
                     asr.sprite = _pixelLightHaloSprite;
-                    asr.color = new Color(0.85f, 0.20f, 0.72f, 0.36f);
+                    asr.color = _floorNumber <= 1
+                        ? new Color(1.0f, 0.35f, 0.16f, 0.36f)
+                        : (_floorNumber == 2 ? new Color(1.0f, 0.45f, 0.10f, 0.40f) : new Color(0.85f, 0.20f, 0.72f, 0.38f));
                     asr.sortingOrder = 3;
                 }
 
@@ -1668,7 +1774,7 @@ namespace Game.Presentation.UnityBridge
                 int northWallY = room.Y + room.Height;
                 int midX = room.X + (room.Width / 2);
                 int midY = room.Y + (room.Height / 2);
-                bool isBossRoom = room.Type == RoomType.Boss || (_floorNumber >= 3 && i == rooms.Count - 1);
+                bool isBossRoom = room.Type == RoomType.Boss || i == rooms.Count - 1;
 
                 if (northWallY < _activeFloor.Height && !_activeFloor.IsWalkable(midX, northWallY))
                 {
@@ -1716,25 +1822,28 @@ namespace Game.Presentation.UnityBridge
                         if (IsFreeForProp(bossCorners[c]))
                         {
                             SpawnObjectAt(c < 2 ? "prop_brazier_lit" : "prop_crystal_amethyst", bossCorners[c].X + 0.5f, bossCorners[c].Y + 0.5f, 5);
+                            _occupiedCells.Add(bossCorners[c]);
                         }
                     }
 
                     continue;
                 }
 
-                // Biome-curated corner props (never spawn fake Chest/Altar props so interactive objects stay unmistakable)
+                // Biome-curated corner props (zero overlap enforced via _occupiedCells)
                 GridPos c1 = new GridPos(room.X, room.Y + room.Height - 1);
                 GridPos c2 = new GridPos(room.X + room.Width - 1, room.Y);
                 if (IsFreeForProp(c1))
                 {
                     string key = PickBiomeCornerProp(_activeBiomeIndex, (i + rng.Next(3)) % 3, primary: true);
                     SpawnObjectAt(key, c1.X + 0.5f, c1.Y + 0.5f, 5);
+                    _occupiedCells.Add(c1);
                 }
 
                 if (IsFreeForProp(c2) && (i % 2 == 0 || rng.Next(2) == 0))
                 {
                     string key = PickBiomeCornerProp(_activeBiomeIndex, (i + 1 + rng.Next(3)) % 3, primary: false);
                     SpawnObjectAt(key, c2.X + 0.5f, c2.Y + 0.5f, 5);
+                    _occupiedCells.Add(c2);
                 }
             }
         }
@@ -1762,7 +1871,8 @@ namespace Game.Presentation.UnityBridge
             return _activeFloor.IsInBounds(pos.X, pos.Y) &&
                    _activeFloor.IsWalkable(pos.X, pos.Y) &&
                    pos != _activeFloor.StartPosition &&
-                   pos != _activeFloor.ExitPosition;
+                   pos != _activeFloor.ExitPosition &&
+                   !_occupiedCells.Contains(pos);
         }
 
         private int ComputeWallWangMask(int x, int y)
@@ -1774,13 +1884,70 @@ namespace Game.Presentation.UnityBridge
             bool w = IsWallAt(x - 1, y);
             bool e = IsWallAt(x + 1, y);
 
-            int nw = (n || w || IsWallAt(x - 1, y + 1)) ? 1 : 0;
-            int ne = (n || e || IsWallAt(x + 1, y + 1)) ? 1 : 0;
-            int sw = (s && (w || IsWallAt(x - 1, y - 1))) ? 1 : 0;
-            int se = (s && (e || IsWallAt(x + 1, y - 1))) ? 1 : 0;
+            // Clean symmetric Wang corner mask so wall edges align smoothly with rooms & 2-tile corridors
+            int nw = (n && w) ? 1 : 0;
+            int ne = (n && e) ? 1 : 0;
+            int sw = (s && w) ? 1 : 0;
+            int se = (s && e) ? 1 : 0;
 
             int mask = (nw << 3) | (ne << 2) | (sw << 1) | se;
             return mask == 0 ? 15 : mask;
+        }
+
+        private bool HasAdjacentWalkable(int x, int y)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    int nx = x + dx;
+                    int ny = y + dy;
+                    if (_activeFloor.IsInBounds(nx, ny) && _activeFloor.IsWalkable(nx, ny))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private void WidenCorridorsToTwoTiles()
+        {
+            if (_activeFloor == null) return;
+            var toCarve = new List<GridPos>();
+            for (int x = 1; x < _activeFloor.Width - 2; x++)
+            {
+                for (int y = 1; y < _activeFloor.Height - 2; y++)
+                {
+                    if (!_activeFloor.IsWalkable(x, y) || IsInsideAnyRoom(x, y))
+                    {
+                        continue;
+                    }
+
+                    bool horiz = _activeFloor.IsWalkable(x - 1, y) || _activeFloor.IsWalkable(x + 1, y);
+                    bool vert = _activeFloor.IsWalkable(x, y - 1) || _activeFloor.IsWalkable(x, y + 1);
+                    if (horiz && !_activeFloor.IsWalkable(x, y + 1))
+                    {
+                        toCarve.Add(new GridPos(x, y + 1));
+                    }
+
+                    if (vert && !_activeFloor.IsWalkable(x + 1, y))
+                    {
+                        toCarve.Add(new GridPos(x + 1, y));
+                    }
+                }
+            }
+
+            for (int i = 0; i < toCarve.Count; i++)
+            {
+                GridPos p = toCarve[i];
+                if (_activeFloor.IsInBounds(p.X, p.Y) && _activeFloor.GetTile(p.X, p.Y).Type == TileType.Wall)
+                {
+                    _activeFloor.SetTile(p.X, p.Y, TileKind.Floor);
+                }
+            }
         }
 
         private bool IsWallAt(int x, int y)
@@ -1947,8 +2114,8 @@ namespace Game.Presentation.UnityBridge
                 PlaySfx(_sfxHeavyImpact, 0.92f);
                 _session.FxPlayer.SpawnFx("boss_phase", _activeBoss.PositionX, _activeBoss.PositionY, 0.35f, shakeTrauma: 0.60f, hitStopSeconds: 0.04f);
                 ShowCenterBanner(
-                    $"HAC KY SI — PHA {_lastBossPhase}!",
-                    _lastBossPhase >= 3 ? "Bao Pha Le cuong no! Can than dan xoay!" : "Hac Ky Si trieu hoi suc manh Pha Le!",
+                    $"{_activeBoss.Name.ToUpperInvariant()} — PHA {_lastBossPhase}!",
+                    _lastBossPhase >= 3 ? "Cơn bão đạn cuồng nộ! Hãy lướt né thông minh!" : "Boss đang bùng nổ sức mạnh mới!",
                     2.2f);
             }
 
@@ -2025,8 +2192,9 @@ namespace Game.Presentation.UnityBridge
                     ev.AttackFlashTimer = Math.Max(0.0f, ev.AttackFlashTimer - dt);
                 }
 
-                // Mimic presentation: disguise as gold chest until player approaches or attacks
-                if (string.Equals(enemy.EnemyType, "mimic", StringComparison.OrdinalIgnoreCase))
+                // Mimic & Gold Mimic presentation: disguise as gold chest until player approaches or attacks
+                if (string.Equals(enemy.EnemyType, "mimic", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(enemy.EnemyType, "mimic_gold", StringComparison.OrdinalIgnoreCase))
                 {
                     bool shouldReveal = ev.MimicRevealed || enemy.CurrentHealth < enemy.MaxHealth || distToPlayerSq <= 14.0f;
                     if (!shouldReveal && _objects.TryGetValue("prop_chest_gold", out Sprite chestSprite) && chestSprite != null)
@@ -2136,6 +2304,11 @@ namespace Game.Presentation.UnityBridge
             _feelFeedback = null;
             _actionSystem?.Dispose();
             _actionSystem = null;
+            _roomLockdown?.Dispose();
+            _roomLockdown = null;
+            _occupiedCells.Clear();
+            _allFloorEnemies.Clear();
+            _enemyMeleeCooldowns.Clear();
 
             if (_session != null)
             {
@@ -2194,6 +2367,8 @@ namespace Game.Presentation.UnityBridge
         {
             _knightDown = LoadSingleSprite("Art/Heroes/knight_down");
             _heroClips = _spriteBank.LoadHero("knight");
+            _spriteBank.LoadHero("mage");
+            _spriteBank.LoadHero("dark_knight");
 
             _bgmCrypt = Resources.Load<AudioClip>("Audio/bgm_crypt");
             _bgmForge = Resources.Load<AudioClip>("Audio/bgm_forge");
@@ -2221,8 +2396,9 @@ namespace Game.Presentation.UnityBridge
 
             string[] enemyKeys =
             {
-                "slime_blue", "goblin", "skeleton", "mage_frost",
-                "orc", "golem_magma", "mimic", "dark_knight_boss"
+                "slime_blue", "goblin", "hobgoblin", "skeleton", "mage_frost",
+                "orc", "orc_chieftain", "golem", "golem_magma",
+                "scorpion", "scorpion_red", "mimic", "mimic_gold", "dark_knight_boss"
             };
             for (int i = 0; i < enemyKeys.Length; i++)
             {
@@ -2325,6 +2501,7 @@ namespace Game.Presentation.UnityBridge
 
         private void TickSkillCooldownsAndMana(float dt)
         {
+            if (_guardParryWindow > 0.0f) _guardParryWindow = Math.Max(0.0f, _guardParryWindow - dt);
             if (_meleeAttackCooldown > 0.0f) _meleeAttackCooldown = Math.Max(0.0f, _meleeAttackCooldown - dt);
             if (_exitLockToastCooldown > 0.0f) _exitLockToastCooldown = Math.Max(0.0f, _exitLockToastCooldown - dt);
             if (_meleeComboResetTimer > 0.0f) _meleeComboResetTimer = Math.Max(0.0f, _meleeComboResetTimer - dt);
@@ -2335,7 +2512,8 @@ namespace Game.Presentation.UnityBridge
             if (_dashCooldown > 0.0f) _dashCooldown = Math.Max(0.0f, _dashCooldown - dt);
             if (_lavaBurnCooldown > 0.0f) _lavaBurnCooldown = Math.Max(0.0f, _lavaBurnCooldown - dt);
 
-            _manaRegenAccum += dt * (_boonWindStep ? 5.6f : 3.5f);
+            float baseManaRate = string.Equals(_selectedHeroKey, "mage", StringComparison.OrdinalIgnoreCase) ? 5.4f : 3.5f;
+            _manaRegenAccum += dt * (_boonWindStep ? baseManaRate * 1.6f : baseManaRate);
             if (_manaRegenAccum >= 1.0f && _player != null && !_player.IsDead)
             {
                 int pts = (int)_manaRegenAccum;
@@ -2633,10 +2811,93 @@ namespace Game.Presentation.UnityBridge
         private void HandleEnemyProjectileHitPlayer(ActiveProjectile proj)
         {
             if (_player == null || _player.IsDead) return;
-            _combatResolver.ExecuteAttack(_player, new DamageInfo(proj.Damage, proj.Element, false), _equipment != null ? _equipment.TotalArmor : 0, false, _playerEffects);
-            if (proj.Element == DamageType.Ice)
+            int finalDmg = ApplyGuardOrParryDamageReduction(proj.Damage);
+            _combatResolver.ExecuteAttack(_player, new DamageInfo(finalDmg, proj.Element, false), _equipment != null ? _equipment.TotalArmor : 0, false, _playerEffects);
+            if (proj.Element == DamageType.Ice && !_isGuarding)
             {
                 _playerEffects?.ApplyEffect(new FreezeEffect(0.75f));
+            }
+        }
+
+        private void TickEnemyMeleeAttacks(float dt)
+        {
+            if (_player == null || _player.IsDead || _session == null) return;
+            IReadOnlyList<Enemy> enemies = _session.Loop.Enemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Enemy e = enemies[i];
+                if (e == null || e.IsDead) continue;
+
+                float cd = _enemyMeleeCooldowns.TryGetValue(e.Id, out float existing) ? existing : 0.4f;
+                if (cd > 0.0f)
+                {
+                    _enemyMeleeCooldowns[e.Id] = Math.Max(0.0f, cd - dt);
+                    continue;
+                }
+
+                bool isBoss = e == _activeBoss;
+                float reach = isBoss ? 2.05f : 1.42f;
+                float dx = _player.PositionX - e.PositionX;
+                float dy = _player.PositionY - e.PositionY;
+                if ((dx * dx) + (dy * dy) > reach * reach)
+                {
+                    continue;
+                }
+
+                int baseDmg = isBoss
+                    ? 14 + (_floorNumber * 3)
+                    : (string.Equals(e.EnemyType, "orc", StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(e.EnemyType, "golem", StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(e.EnemyType, "golem_magma", StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(e.EnemyType, "mimic", StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(e.EnemyType, "mimic_gold", StringComparison.OrdinalIgnoreCase)
+                        ? 11 + (_floorNumber * 2)
+                        : 7 + (_floorNumber * 2));
+
+                DamageType elem = DamageType.Physical;
+                if (string.Equals(e.EnemyType, "golem_magma", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(e.EnemyType, "MagmaBoss", StringComparison.OrdinalIgnoreCase))
+                {
+                    elem = DamageType.Fire;
+                }
+                else if (string.Equals(e.EnemyType, "scorpion", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(e.EnemyType, "scorpion_red", StringComparison.OrdinalIgnoreCase))
+                {
+                    elem = DamageType.Poison;
+                }
+                else if (string.Equals(e.EnemyType, "mage_frost", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(e.EnemyType, "CrystalBoss", StringComparison.OrdinalIgnoreCase))
+                {
+                    elem = DamageType.Ice;
+                }
+
+                int finalDmg = ApplyGuardOrParryDamageReduction(baseDmg);
+                int armor = _equipment != null ? _equipment.TotalArmor : 0;
+                _combatResolver.ExecuteAttack(_player, new DamageInfo(finalDmg, elem, false), armor, false, _playerEffects);
+
+                if (!_isGuarding)
+                {
+                    if (elem == DamageType.Fire) _playerEffects?.ApplyEffect(new BurnEffect(2.0f, 3));
+                    else if (elem == DamageType.Poison) _playerEffects?.ApplyEffect(new PoisonEffect(2.5f, 3));
+                    else if (elem == DamageType.Ice) _playerEffects?.ApplyEffect(new FreezeEffect(0.65f));
+                }
+
+                SetEnemyAttackFlash(e.Id, 0.35f);
+                SpawnTransientVfx(_fxSlashSprite, _player.PositionX, _player.PositionY + 0.1f, 0.18f, isBoss ? 1.4f : 1.0f, dx < 0.0f);
+                PlaySfx(isBoss ? _sfxHeavyImpact : _sfxSlash, isBoss ? 0.78f : 0.55f);
+                _enemyMeleeCooldowns[e.Id] = isBoss ? 1.15f : 1.35f;
+            }
+        }
+
+        private void HandleWakeEnemy(Enemy enemy)
+        {
+            if (enemy == null || enemy.IsDead || _session == null) return;
+            _session.Loop.AddEnemy(enemy);
+            _enemyAttackCooldowns[enemy.Id] = 0.55f;
+            _enemyMeleeCooldowns[enemy.Id] = 0.35f;
+            if (enemy == _activeBoss)
+            {
+                UpdateBiomeMusic();
             }
         }
 
@@ -2653,7 +2914,8 @@ namespace Game.Presentation.UnityBridge
                 bool isRanged = isBoss ||
                                 string.Equals(e.EnemyType, "mage_frost", StringComparison.OrdinalIgnoreCase) ||
                                 string.Equals(e.EnemyType, "skeleton", StringComparison.OrdinalIgnoreCase) ||
-                                string.Equals(e.EnemyType, "golem_magma", StringComparison.OrdinalIgnoreCase);
+                                string.Equals(e.EnemyType, "golem_magma", StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(e.EnemyType, "scorpion_red", StringComparison.OrdinalIgnoreCase);
                 if (!isRanged) continue;
 
                 float cd = _enemyAttackCooldowns.TryGetValue(e.Id, out float existing) ? existing : 1.8f;
@@ -2677,18 +2939,58 @@ namespace Game.Presentation.UnityBridge
                 if (isBoss)
                 {
                     int phase = _activeBoss.CurrentPhase;
-                    int count = phase >= 3 ? 8 : (phase == 2 ? 6 : 3);
-                    float spread = phase >= 2 ? 6.28f : 0.75f;
-                    float startA = phase >= 2 ? (Time.time * 0.8f) : (baseAngle - spread * 0.5f);
-                    for (int k = 0; k < count; k++)
+                    if (string.Equals(e.EnemyType, "OrcBoss", StringComparison.OrdinalIgnoreCase))
                     {
-                        float a = startA + (count > 1 ? (spread * k / (phase >= 2 ? count : count - 1)) : 0.0f);
-                        _actionSystem.SpawnProjectile(false, DamageType.Ice, 12 + (phase * 2), e.PositionX, e.PositionY + 0.25f, Mathf.Cos(a), Mathf.Sin(a), speed: 6.2f + phase, sizePx: 14.0f, colorOverride: new Color(0.85f, 0.28f, 1.0f, 1.0f));
+                        // Floor 1 Boss: Orc Chieftain — 3-shot Axe Fan (P1) / 8-shot Radial Shockwave (P2+)
+                        int count = phase >= 2 ? 8 : 3;
+                        float spread = phase >= 2 ? 6.28f : 0.80f;
+                        float startA = phase >= 2 ? 0.0f : (baseAngle - spread * 0.5f);
+                        for (int k = 0; k < count; k++)
+                        {
+                            float a = startA + (count > 1 ? (spread * k / (phase >= 2 ? count : count - 1)) : 0.0f);
+                            _actionSystem.SpawnProjectile(false, DamageType.Physical, 11 + phase, e.PositionX, e.PositionY + 0.25f, Mathf.Cos(a), Mathf.Sin(a), speed: 6.4f + (phase * 0.6f), sizePx: 14.0f, colorOverride: new Color(1.0f, 0.52f, 0.22f, 1.0f));
+                        }
+
+                        PlaySfx(_sfxHeavyImpact, 0.72f);
+                    }
+                    else if (string.Equals(e.EnemyType, "MagmaBoss", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Floor 2 Boss: Magma Golem Colossus — 4-way Cross (P1) / 8-way Rotating Fire Spiral (P2+)
+                        int count = phase >= 2 ? 8 : 4;
+                        float startA = phase >= 2 ? (Time.time * 1.1f) : 0.0f;
+                        for (int k = 0; k < count; k++)
+                        {
+                            float a = startA + (6.283f * k / count);
+                            _actionSystem.SpawnProjectile(false, DamageType.Fire, 12 + phase, e.PositionX, e.PositionY + 0.25f, Mathf.Cos(a), Mathf.Sin(a), speed: 5.6f + (phase * 0.5f), sizePx: 16.0f);
+                        }
+
+                        PlaySfx(_sfxHeavyImpact, 0.80f);
+                        _session.FxPlayer.SpawnFx("boss_magma_slam", e.PositionX, e.PositionY, 0.30f, shakeTrauma: 0.35f, hitStopSeconds: 0.0f);
+                    }
+                    else
+                    {
+                        // Floor 3 Final Boss: Dark Knight — 3-Phase Crystal Bullet-Hell
+                        int count = phase >= 3 ? 8 : (phase == 2 ? 6 : 3);
+                        float spread = phase >= 2 ? 6.28f : 0.75f;
+                        float startA = phase >= 2 ? (Time.time * 0.85f) : (baseAngle - spread * 0.5f);
+                        for (int k = 0; k < count; k++)
+                        {
+                            float a = startA + (count > 1 ? (spread * k / (phase >= 2 ? count : count - 1)) : 0.0f);
+                            _actionSystem.SpawnProjectile(false, DamageType.Ice, 12 + (phase * 2), e.PositionX, e.PositionY + 0.25f, Mathf.Cos(a), Mathf.Sin(a), speed: 6.2f + phase, sizePx: 15.0f, colorOverride: new Color(0.85f, 0.28f, 1.0f, 1.0f));
+                        }
+
+                        PlaySfx(_sfxFrostCast, 0.65f);
                     }
 
-                    PlaySfx(_sfxFrostCast, 0.6f);
-                    SetEnemyAttackFlash(e.Id, 0.40f);
-                    _enemyAttackCooldowns[e.Id] = phase >= 3 ? 1.75f : 2.35f;
+                    SetEnemyAttackFlash(e.Id, 0.42f);
+                    _enemyAttackCooldowns[e.Id] = phase >= 3 ? 1.75f : 2.30f;
+                }
+                else if (string.Equals(e.EnemyType, "scorpion_red", StringComparison.OrdinalIgnoreCase))
+                {
+                    _actionSystem.SpawnProjectile(false, DamageType.Poison, 10, e.PositionX, e.PositionY + 0.2f, Mathf.Cos(baseAngle), Mathf.Sin(baseAngle), speed: 6.8f, sizePx: 12.0f);
+                    PlaySfx(_sfxBowShot, 0.50f);
+                    SetEnemyAttackFlash(e.Id, 0.32f);
+                    _enemyAttackCooldowns[e.Id] = 2.2f;
                 }
                 else if (string.Equals(e.EnemyType, "golem_magma", StringComparison.OrdinalIgnoreCase))
                 {
@@ -2801,7 +3103,8 @@ namespace Game.Presentation.UnityBridge
         private void UpdateBiomeMusic()
         {
             if (_bgmSource == null) return;
-            AudioClip target = _activeBoss != null
+            bool bossFighting = _activeBoss != null && _roomLockdown != null && _roomLockdown.IsBossAwake;
+            AudioClip target = bossFighting
                 ? _bgmBoss
                 : (_activeBiomeIndex == 1 ? _bgmForge : _bgmCrypt);
             if (target == null || _bgmSource.clip == target) return;
@@ -2810,20 +3113,75 @@ namespace Game.Presentation.UnityBridge
             _bgmSource.Play();
         }
 
+        private int ApplyGuardOrParryDamageReduction(int rawDamage)
+        {
+            if (!_isGuarding || _player == null) return rawDamage;
+
+            if (_guardParryWindow > 0.0f)
+            {
+                // Perfect Timed Parry: -90% damage + +12 MP + crisp Hit-Stop & cyan shockwave!
+                _guardParryWindow = 0.0f;
+                _player.RestoreMana(12);
+                _feelFeedback?.SpawnTelegraphPulse(_player.PositionX, _player.PositionY, new Color(0.35f, 0.96f, 1.0f, 1.0f), sizePx: 64.0f, duration: 0.35f);
+                _session?.FxPlayer.SpawnFx("fx_parry", _player.PositionX, _player.PositionY, 0.25f, shakeTrauma: 0.28f, hitStopSeconds: 0.04f);
+                PlaySfx(_sfxHeavyImpact, 0.72f);
+                ShowToast("✦ PHẢN ĐÒN HOÀN HẢO! (-90% DMG · +12 MP)");
+                return Math.Max(1, Mathf.RoundToInt(rawDamage * 0.10f));
+            }
+
+            // Active Shield Guard: Knight blocks 70%, others block 60%
+            bool isKnight = string.Equals(_selectedHeroKey, "knight", StringComparison.OrdinalIgnoreCase);
+            _feelFeedback?.SpawnTelegraphPulse(_player.PositionX, _player.PositionY, new Color(0.55f, 0.85f, 1.0f, 0.85f), sizePx: 42.0f, duration: 0.22f);
+            PlaySfx(_sfxButtonClick, 0.65f);
+            return Math.Max(1, Mathf.RoundToInt(rawDamage * (isKnight ? 0.30f : 0.40f)));
+        }
+
+        private static (int Hp, float Speed) ResolveEnemyRoleStats(string enemyType, int floorNumber)
+        {
+            // Glass-cannon ranged threats: low HP, must be prioritized first!
+            if (string.Equals(enemyType, "mage_frost", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(enemyType, "skeleton", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(enemyType, "scorpion_red", StringComparison.OrdinalIgnoreCase))
+            {
+                return (34 + (floorNumber * 8), 2.80f);
+            }
+
+            // Fast melee skirmishers: nimble swarm pressure
+            if (string.Equals(enemyType, "slime_blue", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(enemyType, "goblin", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(enemyType, "scorpion", StringComparison.OrdinalIgnoreCase))
+            {
+                return (38 + (floorNumber * 9), 3.15f);
+            }
+
+            // Heavy bruisers / tanks: high HP, slower stride, reward Shatter x2.5 & kiting
+            if (string.Equals(enemyType, "golem", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(enemyType, "golem_magma", StringComparison.OrdinalIgnoreCase))
+            {
+                return (82 + (floorNumber * 18), 1.95f);
+            }
+
+            // Mid-heavy fighters & ambushers (Orc, Hobgoblin, Mimic)
+            return (62 + (floorNumber * 14), 2.35f);
+        }
+
         private void HandleReactionVisualBurst(ReactionType type, float worldX, float worldY)
         {
             if (type == ReactionType.Combustion)
             {
+                _player?.RestoreMana(8);
                 SpawnTransientVfx(_fxElementalBurstSprite, worldX, worldY + 0.15f, 0.36f, 1.55f, false);
                 _session.FxPlayer.SpawnFx("reaction_combustion", worldX, worldY, 0.35f, shakeTrauma: 0.45f, hitStopSeconds: 0.045f);
             }
             else if (type == ReactionType.Shatter)
             {
+                _player?.RestoreMana(8);
                 SpawnTransientVfx(_fxElementalBurstSprite, worldX, worldY + 0.15f, 0.30f, 1.25f, false);
                 _session.FxPlayer.SpawnFx("reaction_shatter", worldX, worldY, 0.30f, shakeTrauma: 0.35f, hitStopSeconds: 0.055f);
             }
             else if (type == ReactionType.Electrocute)
             {
+                _player?.RestoreMana(8);
                 SpawnTransientVfx(_fxElementalBurstSprite, worldX, worldY + 0.15f, 0.26f, 1.10f, false);
                 _session.FxPlayer.SpawnFx("reaction_electrocute", worldX, worldY, 0.25f, shakeTrauma: 0.24f, hitStopSeconds: 0.0f);
             }
@@ -2990,8 +3348,46 @@ namespace Game.Presentation.UnityBridge
             return _knightDown;
         }
 
+        private void HandleRoomLocked(RoomNode room, bool isBossRoom, int enemyCount)
+        {
+            PlaySfx(_sfxDoorOpen, 0.82f);
+            if (isBossRoom)
+            {
+                ShowCenterBanner("⚔ ĐẤU TRƯỜNG BOSS ĐÃ KHÓA!", "Hạ gục Boss để mở rào chắn năng lượng!", 2.2f);
+            }
+            else
+            {
+                ShowToast($"🔒 PHÒNG ĐÃ KHÓA! Tiêu diệt {enemyCount} quái vật để mở cửa!");
+            }
+        }
+
+        private void HandleRoomCleared(RoomNode room, bool isBossRoom)
+        {
+            int rewardGold = isBossRoom ? 45 : 20;
+            _wallet?.AddGold(rewardGold);
+            _session?.Loop.AddGold(rewardGold);
+            _player?.Heal(isBossRoom ? 25 : 10);
+            _player?.RestoreMana(isBossRoom ? 30 : 15);
+            PlaySfx(_sfxCoinPickup, 0.85f);
+            PlaySfx(_sfxDoorOpen, 0.65f);
+            ShowCenterBanner(
+                "✦ ĐÃ DỌN SẠCH PHÒNG!",
+                $"+{rewardGold} Vàng  ·  Hồi +{(isBossRoom ? 25 : 10)} HP & +{(isBossRoom ? 30 : 15)} MP",
+                2.0f);
+        }
+
         private ActorDirectionalClips ResolveEnemyClips(string enemyType)
         {
+            if (string.Equals(enemyType, "OrcBoss", StringComparison.OrdinalIgnoreCase))
+            {
+                return _spriteBank.Get("orc_chieftain");
+            }
+
+            if (string.Equals(enemyType, "MagmaBoss", StringComparison.OrdinalIgnoreCase))
+            {
+                return _spriteBank.Get("golem_magma");
+            }
+
             if (string.Equals(enemyType, "CrystalBoss", StringComparison.OrdinalIgnoreCase))
             {
                 return _spriteBank.Get("dark_knight_boss");

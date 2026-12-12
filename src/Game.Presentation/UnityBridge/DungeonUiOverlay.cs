@@ -64,7 +64,14 @@ namespace Game.Presentation.UnityBridge
         public int AliveEnemyCount { get; set; }
         public int TotalFloorEnemies { get; set; }
         public bool ExitUnlocked { get; set; }
+        public bool IsRoomLocked { get; set; }
+        public int LockedRoomEnemiesLeft { get; set; }
         public bool IsGuarding { get; set; }
+        public bool BoonVampireSoul { get; set; }
+        public bool BoonElementalStorm { get; set; }
+        public bool BoonWindStep { get; set; }
+        public string SelectedHeroKey { get; set; } = "knight";
+        public Action<string> OnStartWithHero { get; set; }
         public bool IsMuted { get; set; }
         public string CenterBannerTitle { get; set; }
         public string CenterBannerSubtitle { get; set; }
@@ -110,6 +117,12 @@ namespace Game.Presentation.UnityBridge
         private Texture2D _heroIdleSheet;
         private Texture2D _heroDashSheet;
         private Texture2D _heroGuardSheet;
+        private Texture2D _mageIdleSheet;
+        private Texture2D _mageDashSheet;
+        private Texture2D _mageGuardSheet;
+        private Texture2D _darkKnightIdleSheet;
+        private Texture2D _darkKnightDashSheet;
+        private Texture2D _darkKnightGuardSheet;
         private Texture2D _merchantIdleSheet;
         private Texture2D _iconGold;
         private Texture2D _iconHealthPotion;
@@ -127,6 +140,7 @@ namespace Game.Presentation.UnityBridge
         private float _bossTrailRatio = 1.0f;
         private int _selectedInventoryIndex;
         private bool _isGuideOpen;
+        private bool _isHeroSelectOpen;
         private int _guideTabIndex;
 
         private sealed class InventoryDisplayGroup
@@ -204,6 +218,12 @@ namespace Game.Presentation.UnityBridge
                     break;
             }
 
+            if (_isHeroSelectOpen)
+            {
+                DrawBackdrop(0.68f);
+                DrawHeroSelectOverlay(vm);
+            }
+
             if (_isGuideOpen)
             {
                 DrawBackdrop(0.68f);
@@ -242,9 +262,10 @@ namespace Game.Presentation.UnityBridge
 
             Rect portraitBox = new Rect(card.x + 10, card.y + 12, 56, 56);
             GUI.Box(portraitBox, string.Empty, _skin.InsetStyle);
-            if (_heroIdleSheet != null)
+            Texture2D activeIdle = ResolveHeroIdleSheet(vm.SelectedHeroKey);
+            if (activeIdle != null)
             {
-                _skin.DrawCroppedStripFrame(new Rect(portraitBox.x + 4, portraitBox.y + 4, 48, 48), _heroIdleSheet, 0);
+                _skin.DrawCroppedStripFrame(new Rect(portraitBox.x + 4, portraitBox.y + 4, 48, 48), activeIdle, 0);
             }
 
             Color portraitBorder = isLowHp
@@ -317,6 +338,9 @@ namespace Game.Presentation.UnityBridge
                 _skin.SmallLeftStyle,
                 Color.white);
 
+            // Active Boon Badges (Hades-style persistent run power indicators)
+            DrawActiveBoonBadges(card.xMax + 8, card.y, vm);
+
             // Status Effect Pills directly below Hero Card
             DrawStatusEffectBadges(card.x, card.yMax + 6, vm.PlayerStatusEffects);
 
@@ -350,10 +374,19 @@ namespace Game.Presentation.UnityBridge
                     _skin.SubtitleStyle,
                     PixelUiSkin.ColorGoldAccent);
 
-                // Gate Unlock / Remaining Enemies Counter Pill
+                // Gate Unlock / Room Lockdown Counter Pill
                 Rect gatePill = new Rect((Screen.width - ribW) * 0.5f, 50, ribW, 24);
                 GUI.Box(gatePill, string.Empty, _skin.InsetStyle);
-                if (vm.ExitUnlocked)
+                if (vm.IsRoomLocked)
+                {
+                    _skin.DrawBorderRect(gatePill, PixelUiSkin.ColorCrimsonHi, 1.5f);
+                    _skin.DrawShadowedLabel(
+                        gatePill,
+                        $"🔒 PHÒNG ĐANG KHÓA  ·  DIỆT CÒN {vm.LockedRoomEnemiesLeft} QUÁI",
+                        _skin.SmallCenteredStyle,
+                        PixelUiSkin.ColorCrimsonHi);
+                }
+                else if (vm.ExitUnlocked)
                 {
                     _skin.DrawBorderRect(gatePill, PixelUiSkin.ColorUpgrade, 1.5f);
                     _skin.DrawShadowedLabel(gatePill, "✦ CỔNG TẦNG SAU ĐÃ MỞ! TÌM CẦU THANG", _skin.SmallCenteredStyle, PixelUiSkin.ColorUpgrade);
@@ -485,8 +518,10 @@ namespace Game.Presentation.UnityBridge
             DrawSkillSlot(startX + (slotW + gap) * 1, y, slotW, slotH, "2/Q", "12MP", vm.IceCooldown, 0.85f, currentMana >= 12, false, _iconFrostLance, false, new Color(0.42f, 0.90f, 1.0f, 1.0f));
             DrawSkillSlot(startX + (slotW + gap) * 2, y, slotW, slotH, "3/F", "15MP", vm.LightningCooldown, 1.15f, currentMana >= 15, false, _iconLightningOrb, false, new Color(1.0f, 0.92f, 0.30f, 1.0f));
             DrawSkillSlot(startX + (slotW + gap) * 3, y, slotW, slotH, "4", "14MP", vm.PoisonCooldown, 1.40f, currentMana >= 14, false, _iconPoisonBolt, false, new Color(0.45f, 0.96f, 0.42f, 1.0f));
-            DrawSkillSlot(startX + (slotW + gap) * 4, y, slotW, slotH, "SHF", "Lướt", vm.DashCooldown, dashMax, true, false, _heroDashSheet, true, PixelUiSkin.ColorCyanAccent);
-            DrawSkillSlot(startX + (slotW + gap) * 5, y, slotW, slotH, "C", "Khiên", 0.0f, 1.0f, true, vm.IsGuarding, _heroGuardSheet, true, PixelUiSkin.ColorGoldAccent);
+            Texture2D activeDash = ResolveHeroDashSheet(vm.SelectedHeroKey);
+            Texture2D activeGuard = ResolveHeroGuardSheet(vm.SelectedHeroKey);
+            DrawSkillSlot(startX + (slotW + gap) * 4, y, slotW, slotH, "SHF", "Lướt", vm.DashCooldown, dashMax, true, false, activeDash, true, PixelUiSkin.ColorCyanAccent);
+            DrawSkillSlot(startX + (slotW + gap) * 5, y, slotW, slotH, "C", "Khiên", 0.0f, 1.0f, true, vm.IsGuarding, activeGuard, true, PixelUiSkin.ColorGoldAccent);
         }
 
         private void DrawSkillSlot(
@@ -570,10 +605,10 @@ namespace Game.Presentation.UnityBridge
             float btnW = box.width - 68;
             float btnX = box.x + 34;
 
-            if (GUI.Button(new Rect(btnX, y, btnW, 44), "⚔  CHƠI MỚI (NEW GAME)", _skin.PrimaryButtonStyle))
+            if (GUI.Button(new Rect(btnX, y, btnW, 44), "⚔  CHƠI MỚI (CHỌN NHÂN VẬT)", _skin.PrimaryButtonStyle))
             {
                 _isGuideOpen = false;
-                vm.OnStartNewGame?.Invoke();
+                _isHeroSelectOpen = true;
             }
 
             y += 54;
@@ -782,11 +817,12 @@ namespace Game.Presentation.UnityBridge
             GUI.Box(equipBox, string.Empty, _skin.InsetStyle);
             _skin.DrawShadowedLabel(new Rect(equipBox.x + 10, equipBox.y + 6, equipBox.width - 20, 22), "TRANG BỊ HIỆN TẠI", _skin.SubtitleStyle, PixelUiSkin.ColorGoldAccent);
 
-            if (_heroIdleSheet != null)
+            Texture2D equipPortrait = ResolveHeroIdleSheet(vm.SelectedHeroKey);
+            if (equipPortrait != null)
             {
                 Rect pRect = new Rect(equipBox.x + 12, equipBox.y + 36, 56, 56);
                 GUI.Box(pRect, string.Empty, _skin.HudCardStyle);
-                _skin.DrawCroppedStripFrame(new Rect(pRect.x + 4, pRect.y + 4, 48, 48), _heroIdleSheet, 0);
+                _skin.DrawCroppedStripFrame(new Rect(pRect.x + 4, pRect.y + 4, 48, 48), equipPortrait, 0);
             }
 
             string eqDmg = vm.EquippedWeapon != null
@@ -845,6 +881,106 @@ namespace Game.Presentation.UnityBridge
             return groups;
         }
 
+        private void DrawHeroSelectOverlay(DungeonUiViewModel vm)
+        {
+            Rect box = CenteredRect(790, 440);
+            GUI.Box(box, string.Empty, _skin.PanelStyle);
+
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 16, box.width, 38), "CHỌN LỚP NHÂN VẬT CHÍNH (3 VAI TRÒ)", _skin.HeaderStyle, PixelUiSkin.ColorGoldAccent);
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 54, box.width, 22), "Mỗi nhân vật có bộ hoạt ảnh 9 hành động, chỉ số và lối chiến đấu riêng biệt", _skin.SmallCenteredStyle, PixelUiSkin.ColorMutedText);
+            _skin.DrawDivider(box.x + 30, box.y + 82, box.width - 60, PixelUiSkin.ColorCyanAccent);
+
+            (string Key, string Title, string Stats, string Weapon, string Passive, Texture2D Sheet, Color Accent)[] heroes =
+            {
+                (
+                    "knight",
+                    "HIỆP SĨ PHA LÊ",
+                    "HP 100 · MP 65 · Tốc 5.5",
+                    "Vũ khí: Kiếm Pha Lê (18 DMG)",
+                    "Thế mạnh: Cân bằng toàn diện, Giơ Khiên [C] giảm tới 70% sát thương!",
+                    _heroIdleSheet,
+                    PixelUiSkin.ColorCyanAccent
+                ),
+                (
+                    "mage",
+                    "PHÁP SƯ NGUYÊN TỐ",
+                    "HP 80 · MP 110 · Tốc 5.7",
+                    "Vũ khí: Trượng Băng (14 DMG)",
+                    "Thế mạnh: +35% sát thương 4 Phép & hồi Mana nhanh hơn +50%!",
+                    _mageIdleSheet ?? _heroIdleSheet,
+                    new Color(0.55f, 0.78f, 1.0f, 1.0f)
+                ),
+                (
+                    "dark_knight",
+                    "HẮC KỴ SĨ",
+                    "HP 130 · MP 45 · Tốc 5.1",
+                    "Vũ khí: Đại Kiếm Nặng (24 DMG)",
+                    "Thế mạnh: Máu cực trâu, chí mạng 18%, đòn nặng tự kích Băng Toái x2.5!",
+                    _darkKnightIdleSheet ?? _heroIdleSheet,
+                    new Color(0.92f, 0.42f, 0.96f, 1.0f)
+                )
+            };
+
+            float cardW = 236.0f;
+            float gap = 16.0f;
+            float startX = box.x + ((box.width - ((cardW * 3) + (gap * 2))) * 0.5f);
+            float y = box.y + 98.0f;
+            int animIdx = Mathf.FloorToInt(Time.time * 5.0f);
+
+            for (int i = 0; i < heroes.Length; i++)
+            {
+                var h = heroes[i];
+                Rect card = new Rect(startX + (cardW + gap) * i, y, cardW, 278.0f);
+                GUI.Box(card, string.Empty, _skin.InsetStyle);
+                _skin.DrawBorderRect(card, h.Accent, 1.5f);
+
+                Rect well = new Rect(card.x + (cardW - 84) * 0.5f, card.y + 12, 84, 84);
+                GUI.Box(well, string.Empty, _skin.HudCardStyle);
+                if (h.Sheet != null)
+                {
+                    int cols = Math.Max(1, Mathf.RoundToInt((float)h.Sheet.width / Math.Max(1, h.Sheet.height)));
+                    _skin.DrawCroppedStripFrame(new Rect(well.x + 6, well.y + 6, 72, 72), h.Sheet, animIdx % cols);
+                }
+
+                _skin.DrawShadowedLabel(new Rect(card.x + 8, card.y + 102, cardW - 16, 26), h.Title, _skin.SubtitleStyle, h.Accent);
+                _skin.DrawShadowedLabel(new Rect(card.x + 8, card.y + 128, cardW - 16, 20), h.Stats, _skin.SmallCenteredStyle, PixelUiSkin.ColorGoldAccent);
+                _skin.DrawShadowedLabel(new Rect(card.x + 12, card.y + 150, cardW - 24, 22), h.Weapon, _skin.SmallCenteredStyle, Color.white);
+                _skin.DrawShadowedLabel(new Rect(card.x + 12, card.y + 174, cardW - 24, 54), h.Passive, _skin.LabelWrappedStyle, PixelUiSkin.ColorMutedText);
+
+                if (GUI.Button(new Rect(card.x + 16, card.yMax - 46, cardW - 32, 36), "CHỌN & BẮT ĐẦU", _skin.PrimaryButtonStyle))
+                {
+                    _isHeroSelectOpen = false;
+                    vm.OnStartWithHero?.Invoke(h.Key);
+                }
+            }
+
+            if (GUI.Button(new Rect(box.x + ((box.width - 180) * 0.5f), box.yMax - 48, 180, 34), "QUAY LẠI", _skin.ButtonStyle))
+            {
+                _isHeroSelectOpen = false;
+            }
+        }
+
+        private Texture2D ResolveHeroIdleSheet(string heroKey)
+        {
+            if (string.Equals(heroKey, "mage", StringComparison.OrdinalIgnoreCase) && _mageIdleSheet != null) return _mageIdleSheet;
+            if (string.Equals(heroKey, "dark_knight", StringComparison.OrdinalIgnoreCase) && _darkKnightIdleSheet != null) return _darkKnightIdleSheet;
+            return _heroIdleSheet;
+        }
+
+        private Texture2D ResolveHeroDashSheet(string heroKey)
+        {
+            if (string.Equals(heroKey, "mage", StringComparison.OrdinalIgnoreCase) && _mageDashSheet != null) return _mageDashSheet;
+            if (string.Equals(heroKey, "dark_knight", StringComparison.OrdinalIgnoreCase) && _darkKnightDashSheet != null) return _darkKnightDashSheet;
+            return _heroDashSheet;
+        }
+
+        private Texture2D ResolveHeroGuardSheet(string heroKey)
+        {
+            if (string.Equals(heroKey, "mage", StringComparison.OrdinalIgnoreCase) && _mageGuardSheet != null) return _mageGuardSheet;
+            if (string.Equals(heroKey, "dark_knight", StringComparison.OrdinalIgnoreCase) && _darkKnightGuardSheet != null) return _darkKnightGuardSheet;
+            return _heroGuardSheet;
+        }
+
         private void DrawHowToPlayOverlay()
         {
             Rect box = CenteredRect(780, 520);
@@ -876,7 +1012,7 @@ namespace Game.Presentation.UnityBridge
                     "• DI CHUYỂN: Phím [W A S D] hoặc các phím mũi tên.",
                     "• TẤN CÔNG CẬN CHIẾN: [Chuột Trái] hoặc [Space] — Combo 3 nhịp (hồi chiêu 0.38s; nhịp 3 chém rộng + đẩy lùi, hồi 0.54s). Mỗi cú đánh trúng hồi +5 MP.",
                     "• LƯỚT NÉ ĐÒN: [Left Shift] — Lướt xa ~3.2 ô xuyên qua đạn địch kèm bất tử ngắn (hồi chiêu 1.8s; giảm còn 0.95s với Phước Lành Bước Chân Gió).",
-                    "• GIƠ KHIÊN THỦ THẾ: Giữ phím [C] để vào tư thế phòng thủ 4 hướng.",
+                    "• GIƠ KHIÊN & PHẢN ĐÒN [C]: Giữ [C] đỡ giảm 60% sát thương! Bấm [C] đúng khoảnh khắc trúng đòn (0.28s) sẽ PHẢN ĐÒN giảm 90% sát thương & hồi ngay +12 MP!",
                     "• 4 PHÉP NGUYÊN TỐ (nhắm theo tâm ngắm chuột):",
                     "    [1 / Chuột Phải] Cầu Lửa (12 MP)  ·  [2 / Q] Thương Băng (12 MP)",
                     "    [3 / F] Sét Lan (15 MP)            ·  [4] Nổ Độc (14 MP)",
@@ -901,11 +1037,11 @@ namespace Game.Presentation.UnityBridge
             {
                 string[] lines =
                 {
-                    "• LUẬT MỞ CỔNG SANG TẦNG: Cổng cầu thang pha lê ban đầu bị phong ấn. Bạn PHẢI tiêu diệt toàn bộ quái vật trên tầng để mở khóa cổng!",
-                    "• PHƯỚC LÀNH PHA LÊ (BOON 1/3): Mỗi khi xuống tầng mới, bạn được chọn 1 trong 3 sức mạnh cổ đại (Hút Máu, Bão Nguyên Tố, Bước Chân Gió) cộng dồn vĩnh viễn.",
-                    "• CỬA HÀNG & RƯƠNG KHO BÁU: Mỗi tầng có Thương nhân ở phòng đầu, 2–3 Rương kho báu và 1 Bệ Pha Lê hồi HP/MP [E].",
-                    "• CẨN THẬN RƯƠNG GIẢ MIMIC: Từ Tầng 2 trở đi, một số rương là quái Mimic ngụy trang — hãy quan sát kỹ khi lại gần!",
-                    "• BOSS TẦNG 3 — HẮC KỴ SĨ (3 PHA): Kích thước khổng lồ với 3 pha chiến đấu (Pha 1 đuổi chém, Pha 2 đạn xoay 6 tia, Pha 3 cuồng nộ 8 tia). Hạ Boss để khôi phục Trái Tim Pha Lê và chiến thắng!"
+                    "• KHÓA PHÒNG KIỂU SOUL KNIGHT: Khi bước vào phòng có quái, rào năng lượng tự động chặn kín mọi cửa ra vào! Diệt sạch quái trong phòng để mở cửa & nhận thưởng dọn phòng kiểu Hades (+Vàng, +HP, +MP).",
+                    "• LUẬT MỞ CỔNG SANG TẦNG: Cổng cầu thang pha lê chỉ mở khi tiêu diệt toàn bộ quái và Boss của tầng!",
+                    "• PHƯỚC LÀNH PHA LÊ (BOON 1/3): Mỗi khi xuống tầng mới, chọn 1 trong 3 sức mạnh cổ đại (Hút Máu, Bão Nguyên Tố, Bước Chân Gió) cộng dồn vĩnh viễn.",
+                    "• 3 BOSS CHÍNH KHỔNG LỒ CHO 3 TẦNG: Tầng 1 — Tù Trưởng Orc (2.0×) · Tầng 2 — Cự Nhân Dung Nham (2.2×) · Tầng 3 — Hắc Kỵ Sĩ Pha Lê 3 Pha (2.1×).",
+                    "• CẨN THẬN RƯƠNG GIẢ MIMIC: Từ Tầng 2–3, một số rương vàng là Mimic/Mimic Hoàng Kim ngụy trang!"
                 };
                 DrawGuideLines(body, lines);
             }
@@ -1222,6 +1358,40 @@ namespace Game.Presentation.UnityBridge
             }
         }
 
+        private void DrawActiveBoonBadges(float startX, float startY, DungeonUiViewModel vm)
+        {
+            float y = startY;
+            if (vm.BoonVampireSoul)
+            {
+                DrawBoonPill(startX, y, "Hút Hồn", PixelUiSkin.ColorCrimsonHi);
+                y += 28.0f;
+            }
+
+            if (vm.BoonElementalStorm)
+            {
+                DrawBoonPill(startX, y, "Bão NT", PixelUiSkin.ColorCyanAccent);
+                y += 28.0f;
+            }
+
+            if (vm.BoonWindStep)
+            {
+                DrawBoonPill(startX, y, "Bước Gió", PixelUiSkin.ColorUpgrade);
+            }
+        }
+
+        private void DrawBoonPill(float x, float y, string label, Color accent)
+        {
+            Rect r = new Rect(x, y, 86.0f, 24.0f);
+            GUI.Box(r, string.Empty, _skin.InsetStyle);
+            _skin.DrawBorderRect(r, accent, 1.5f);
+            if (_iconBoonCrystal != null)
+            {
+                GUI.DrawTexture(new Rect(x + 4, y + 3, 16, 18), _iconBoonCrystal, ScaleMode.ScaleToFit);
+            }
+
+            _skin.DrawShadowedLabel(new Rect(x + 22, y + 1, 60, 22), label, _skin.SmallLeftStyle, accent);
+        }
+
         private void DrawStatusEffectBadges(float startX, float y, IReadOnlyList<StatusEffect> effects)
         {
             if (effects == null || effects.Count == 0)
@@ -1357,6 +1527,12 @@ namespace Game.Presentation.UnityBridge
             _heroIdleSheet = LoadCrispIcon("Art/Heroes/knight/knight_down_idle");
             _heroDashSheet = LoadCrispIcon("Art/Heroes/knight/knight_down_dash");
             _heroGuardSheet = LoadCrispIcon("Art/Heroes/knight/knight_down_guard");
+            _mageIdleSheet = LoadCrispIcon("Art/Heroes/mage/mage_down_idle");
+            _mageDashSheet = LoadCrispIcon("Art/Heroes/mage/mage_down_dash");
+            _mageGuardSheet = LoadCrispIcon("Art/Heroes/mage/mage_down_guard");
+            _darkKnightIdleSheet = LoadCrispIcon("Art/Heroes/dark_knight/dark_knight_down_idle");
+            _darkKnightDashSheet = LoadCrispIcon("Art/Heroes/dark_knight/dark_knight_down_dash");
+            _darkKnightGuardSheet = LoadCrispIcon("Art/Heroes/dark_knight/dark_knight_down_guard");
             _merchantIdleSheet = LoadCrispIcon("Art/NPC/merchant/merchant_down_idle");
             _iconGold = LoadCrispIcon("Art/Loot/loot_gold_pile");
             _iconHealthPotion = LoadCrispIcon("Art/Loot/loot_health_potion");

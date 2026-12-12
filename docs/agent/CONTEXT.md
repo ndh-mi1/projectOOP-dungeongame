@@ -1,9 +1,9 @@
 # ẢNH CHỤP NGỮ CẢNH DỰ ÁN (PROJECT CONTEXT SNAPSHOT)
-<!-- Cập nhật lần cuối: 2026-12-08 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
+<!-- Cập nhật lần cuối: 2026-12-10 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P5 (Testing, QA, Game Feel Polish & Packaging — **100% Hợp Nhất TV1+TV2 + Đợt Polish Game Feel, UI/UX 9-Slice, MAP Redesign, Luật mở cổng diệt hết quái, Boss 1.85×, Attack/Dash Cooldown, Gộp đồ `×N`, Hướng dẫn 3 tab**) | **Trạng thái:** in_progress (**`237/237` test cases NUnit PASS**: `214` Core + `23` Presentation; Unity 6 C# Compile `0 Errors / 0 Warnings`; `check-core-purity` `0/80`; `check-code-smells` `0/104`; `0` tệp `src/Game.Core/` bị sửa trên nhánh polish).
-- **Mốc kiểm tra:** Đang ở nhánh `feat/tv1-polish-game-feel` (chưa commit, chờ TV1 playtest trực tiếp trong Unity Editor và đóng gói lại Windows x64 `.exe`).
+- **Phase hiện tại:** P5 (Testing, QA, Soul Knight/Hades Combat Polish & Packaging — **3 Lớp Nhân Vật (`knight`, `mage`, `dark_knight`), 3 Boss Chính Khổng Lồ (`2.0×–2.2×`), 12 Loại Quái Phân Tầng, Khóa Phòng Soul Knight + Sương Mù 3 Lớp Bayer Dither, Hành Lang 2 Ô, Guard `-60%` / Perfect Parry `-90% +12 MP`, UI 9-Slice Tiếng Việt**) | **Trạng thái:** in_progress (**`243/243` NUnit PASS**: `220` Core + `23` Presentation; Unity 6 C# Compile `0 Errors / 0 Warnings`; `check-core-purity` `0/82`; `check-code-smells` `0/107`; `0` sửa đổi `src/Game.Core/`).
+- **Mốc kiểm tra:** Hợp nhất sạch `feat/tv1-soulknight-rooms-bosses` → `main` & `dev`, sẵn sàng Build Windows x64 `.exe` bản cuối (Clean-room ≤ 3 phút) và bảo vệ MI4090.
 - **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)
@@ -39,5 +39,5 @@
 - **R3 (Kỷ luật Git Blame):** Phải phân bố commit ngay từ Tuần 1, không dồn việc vào cuối kỳ.
 
 ## 6. VIỆC DANG DỞ (NEXT ACTIONS)
-- Nhánh `feat/tv1-polish-game-feel` đã hoàn thiện toàn bộ nâng cấp Presentation (UI/UX 9-slice, MAP AO + Wang nước 16 ô + quầng sáng pixel, khóa cổng diệt hết quái, Boss 1.85×, Attack/Dash Cooldown, gộp đồ túi `×N`, Hướng dẫn chơi 3 tab) với `0` sửa đổi `src/Game.Core/`.
-- 4 đầu mục tiếp theo: (1) TV1 playtest thực tế trong Unity Editor & tự commit/merge `feat/tv1-polish-game-feel` → `main`; (2) Build lại bản Windows Standalone `.exe x64` Clean-room ≤ 3 phút (W5.8); (3) Quay Video Demo 3–5 phút & hoàn thiện Báo cáo PDF 6 chương (W5.9–W5.10); (4) Diễn tập vấn đáp `/grill-me` (W5.11).
+- Nhánh `feat/tv1-soulknight-rooms-bosses` đã hoàn thiện và hợp nhất vào `main` & `dev` (`243/243` NUnit PASS, `0` lỗi compile/purity/smells, `0` sửa đổi `src/Game.Core/`).
+- 3 đầu mục cuối trước ngày bảo vệ: (1) Review cùng TV2 trước khi merge nhánh `origin/feat/tv2-world-inventory` (`0e3130e` — lưu ý kiểm tra việc xóa `BspNode.cs` & thêm `ProjectSettings/`); (2) Build bản Windows x64 `.exe` cuối cùng Clean-room ≤ 3 phút (W5.8); (3) Quay Video Demo 3–5 phút, hoàn thiện Báo cáo PDF 6 chương & diễn tập `/grill-me` (W5.9–W5.11).
