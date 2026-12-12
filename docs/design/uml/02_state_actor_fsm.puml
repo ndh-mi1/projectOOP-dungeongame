@@ -1,0 +1,44 @@
+@startuml ActorStateMachine_FSM
+title State Machine 1 (TV1): ActorStateMachine with Polymorphic Guards
+
+[*] --> IdleState : Actor constructor\n(CanMove=true, CanAttack=true,\nCanTakeDamage=true)
+
+IdleState --> MoveState : MoveCommand\n[CanMove == true]
+MoveState --> IdleState : Zero velocity
+
+IdleState --> AttackState : TryPerformAttack()\n[CanAttack == true]
+MoveState --> AttackState : TryPerformAttack()\n[CanAttack == true]
+AttackState --> IdleState : duration elapsed
+
+IdleState --> HurtState : TriggerInvulnerability(0.3s)\n[i-frames: CanTakeDamage=false]
+MoveState --> HurtState : TriggerInvulnerability(0.3s)
+AttackState --> HurtState : TriggerInvulnerability(0.3s)
+HurtState --> IdleState : duration elapsed
+
+IdleState --> StunnedState : ApplyStun(duration)\n[BlocksVoluntaryActions=true]
+MoveState --> StunnedState : ApplyStun(duration)
+AttackState --> StunnedState : ApplyStun(duration)
+StunnedState --> IdleState : duration elapsed
+
+note right of StunnedState
+  GUARD in ActorStateMachine.TryTransitionTo():
+  Blocks MoveState & AttackState while
+  CurrentState.BlocksVoluntaryActions == true
+end note
+
+IdleState --> DeadState : TakeDamage() -> HP == 0
+MoveState --> DeadState : TakeDamage() -> HP == 0
+AttackState --> DeadState : TakeDamage() -> HP == 0
+HurtState --> DeadState : Lethal bypass / HP == 0
+StunnedState --> DeadState : TakeDamage() -> HP == 0
+
+DeadState --> [*]
+
+note bottom of DeadState
+  TERMINAL GUARD (BUG-02):
+  CurrentState.IsTerminal == true
+  Blocks ALL transitions out of DeadState
+  and Actor.Heal() refuses revival.
+end note
+
+@enduml

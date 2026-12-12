@@ -1,0 +1,63 @@
+@startuml CrossModule_TV1_TV2_Sequence
+title Sequence Diagram 2 (Cross-Module TV1 <-> TV2): Weapon Strike -> Enemy Death -> Room Unlock -> Loot -> Audio & UI
+
+actor Player
+participant "WeaponAttackExecutor\n(TV2 Core.Items)" as Exec
+participant "IWeapon / WeaponDecorator\n(TV2 Decorator)" as Wep
+participant "CombatResolver\n(TV1 Core.Combat)" as Combat
+participant "Enemy\n(TV1 Core.Entities)" as Enemy
+participant "IGameEventBus\n(Shared Observer Bridge)" as Bus
+participant "RoomEncounterDirector\n(TV2 Core.World)" as RoomDir
+participant "Floor\n(TV2 Core.World)" as Floor
+participant "LootDirector + LootRoller\n(TV2 Core.Items)" as Loot
+participant "AchievementTracker\n(TV2 Core.Items)" as Ach
+participant "AudioManager & NotificationFeed\n(TV2 Presentation)" as Pres
+
+Player -> Exec : Strike(activeWeapon, enemy, armor, targetEffects)
+activate Exec
+Exec -> Wep : RollDamage(rng)
+Wep --> Exec : DamageInfo (e.g. Fire/Frost/Crit)
+Exec -> Combat : ExecuteAttack(enemy, damageInfo, armor, isBlunt, targetEffects)
+activate Combat
+Combat -> Enemy : TakeDamage(finalDamage)
+activate Enemy
+
+alt Enemy HP reaches 0 (OnKilled)
+    Enemy -> Enemy : StateMachine.TryTransitionTo(DeadState)
+    Enemy -> Bus : Publish(EnemyKilledEvent(id, type, pos, xp))
+    activate Bus
+
+    Bus -> RoomDir : HandleEnemyKilled(evt)
+    activate RoomDir
+    RoomDir -> RoomDir : room.MarkEnemyDefeated(id)
+    opt Last enemy in room defeated
+        RoomDir -> Floor : SetTile(perimeter, TileKind.Door)\n[LockedDoor -> Door (IsWalkable=true)]
+        RoomDir -> Bus : Publish(RoomStateChangedEvent(Cleared))
+    end
+    deactivate RoomDir
+
+    Bus -> Loot : HandleEnemyKilled(evt)
+    activate Loot
+    Loot -> Loot : LootRoller.RollCategory() [O(log K) + Pity]
+    Loot -> Loot : LootFactoryBase.CreateLoot() [Factory Method]
+    Loot -> Bus : Publish(LootSpawnedEvent(pos, item, gold))
+    deactivate Loot
+
+    Bus -> Ach : HandleEnemyKilled(evt)
+    opt First kill / 10 kills / Boss kill
+        Ach -> Bus : Publish(AchievementUnlockedEvent)
+    end
+
+    Bus -> Pres : HandleEnemyKilled / HandleLootSpawned / HandleAchievement
+    Pres -> Pres : PlaySfx("sfx_enemy_death") & Enqueue Toast
+    deactivate Bus
+end
+
+deactivate Enemy
+deactivate Combat
+deactivate Exec
+
+Player -> Loot : PickupAt(pos, inventory)
+Loot -> Bus : Publish(InventoryChangedEvent)
+
+@enduml

@@ -1,15 +1,15 @@
-# THƯ MỤC NGUỒN SƠ ĐỒ UML (PLANTUML SOURCE)
-<!-- Cập nhật: 2026-11-19 | Sở hữu: Cả hai (Nguyễn Đình Huy & Nguyễn Công Huy) -->
+# Sơ đồ UML (PlantUML) — Crystal Depths
 
-Thư mục này chứa toàn bộ mã nguồn PlantUML (`.puml`) phục vụ cho việc sinh tự động sơ đồ kiến trúc phần mềm, bảo đảm tính đồng bộ 100% giữa thiết kế và mã nguồn C#.
+Bộ **5 sơ đồ UML chuẩn Checklist K69 (Tiêu chí 4.1 & 4.2)**, được đồng bộ 1-1 trực tiếp từ mã nguồn C# thực tế (`src/Game.Core/`, `src/Game.Infrastructure/`, `src/Game.Presentation/`), **0 lớp ma**:
 
-## 1. QUY TẮC ĐỒNG BỘ MÃ NGUỒN (UML DRIFT PREVENTION)
-1. Tên lớp, thuộc tính, kiểu dữ liệu và danh sách tham số phương thức trong file `.puml` bắt buộc phải khớp chính xác 1-1 với mã C# tương ứng.
-2. Khi có sự thay đổi trong code (thêm hàm, đổi tên lớp), bắt buộc chạy workflow `/uml-sync` để cập nhật lại tệp `.puml`.
-3. Bản vẽ UML Class Diagram tổng thể bắt buộc vẽ trên **01 sơ đồ duy nhất**, không ghép nối các ảnh rời rạc.
+| STT | Tệp PlantUML | Loại sơ đồ | Nội dung & Minh chứng Checklist |
+| :---: | :--- | :--- | :--- |
+| 1 | `01_class_diagram_full.puml` | **Class Diagram tổng** | ≥30 lớp/interface thực chất TV1 + TV2, đủ **6 quan hệ UML** (`Inheritance`, `Realization`, `Composition`, `Aggregation`, `Association`, `Dependency`) & 7 GoF Patterns (Tiêu chí **4.1**). |
+| 2 | `02_state_actor_fsm.puml` | **State Machine (TV1)** | `ActorStateMachine` (6 trạng thái) + Guard chặn `Stunned` & `DeadState.IsTerminal` (Tiêu chí **4.2**). |
+| 3 | `03_state_room_and_lifecycle.puml` | **State Machine (TV2)** | `RoomNode` (`Locked → Active [LockedDoor] → Cleared [Door]`) & Guard vòng đời `ScreenManager` (`Pause -/-> GameOver`) (Tiêu chí **4.2**). |
+| 4 | `04_sequence_fixed_tick.puml` | **Sequence (TV1)** | Chuỗi lời gọi 1 khung hình cố định 60Hz `GameLoop.Step()` qua `ITileQuery` & `CollisionDetector` (Tiêu chí **4.2**). |
+| 5 | `05_sequence_cross_module_tv1_tv2.puml` | **Sequence Xuyên phân hệ TV1↔TV2** | Chuỗi `WeaponAttackExecutor` (TV2) → `CombatResolver`/`Enemy` (TV1) → `IGameEventBus` → `RoomEncounterDirector` + `LootDirector` + `AchievementTracker` + `AudioManager` (TV2) (Tiêu chí **4.2 & 4.4**). |
 
-## 2. QUY ƯỚC MÀU SẮC THEO PHÂN HỆ
-- **Gói Core Combat (Đình Huy):** Nền `#FEE2E2` (Đỏ nhạt), viền `#EF4444`.
-- **Gói Core World & Items (Công Huy):** Nền `#DBEAFE` (Xanh dương nhạt), viền `#3B82F6`.
-- **Gói Chung / Contracts:** Nền `#FEF3C7` (Vàng nhạt), viền `#F59E0B`.
-- **Gói Hạ Tầng / Presentation:** Nền `#F3F4F6` (Xám nhạt), viền `#6B7280`.
+## Cách xuất ảnh PNG/SVG đưa vào Báo cáo & Slide
+- **Cách 1 (VS Code):** Cài extension *PlantUML* (`jebbs.plantuml`) → mở từng file `.puml` → nhấn `Alt + D` để xem trước hoặc `Ctrl + Shift + P` → `PlantUML: Export Current Diagram`.
+- **Cách 2 (Online không cần cài):** Mở [https://www.plantuml.com/plantuml/uml](https://www.plantuml.com/plantuml/uml) → dán nội dung file `.puml` → tải ảnh `.svg`/`.png` sắc nét.
