@@ -1,0 +1,391 @@
+@startuml CrystalDepths_FullClassDiagram
+title Crystal Depths - Unified UML Class Diagram (TV1 + TV2, >= 30 Real Classes, 6 UML Relationships)
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+
+' ============================================================
+' 1. CORE CONTRACTS (DIP & ISP - Shared Boundary TV1 <-> TV2)
+' ============================================================
+package "Game.Core.Contracts" #EEF5FC {
+    interface IDamageable {
+        +CurrentHealth : int
+        +MaxHealth : int
+        +IsDead : bool
+        +TakeDamage(info : DamageInfo) : void
+        +Heal(amount : int) : void
+    }
+
+    interface IMovable {
+        +BaseSpeed : float
+        +Move(dirX : float, dirY : float, dt : float) : void
+    }
+
+    interface ITileQuery {
+        +IsWalkable(x : int, y : int) : bool
+        +IsOpaque(x : int, y : int) : bool
+    }
+
+    interface IGameEventBus {
+        +Publish<T>(event : T) : void
+        +Subscribe<T>(handler : Action<T>) : void
+        +Unsubscribe<T>(handler : Action<T>) : void
+    }
+
+    interface IInputProvider {
+        +PollNextCommand() : IPlayerCommand
+    }
+
+    interface ISaveStorage {
+        +Write(key : string, payload : string) : void
+        +Exists(key : string) : bool
+        +Read(key : string) : string
+        +Delete(key : string) : bool
+        +ListKeys() : IReadOnlyList<string>
+    }
+
+    interface ISaveSerializer {
+        +Serialize<T>(value : T) : string
+        +Deserialize<T>(payload : string) : T
+    }
+}
+
+' ============================================================
+' 2. VALUE OBJECTS (Immutable Domain Primitives - TV1)
+' ============================================================
+package "Game.Core.ValueObjects" #F8FBF6 {
+    class Health {
+        +Current : int
+        +Max : int
+        +IsDead : bool
+        +Damage(amount : int) : void
+        +Heal(amount : int) : void
+    }
+
+    class DamageInfo <<struct>> {
+        +Amount : int
+        +Type : DamageType
+        +IsCritical : bool
+    }
+
+    class GridPos <<struct>> {
+        +X : int
+        +Y : int
+        +ManhattanDistance(other : GridPos) : int
+    }
+}
+
+' ============================================================
+' 3. TV1: ENTITIES, AI (STRATEGY), STATE (FSM), COMBAT & LOOP
+' ============================================================
+package "Game.Core.Entities & State & AI & Combat (TV1)" #FFF8F4 {
+    abstract class Entity {
+        +Id : Guid
+        +PositionX : float
+        +PositionY : float
+        +GridPosition : GridPos
+        +{abstract} Update(dt : float) : void
+        +SetPosition(x : float, y : float) : void
+    }
+
+    abstract class Actor {
+        -_health : Health
+        +Name : string
+        +BaseSpeed : float
+        +StateMachine : ActorStateMachine
+        +TakeDamage(info : DamageInfo) : void
+        +Heal(amount : int) : void
+        +Move(dx : float, dy : float, dt : float) : void
+        #OnKilled() : void
+    }
+
+    class RoguePlayer {
+        +CurrentMana : int
+        +MaxMana : int
+        +Level : int
+        +Experience : int
+        +ConsumeMana(amount : int) : bool
+        +RestoreMana(amount : int) : void
+        +GainExperience(amount : int) : void
+    }
+
+    class Enemy {
+        -_aiStrategy : IEnemyAI
+        -_eventBus : IGameEventBus
+        +EnemyType : string
+        +SetAIStrategy(strategy : IEnemyAI) : void
+        +PerformAITurn(target : Actor, query : ITileQuery, dt : float) : void
+    }
+
+    class BossEnemy {
+        +CurrentPhase : int
+        +TakeDamage(info : DamageInfo) : void
+    }
+
+    class MimicEnemy {
+        +IsAwakened : bool
+        +InteractAwaken() : void
+    }
+
+    interface IEnemyAI <<Strategy>> {
+        +BehaviorName : string
+        +DecideNextCell(enemy : Actor, target : Actor, query : ITileQuery) : GridPos
+    }
+
+    class ChaseAI
+    class KiteAI
+
+    interface IActorState <<State>> {
+        +CanMove : bool
+        +CanAttack : bool
+        +CanTakeDamage : bool
+        +IsTerminal : bool
+    }
+
+    class ActorStateMachine {
+        +CurrentState : IActorState
+        +TryTransitionTo(next : IActorState) : bool
+        +Update(dt : float) : void
+    }
+
+    abstract class StatusEffect {
+        +EffectType : StatusEffectType
+        +RemainingDuration : float
+        +Tick(target : Actor, dt : float) : void
+    }
+
+    class CombatResolver {
+        +CalculateDamage(raw : int, armor : int, crit : bool, mult : float, shatter : bool) : int
+        +ExecuteAttack(target : Actor, dmg : DamageInfo, armor : int, isBlunt : bool, effects : StatusEffectManager) : int
+    }
+
+    class ReactionResolver {
+        +TriggerReaction(...) : void
+    }
+
+    class GameLoop {
+        +LifecycleState : GameLifecycleState
+        +Step(frameDt : float) : int
+        +Start() : bool
+        +Pause() : bool
+        +Resume() : bool
+    }
+
+    class GameEventBus <<Observer>> {
+        +Publish<T>(event : T) : void
+        +Subscribe<T>(handler : Action<T>) : void
+        +Unsubscribe<T>(handler : Action<T>) : void
+    }
+}
+
+' ============================================================
+' 4. TV2: WORLD, ITEMS (DECORATOR + FACTORY), STORAGE & UI
+' ============================================================
+package "Game.Core.World (TV2)" #EBF7EE {
+    class TileKind <<Flyweight>> {
+        +Type : TileType
+        +IsWalkable : bool
+        +IsOpaque : bool
+        +StepDamage : int
+        +{static} FromType(type : TileType) : TileKind
+        +OnStep(actor : Actor, effects : StatusEffectManager) : void
+    }
+
+    class RoomNode {
+        +Id : int
+        +Width : int
+        +Height : int
+        +Type : RoomType
+        +State : RoomState
+        +Activate() : bool
+        +MarkEnemyDefeated(id : Guid) : bool
+        +Clear() : bool
+    }
+
+    class Floor {
+        -_tiles : TileKind[,]
+        -_rooms : List<RoomNode>
+        +FloorNumber : int
+        +Rooms : IReadOnlyList<RoomNode>
+        +IsWalkable(x : int, y : int) : bool
+        +IsOpaque(x : int, y : int) : bool
+    }
+
+    class DungeonGenerator {
+        +Generate(floor : int, w : int, h : int, depth : int) : Floor
+    }
+
+    class RoomEncounterDirector {
+        +OnPlayerEnteredCell(x : int, y : int) : RoomNode
+    }
+
+    class FogOfWarMap {
+        +UpdateVision(origin : GridPos, radius : int) : void
+        +GetVisibility(x : int, y : int) : TileVisibility
+    }
+}
+
+package "Game.Core.Items (TV2)" #FFFFF2 {
+    abstract class Item {
+        +Id : Guid
+        +Name : string
+        +Rarity : ItemRarity
+        +{abstract} Use(ctx : ItemUseContext) : bool
+        +Describe() : ItemDescriptor
+    }
+
+    interface IWeapon <<Component>> {
+        +Name : string
+        +BaseDamage : int
+        +DamageType : DamageType
+        +CritChance : float
+        +IsBlunt : bool
+        +CreateOnHitEffects() : IReadOnlyList<StatusEffect>
+    }
+
+    class Weapon {
+        +BaseDamage : int
+        +Use(ctx : ItemUseContext) : bool
+    }
+
+    class Armor {
+        +ArmorValue : int
+        +Use(ctx : ItemUseContext) : bool
+    }
+
+    abstract class Relic {
+        +BonusDamage : int
+        +BonusArmor : int
+        +OnHitDealt(bearer : RoguePlayer, dmg : int) : void
+    }
+
+    abstract class WeaponDecorator <<Decorator>> {
+        #Inner : IWeapon
+        +EnchantmentName : string
+    }
+
+    class FireEnchantment
+    class FrostEnchantment
+
+    class Inventory {
+        -_items : List<Item>
+        +Capacity : int
+        +Items : IReadOnlyList<Item>
+        +AddItem(item : Item) : bool
+        +RemoveItem(item : Item) : bool
+    }
+
+    class EquipmentSlots {
+        +WeaponItem : Weapon
+        +ActiveWeapon : IWeapon
+        +Armor : Armor
+        +Enchant(factory : Func<IWeapon, WeaponDecorator>) : bool
+    }
+
+    abstract class LootFactoryBase <<FactoryMethod>> {
+        +{abstract} CreateLoot(rng : Random, floor : int) : Item
+        +RollGold(rng : Random, floor : int) : int
+    }
+
+    class LootRoller {
+        +RoomsWithoutHealthPotion : int
+        +RollCategory() : LootCategory
+    }
+
+    class LootDirector {
+        +GroundLoot : IReadOnlyList<GroundLoot>
+        +PickupAt(pos : GridPos, inv : Inventory) : int
+    }
+
+    class WeaponAttackExecutor {
+        +Strike(weapon : IWeapon, target : Actor, armor : int, effects : StatusEffectManager) : int
+    }
+}
+
+package "Game.Core.Storage & Infrastructure & Presentation" #F2F6FA {
+    class SaveManager {
+        +Save(slot : string, data : GameSaveData) : void
+        +Load(slot : string) : GameSaveData
+        +TryLoad(slot : string, out data, out err) : bool
+    }
+
+    class FileSaveStorage
+    class JsonSaveSerializer
+
+    class ScreenManager {
+        +CurrentScreen : IScreen
+        +SwitchTo(id : ScreenId) : bool
+        +PushOverlay(id : ScreenId) : bool
+        +PopOverlay() : bool
+    }
+
+    class GameBootstrap <<CompositionRoot>> {
+        +CreateCombatSession(...) : CombatSessionContext
+        +CreateWorldSession(...) : WorldSessionContext
+    }
+}
+
+' ============================================================
+' 6 UML RELATIONSHIPS EXPLICITLY MAPPED TO CODE
+' ============================================================
+
+' 1. Inheritance (<|--)
+Entity <|-- Actor
+Actor <|-- RoguePlayer
+Actor <|-- Enemy
+Enemy <|-- BossEnemy
+Enemy <|-- MimicEnemy
+Item <|-- Weapon
+Item <|-- Armor
+Item <|-- Relic
+WeaponDecorator <|-- FireEnchantment
+WeaponDecorator <|-- FrostEnchantment
+
+' 2. Realization (<|..)
+IDamageable <|.. Actor
+IMovable <|.. Actor
+ITileQuery <|.. Floor
+IGameEventBus <|.. GameEventBus
+IEnemyAI <|.. ChaseAI
+IEnemyAI <|.. KiteAI
+IWeapon <|.. Weapon
+IWeapon <|.. WeaponDecorator
+ISaveStorage <|.. FileSaveStorage
+ISaveSerializer <|.. JsonSaveSerializer
+
+' 3. Composition (*--) — Whole owns Part lifecycle
+Actor *-- "1" Health : composition
+Actor *-- "1" ActorStateMachine : composition
+Floor *-- "1..*" RoomNode : composition
+
+' 4. Aggregation (o--) — Container references external Parts
+Inventory o-- "0..*" Item : aggregation
+WeaponDecorator o-- "1" IWeapon : wraps
+GameLoop o-- "0..*" Enemy : manages
+
+' 5. Association (-->)
+Enemy --> "1" IEnemyAI : delegates
+EquipmentSlots --> "0..1" IWeapon : active
+EquipmentSlots --> "0..1" Armor : equipped
+Floor --> "1..*" TileKind : flyweight grid
+SaveManager --> "1" ISaveStorage : DIP
+SaveManager --> "1" ISaveSerializer : DIP
+LootDirector --> "1" IGameEventBus : subscribes
+LootDirector --> "1" LootRoller : rolls
+LootDirector --> "1..*" LootFactoryBase : creates
+RoomEncounterDirector --> "1" Floor : locks doors
+RoomEncounterDirector --> "1" IGameEventBus : subscribes
+ScreenManager --> "0..1" IGameEventBus : listens RunEnded
+
+' 6. Dependency (..>)
+CombatResolver ..> DamageInfo : uses
+CombatResolver ..> StatusEffect : checks Shatter
+WeaponAttackExecutor ..> CombatResolver : delegates
+WeaponAttackExecutor ..> IWeapon : rolls damage
+DungeonGenerator ..> Floor : creates
+GameBootstrap ..> GameLoop : wires (DI)
+GameBootstrap ..> SaveManager : wires (DI)
+GameBootstrap ..> ScreenManager : wires (DI)
+
+@enduml

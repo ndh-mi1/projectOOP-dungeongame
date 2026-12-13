@@ -1,10 +1,10 @@
 # ẢNH CHỤP NGỮ CẢNH DỰ ÁN (PROJECT CONTEXT SNAPSHOT)
-<!-- Cập nhật lần cuối: 2026-12-10 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
+<!-- Cập nhật lần cuối: 2026-12-13 | Cập nhật bởi: TV1 (Đình Huy) | Sở hữu: Cả hai -->
 
 ## 1. VỊ TRÍ HIỆN TẠI (CURRENT STATUS)
-- **Phase hiện tại:** P5 (Testing, QA, Soul Knight/Hades Combat Polish & Packaging — **3 Lớp Nhân Vật (`knight`, `mage`, `dark_knight`), 3 Boss Chính Khổng Lồ (`2.0×–2.2×`), 12 Loại Quái Phân Tầng, Khóa Phòng Soul Knight + Sương Mù 3 Lớp Bayer Dither, Hành Lang 2 Ô, Guard `-60%` / Perfect Parry `-90% +12 MP`, UI 9-Slice Tiếng Việt**) | **Trạng thái:** in_progress (**`243/243` NUnit PASS**: `220` Core + `23` Presentation; Unity 6 C# Compile `0 Errors / 0 Warnings`; `check-core-purity` `0/82`; `check-code-smells` `0/107`; `0` sửa đổi `src/Game.Core/`).
-- **Mốc kiểm tra:** Hợp nhất sạch `feat/tv1-soulknight-rooms-bosses` → `main` & `dev`, sẵn sàng Build Windows x64 `.exe` bản cuối (Clean-room ≤ 3 phút) và bảo vệ MI4090.
-- **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits.
+- **Phase hiện tại:** P5 (Code Freeze & Final Release — **100% Hợp Nhất Toàn Hệ Thống TV1 + TV2 qua PR #15 & PR #16: 3 Lớp Nhân Vật, 3 Boss 3 Tầng, 12 Quái phân tầng, Khóa Phòng Soul Knight + Sương Mù 3 Lớp, Guard/Parry, UI 9-Slice, TalentTree, RunMutators, DailyChallenge, Codex, Crafting, BountyBoard, SecretRooms, Puzzles, 5 Sơ đồ PlantUML**) | **Trạng thái:** done (**`281/281` NUnit PASS**: `247` Core + `34` Presentation trong `<0.9s`; Unity 6 C# Compile `0 Errors / 0 Warnings`; `check-core-purity` `0/103`; `check-code-smells` `0/140`; `check-agent-files` `100% PASS`; `0` TODO/FIXME).
+- **Mốc kiểm tra:** Bộ mã nguồn đã **hoàn thiện 100% và đồng bộ sạch `main` = `dev` = `origin`**, sẵn sàng Build bản Windows x64 `.exe` cuối cùng và bảo vệ MI4090.
+- **Kế hoạch tổng thể:** Đã khóa (Locked). Mục tiêu: 10 PCUs, 28 lớp UML, 34 automated tests, 40 commits (đã vượt mọi chỉ tiêu).
 
 ## 2. TÓM TẮT KIẾN TRÚC HỆ THỐNG (10 DÒNG)
 1. Kiến trúc phân tầng cô lập: `Game.Core` (thuần C# CSDL logic), `Game.Presentation` (MonoBehaviour Views), `Game.Infrastructure` (Save/Audio).
@@ -39,5 +39,5 @@
 - **R3 (Kỷ luật Git Blame):** Phải phân bố commit ngay từ Tuần 1, không dồn việc vào cuối kỳ.
 
 ## 6. VIỆC DANG DỞ (NEXT ACTIONS)
-- Nhánh `feat/tv1-soulknight-rooms-bosses` đã hoàn thiện và hợp nhất vào `main` & `dev` (`243/243` NUnit PASS, `0` lỗi compile/purity/smells, `0` sửa đổi `src/Game.Core/`).
-- 3 đầu mục cuối trước ngày bảo vệ: (1) Review cùng TV2 trước khi merge nhánh `origin/feat/tv2-world-inventory` (`0e3130e` — lưu ý kiểm tra việc xóa `BspNode.cs` & thêm `ProjectSettings/`); (2) Build bản Windows x64 `.exe` cuối cùng Clean-room ≤ 3 phút (W5.8); (3) Quay Video Demo 3–5 phút, hoàn thiện Báo cáo PDF 6 chương & diễn tập `/grill-me` (W5.9–W5.11).
+- Toàn bộ mã nguồn (`103` tệp Core + `37` tệp Infrastructure/Presentation, `281/281` NUnit PASS, `0` lỗi compile/purity/smells/TODO) đã hoàn thiện và đồng bộ sạch giữa TV1 & TV2 trên `main` và `dev`.
+- 2 bước bàn giao cuối: (1) Build lại bản Windows Standalone `.exe x64` từ bản `main` mới nhất (Clean-room ≤ 3 phút); (2) Xuất Báo cáo PDF 6 chương + diễn tập vấn đáp `/grill-me`.

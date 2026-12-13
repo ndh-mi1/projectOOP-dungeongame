@@ -1,0 +1,50 @@
+@startuml RoomAndScreenLifecycle_FSM
+title State Machine 2 (TV2): Soul-Knight Room Encounter FSM & ScreenManager Lifecycle Guards
+
+state "RoomNode Encounter FSM (Floor + RoomEncounterDirector)" as RoomFSM {
+    [*] --> Locked : DungeonGenerator creates\nNormal / Boss room\n(Perimeter: TileKind.Door)
+    [*] --> Cleared : RoomType.Start\n(Starts Cleared & Safe)
+
+    Locked --> Active : OnPlayerEnteredCell()\n[room.EnemyIds.Count > 0]\n/ Seal perimeter: Door -> LockedDoor (IsWalkable=false)\n/ Publish RoomStateChangedEvent(Active)
+
+    Locked --> Cleared : OnPlayerEnteredCell()\n[room.EnemyIds.Count == 0]\n/ Publish RoomStateChangedEvent(Cleared)
+
+    Active --> Cleared : HandleEnemyKilled()\n[last enemy defeated: EnemyIds.Count == 0]\n/ Reopen perimeter: LockedDoor -> Door (IsWalkable=true)\n/ Publish RoomStateChangedEvent(Cleared)\n/ LootRoller.RecordRoomCleared()
+
+    note right of Cleared
+      GUARD in RoomNode.Activate():
+      Cleared rooms cannot transition
+      back to Active or Locked.
+    end note
+}
+
+state "ScreenManager Lifecycle Guard (Blueprint 7.1)" as ScreenFSM {
+    [*] --> MainMenu
+    MainMenu --> LevelSelect : SwitchTo(LevelSelect)
+    MainMenu --> Playing : Continue / New Run
+    LevelSelect --> Playing : Start selected PCU
+
+    Playing --> Pause : PushOverlay(Pause)\n[PausesGameplay=true]
+    Playing --> Inventory : PushOverlay(Inventory)
+    Playing --> Shop : PushOverlay(Shop)
+
+    Pause --> Playing : PopOverlay()
+    Inventory --> Playing : PopOverlay()
+    Shop --> Playing : PopOverlay()
+
+    Playing --> Victory : RunEndedEvent(IsVictory=true)
+    Playing --> GameOver : RunEndedEvent(IsVictory=false)
+
+    Victory --> HighScore : View Leaderboard
+    Victory --> MainMenu : ResetToMainMenu()
+    GameOver --> MainMenu : ResetToMainMenu()
+    HighScore --> MainMenu : Back
+
+    note bottom of Pause
+      LIFECYCLE GUARD in ScreenManager.IsTransitionAllowed():
+      Pause -> GameOver / Victory is BLOCKED (returns false).
+      Must resume to Playing first.
+    end note
+}
+
+@enduml
