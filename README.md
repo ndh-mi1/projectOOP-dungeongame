@@ -1,5 +1,5 @@
 # Crystal Depths – Hầm Ngục Pha Lê (Roguelike Dungeon 2D)
-<!-- Cập nhật: 2026-12-08 | Đơn vị: SAMI – ĐHBK Hà Nội -->
+<!-- Cập nhật: 2026-12-14 | Đơn vị: SAMI – ĐHBK Hà Nội -->
 
 [![Course](https://img.shields.io/badge/Course-MI4090%20(K69)-blue.svg)](https://sami.hust.edu.vn/)
 [![University](https://img.shields.io/badge/University-HUST-red.svg)](https://hust.edu.vn/)
@@ -74,10 +74,10 @@ projectOOP-dungeongame/
 │   └── understanding/            # Sổ theo dõi năng lực hiểu bài (TV1 & TV2 ledgers)
 ├── StreamingAssets/Data/         # Dữ liệu ngoài JSON (levels.json 10 PCU, balancing.json)
 ├── src/                          # Mã nguồn trò chơi (Kiến trúc 3 tầng sạch)
-│   ├── Game.Core/                # Nghiệp vụ thuần C# (0 using UnityEngine, 82 tệp)
+│   ├── Game.Core/                # Nghiệp vụ thuần C# (0 using UnityEngine, 103 tệp)
 │   ├── Game.Presentation/        # Adapter mỏng, TilemapView, AudioManager, ScreenManager, UnityBridge
 │   └── Game.Infrastructure/      # Đọc ghi file JSON nguyên tử (FileSaveStorage, JsonSaveSerializer)
-├── tests/                        # Suite kiểm thử tự động NUnit EditMode (243/243 PASS)
+├── tests/                        # Suite kiểm thử tự động NUnit EditMode (287/287 PASS: 253 Core + 34 Presentation)
 │   ├── Game.Core.Tests/          # Unit Tests, Integration Tests, Regression Tests & TV1/TV2 Test Doubles
 │   └── Game.Presentation.Tests/  # ScreenManager, TilemapView, AudioManager, FileSaveStorage & Bootstrap Tests
 ├── tools/                        # Bộ script PowerShell kiểm toán tự động
@@ -100,7 +100,10 @@ projectOOP-dungeongame/
 - **`WASD` / Phím mũi tên:** Di chuyển nhân vật Hiệp sĩ (4 hướng, va chạm Swept AABB).
 - **`Space` / Click chuột trái:** Tấn công cận chiến bằng vũ khí đang trang bị (`WeaponDecorator` hỗ trợ Lửa/Băng).
 - **`Left Shift`:** Lướt nhanh (Dash có i-frames).
-- **`E`:** Nhặt vật phẩm / vàng rơi trên sàn (tự động nhặt khi bước qua).
+- **`1–4`:** Thi triển 4 phép nguyên tố (Lửa / Băng / Sấm sét / Độc).
+- **`C`:** Đỡ đòn (Guard) / Phản đòn đúng nhịp (Parry).
+- **`H`:** Dùng nhanh bình hồi máu (`HealthPotion`).
+- **`E`:** Tương tác (Mở rương / Cầu nguyện bệ pha lê / Nhặt vật phẩm).
 - **`I`:** Mở/Đóng **Túi đồ & Trang bị** (uống bình máu/mana, mặc vũ khí/giáp, đọc cuộn phép).
 - **`B`:** Mở/Đóng **Cửa hàng Hầm Ngục** (mua vật phẩm từ `ShopSystem` bằng vàng).
 - **`Esc` / `P`:** Mở **Tạm dừng** (Lưu game JSON `slot1`, Tiếp tục, Về Menu chính).

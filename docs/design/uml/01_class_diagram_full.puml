@@ -98,6 +98,7 @@ package "Game.Core.Entities & State & AI & Combat (TV1)" #FFF8F4 {
         +Heal(amount : int) : void
         +Move(dx : float, dy : float, dt : float) : void
         #OnKilled() : void
+        #IncreaseMaxHealth(bonusAmount : int, restoreToFull : bool) : void
     }
 
     class RoguePlayer {
@@ -105,9 +106,12 @@ package "Game.Core.Entities & State & AI & Combat (TV1)" #FFF8F4 {
         +MaxMana : int
         +Level : int
         +Experience : int
+        +BonusAttackDamage : int
+        +LevelDamageMultiplier : float
         +ConsumeMana(amount : int) : bool
         +RestoreMana(amount : int) : void
         +GainExperience(amount : int) : void
+        +RestoreProgression(level : int, experience : int) : void
     }
 
     class Enemy {
