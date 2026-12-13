@@ -103,15 +103,69 @@ namespace Game.Core.Tests.Entities
             player.TakeDamage(new DamageInfo(40));
             player.ConsumeMana(20);
 
-            // Act: Nhận 150 EXP -> Lên Level 2, thừa 50 EXP, hồi đầy máu và mana
+            // Act: Nhận 150 EXP -> Lên Level 2, thừa 50 EXP, tăng +10 MaxHP, +5 MaxMP, hồi đầy & tăng sát thương
             player.GainExperience(150);
 
             // Assert
             Assert.That(player.Level, Is.EqualTo(2));
             Assert.That(player.Experience, Is.EqualTo(50));
             Assert.That(player.ExperienceToNextLevel, Is.EqualTo(200)); // Level 2 * 100
-            Assert.That(player.CurrentHealth, Is.EqualTo(100)); // Hồi phục máu khi LevelUp
-            Assert.That(player.CurrentMana, Is.EqualTo(50));    // Hồi phục mana khi LevelUp
+            Assert.That(player.MaxHealth, Is.EqualTo(110));
+            Assert.That(player.CurrentHealth, Is.EqualTo(110));
+            Assert.That(player.MaxMana, Is.EqualTo(55));
+            Assert.That(player.CurrentMana, Is.EqualTo(55));
+            Assert.That(player.BonusAttackDamage, Is.EqualTo(2));
+            Assert.That(player.LevelDamageMultiplier, Is.EqualTo(1.08f).Within(0.0001f));
+        }
+
+        [Test]
+        public void GainExperience_LargeBurst_JumpsMultipleLevelsAndScalesStatsCumulatively()
+        {
+            // Arrange: LV.1->LV.2 cần 100 XP, LV.2->LV.3 cần 200 XP (tổng 300 XP)
+            var player = new RoguePlayer("Mage", 0, 0, 90, 5.0f, 60);
+
+            // Act: Nhận 350 XP -> Nhảy thẳng lên LV.3, dư 50 XP
+            player.GainExperience(350);
+
+            // Assert
+            Assert.That(player.Level, Is.EqualTo(3));
+            Assert.That(player.Experience, Is.EqualTo(50));
+            Assert.That(player.ExperienceToNextLevel, Is.EqualTo(300));
+            Assert.That(player.MaxHealth, Is.EqualTo(110));
+            Assert.That(player.CurrentHealth, Is.EqualTo(110));
+            Assert.That(player.MaxMana, Is.EqualTo(70));
+            Assert.That(player.CurrentMana, Is.EqualTo(70));
+            Assert.That(player.BonusAttackDamage, Is.EqualTo(4));
+            Assert.That(player.LevelDamageMultiplier, Is.EqualTo(1.16f).Within(0.0001f));
+        }
+
+        [Test]
+        public void RestoreProgression_ValidValues_RestoresLevelExperienceAndBonusesWithoutDoubleScaling()
+        {
+            // Arrange: Khởi tạo nhân vật đã có MaxHP/MaxMP sau khi lưu ở LV.4
+            var player = new RoguePlayer("Knight", 0, 0, 130, 5.0f, 65);
+
+            // Act
+            player.RestoreProgression(level: 4, experience: 120);
+
+            // Assert
+            Assert.That(player.Level, Is.EqualTo(4));
+            Assert.That(player.Experience, Is.EqualTo(120));
+            Assert.That(player.MaxHealth, Is.EqualTo(130));
+            Assert.That(player.MaxMana, Is.EqualTo(65));
+            Assert.That(player.BonusAttackDamage, Is.EqualTo(6));
+            Assert.That(player.LevelDamageMultiplier, Is.EqualTo(1.24f).Within(0.0001f));
+        }
+
+        [Test]
+        public void RestoreProgression_InvalidLevelOrExperience_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            var player = new RoguePlayer("Knight", 0, 0, 100, 5.0f, 50);
+
+            // Act & Assert
+            Assert.Throws<ArgumentOutOfRangeException>(() => player.RestoreProgression(level: 0, experience: 0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => player.RestoreProgression(level: 2, experience: -1));
         }
     }
 }

@@ -1333,14 +1333,19 @@ namespace Game.Presentation.UnityBridge
                     _enemyEffects.TryGetValue(enemy.Id, out StatusEffectManager effects);
                     bool wasFrozen = effects != null && effects.HasEffect(StatusEffectType.Freeze);
 
+                    int levelBonus = _player.BonusAttackDamage;
                     int dealt;
                     if (wasFrozen && (weapon.IsBlunt || isFinisher) && _reactionResolver != null)
                     {
-                        dealt = _reactionResolver.TryResolveShatter(enemy, effects, weapon.BaseDamage, isBluntImpact: true);
+                        dealt = _reactionResolver.TryResolveShatter(enemy, effects, weapon.BaseDamage + levelBonus, isBluntImpact: true);
                     }
                     else
                     {
                         dealt = _weaponExecutor.Strike(weapon, enemy, targetArmor: 0, targetEffects: effects);
+                        if (levelBonus > 0 && !enemy.IsDead)
+                        {
+                            dealt += _combatResolver.ExecuteAttack(enemy, new DamageInfo(levelBonus, weapon.DamageType, false), 0, false, null);
+                        }
                     }
 
                     if (dealt > 0)
@@ -2543,13 +2548,19 @@ namespace Game.Presentation.UnityBridge
             return Vector2.down;
         }
 
+        private float GetEffectiveSpellMultiplier()
+        {
+            float levelMult = _player != null ? _player.LevelDamageMultiplier : 1.0f;
+            return _boonSpellMultiplier * levelMult;
+        }
+
         private void TryCastFireball()
         {
             if (_fireCooldown > 0.0f || _player == null || !_player.ConsumeMana(12)) return;
             _fireCooldown = 0.65f;
             _castAnimTimer = 0.26f;
             Vector2 aim = GetAimDirection();
-            int dmg = Mathf.RoundToInt(22 * _boonSpellMultiplier);
+            int dmg = Mathf.RoundToInt(22 * GetEffectiveSpellMultiplier());
             _actionSystem?.SpawnProjectile(true, DamageType.Fire, dmg, _player.PositionX, _player.PositionY + 0.2f, aim.x, aim.y, speed: 11.5f, sizePx: 16.0f);
             if (_boonElementalStorm)
             {
@@ -2567,7 +2578,7 @@ namespace Game.Presentation.UnityBridge
             _iceCooldown = 0.75f;
             _castAnimTimer = 0.26f;
             Vector2 aim = GetAimDirection();
-            int dmg = Mathf.RoundToInt(16 * _boonSpellMultiplier);
+            int dmg = Mathf.RoundToInt(16 * GetEffectiveSpellMultiplier());
             _actionSystem?.SpawnProjectile(true, DamageType.Ice, dmg, _player.PositionX, _player.PositionY + 0.2f, aim.x, aim.y, speed: 13.0f, sizePx: 15.0f);
             if (_boonElementalStorm)
             {
@@ -2585,7 +2596,7 @@ namespace Game.Presentation.UnityBridge
             _lightningCooldown = 1.10f;
             _castAnimTimer = 0.26f;
             Vector2 aim = GetAimDirection();
-            int dmg = Mathf.RoundToInt(24 * _boonSpellMultiplier);
+            int dmg = Mathf.RoundToInt(24 * GetEffectiveSpellMultiplier());
             _actionSystem?.SpawnProjectile(true, DamageType.Lightning, dmg, _player.PositionX, _player.PositionY + 0.2f, aim.x, aim.y, speed: 16.5f, sizePx: 14.0f);
             PlaySfx(_sfxLightningCast, 0.78f);
         }
@@ -2597,7 +2608,7 @@ namespace Game.Presentation.UnityBridge
             _castAnimTimer = 0.26f;
             Vector2 aim = GetAimDirection();
             float baseAngle = Mathf.Atan2(aim.y, aim.x);
-            int dmg = Mathf.RoundToInt(12 * _boonSpellMultiplier);
+            int dmg = Mathf.RoundToInt(12 * GetEffectiveSpellMultiplier());
             float[] offsets = { -0.26f, 0.0f, 0.26f };
             for (int i = 0; i < offsets.Length; i++)
             {
@@ -3150,15 +3161,15 @@ namespace Game.Presentation.UnityBridge
 
             if (_player.Level > prevLevel)
             {
-                // Level-Up celebration: full HP/MP already restored by RoguePlayer.LevelUp(), plus +8% spell power per level!
-                _boonSpellMultiplier += 0.08f * (_player.Level - prevLevel);
+                // Presentation-only celebration: Core RoguePlayer.LevelUp() already applied +10 MaxHP, +5 MaxMP, +2 Attack, +8% Spell & full restore.
+                int gainedLevels = _player.Level - prevLevel;
                 SpawnTransientVfx(_fxElementalBurstSprite, _player.PositionX, _player.PositionY + 0.2f, 0.45f, 1.55f, false);
                 _feelFeedback?.SpawnTelegraphPulse(_player.PositionX, _player.PositionY, new Color(1.0f, 0.85f, 0.28f, 1.0f), sizePx: 76.0f, duration: 0.50f);
                 PlaySfx(_sfxDoorOpen, 0.88f);
                 ShowCenterBanner(
-                    $"✦ THĂNG CẤP LV.{_player.Level}!",
-                    "Hồi đầy 100% HP & MP  ·  +8% Sức mạnh phép & chiến đấu!",
-                    2.4f);
+                    $"THĂNG CẤP LV.{_player.Level}!",
+                    $"+{10 * gainedLevels} MaxHP  ·  +{5 * gainedLevels} MaxMP  ·  +{2 * gainedLevels} Sát thương  ·  +{8 * gainedLevels}% Phép  ·  Hồi đầy!",
+                    2.6f);
             }
         }
 

@@ -14,7 +14,7 @@ namespace Game.Core.Entities
         private const float DefaultMinSpeed = 0.0f;
         private const float DiagonalTolerance = 1.0f;
 
-        private readonly Health _health;
+        private Health _health;
 
         public string Name { get; }
         public float BaseSpeed { get; protected set; }
@@ -122,6 +122,24 @@ namespace Game.Core.Entities
             }
 
             _health.Heal(amount);
+        }
+
+        /// <summary>
+        /// Tăng giới hạn máu tối đa cho thực thể (ví dụ khi thăng cấp), giữ nguyên bất biến Value Object Health.
+        /// </summary>
+        protected void IncreaseMaxHealth(int bonusAmount, bool restoreToFull = false)
+        {
+            if (bonusAmount <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(bonusAmount), "Lượng máu tối đa tăng thêm phải lớn hơn 0.");
+            }
+
+            int newMax = _health.Max + bonusAmount;
+            int newCurrent = restoreToFull
+                ? newMax
+                : Math.Min(newMax, _health.Current + bonusAmount);
+
+            _health = new Health(newMax, newCurrent);
         }
 
         /// <summary>
