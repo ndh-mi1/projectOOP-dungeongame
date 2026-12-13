@@ -222,5 +222,35 @@ namespace Game.Core.Tests.Storage
             custom.BgmVolume = 1.5f;
             Assert.Throws<InvalidConfigDataException>(() => loader.Save(custom));
         }
+
+        [Test]
+        public void RestorePlayer_LeveledUpPlayer_PreservesLevelMaxStatsAndDamageBonuses()
+        {
+            // Arrange: Player levels up to LV.3 (+20 MaxHP, +10 MaxMP, 50 leftover XP)
+            var player = new RoguePlayer("Huy", 4f, 6f, maxHealth: 100, baseSpeed: 5f, maxMana: 50);
+            player.GainExperience(350);
+            player.TakeDamage(new DamageInfo(15));
+            player.ConsumeMana(10);
+
+            var floor = new DungeonGenerator(new Random(99)).Generate(2, 40, 40, 3);
+            GameSaveData snapshot = SaveManager.CaptureSnapshot(
+                player, new EquipmentSlots(), new Inventory(6), floor, dungeonSeed: 99);
+
+            // Act
+            var saveManager = new SaveManager(_storage, _serializer);
+            saveManager.Save("slot_lvl", snapshot);
+            GameSaveData loaded = saveManager.Load("slot_lvl");
+            RoguePlayer restored = SaveManager.RestorePlayer(loaded.Player);
+
+            // Assert
+            Assert.AreEqual(3, restored.Level);
+            Assert.AreEqual(50, restored.Experience);
+            Assert.AreEqual(120, restored.MaxHealth);
+            Assert.AreEqual(105, restored.CurrentHealth);
+            Assert.AreEqual(60, restored.MaxMana);
+            Assert.AreEqual(50, restored.CurrentMana);
+            Assert.AreEqual(4, restored.BonusAttackDamage);
+            Assert.AreEqual(1.16f, restored.LevelDamageMultiplier, 0.0001f);
+        }
     }
 }

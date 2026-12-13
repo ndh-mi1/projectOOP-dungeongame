@@ -133,6 +133,12 @@ namespace Game.Presentation.UnityBridge
         private Texture2D _iconSword;
         private Texture2D _iconShield;
         private Texture2D _iconBoonCrystal;
+        private Texture2D _uiTitleCrest;
+        private Texture2D _uiIconBossSkull;
+        private Texture2D _uiIconLock;
+        private Texture2D _uiIconGuideBook;
+        private Texture2D _uiIconTrophy;
+        private Texture2D _uiIconLevelUp;
         private Texture2D _iconFireball;
         private Texture2D _iconFrostLance;
         private Texture2D _iconLightningOrb;
@@ -296,10 +302,19 @@ namespace Game.Presentation.UnityBridge
                 $"MP  {hud.PlayerCurrentMana} / {hud.PlayerMaxMana}",
                 segments: 4);
 
-            // XP Progress Bar
+            // XP Progress Bar with bespoke PixelLab Level-Up icon
             float xpRatio = vm.PlayerExperienceToNext > 0 ? (float)vm.PlayerExperience / vm.PlayerExperienceToNext : 0.0f;
+            float xpBarX = barX;
+            float xpBarW = barW;
+            if (_uiIconLevelUp != null)
+            {
+                GUI.DrawTexture(new Rect(barX, card.y + 59, 16, 16), _uiIconLevelUp, ScaleMode.ScaleToFit);
+                xpBarX = barX + 20;
+                xpBarW = barW - 20;
+            }
+
             _skin.DrawCrystalBar(
-                new Rect(barX, card.y + 60, barW, 14),
+                new Rect(xpBarX, card.y + 60, xpBarW, 14),
                 xpRatio,
                 xpRatio,
                 new Color(0.76f, 0.58f, 0.14f, 1.0f),
@@ -387,29 +402,48 @@ namespace Game.Presentation.UnityBridge
                     _skin.SubtitleStyle,
                     PixelUiSkin.ColorGoldAccent);
 
-                // Gate Unlock / Room Lockdown Counter Pill
+                // Gate Unlock / Room Lockdown Counter Pill (with PixelLab Lock Icon)
                 Rect gatePill = new Rect((Screen.width - ribW) * 0.5f, 50, ribW, 24);
                 GUI.Box(gatePill, string.Empty, _skin.InsetStyle);
                 if (vm.IsRoomLocked)
                 {
                     _skin.DrawBorderRect(gatePill, PixelUiSkin.ColorCrimsonHi, 1.5f);
+                    if (_uiIconLock != null)
+                    {
+                        GUI.DrawTexture(new Rect(gatePill.x + 8, gatePill.y + 3, 18, 18), _uiIconLock, ScaleMode.ScaleToFit);
+                    }
+
                     _skin.DrawShadowedLabel(
-                        gatePill,
-                        $"🔒 PHÒNG ĐANG KHÓA  ·  DIỆT CÒN {vm.LockedRoomEnemiesLeft} QUÁI",
+                        new Rect(gatePill.x + 24, gatePill.y, gatePill.width - 28, gatePill.height),
+                        $"PHÒNG ĐANG KHÓA  ·  DIỆT CÒN {vm.LockedRoomEnemiesLeft} QUÁI",
                         _skin.SmallCenteredStyle,
                         PixelUiSkin.ColorCrimsonHi);
                 }
                 else if (vm.ExitUnlocked)
                 {
                     _skin.DrawBorderRect(gatePill, PixelUiSkin.ColorUpgrade, 1.5f);
-                    _skin.DrawShadowedLabel(gatePill, "✦ CỔNG TẦNG SAU ĐÃ MỞ! TÌM CẦU THANG", _skin.SmallCenteredStyle, PixelUiSkin.ColorUpgrade);
+                    if (_iconBoonCrystal != null)
+                    {
+                        GUI.DrawTexture(new Rect(gatePill.x + 8, gatePill.y + 3, 18, 18), _iconBoonCrystal, ScaleMode.ScaleToFit);
+                    }
+
+                    _skin.DrawShadowedLabel(
+                        new Rect(gatePill.x + 24, gatePill.y, gatePill.width - 28, gatePill.height),
+                        "CỔNG TẦNG SAU ĐÃ MỞ! TÌM CẦU THANG",
+                        _skin.SmallCenteredStyle,
+                        PixelUiSkin.ColorUpgrade);
                 }
                 else
                 {
                     _skin.DrawBorderRect(gatePill, PixelUiSkin.ColorGoldAccent, 1.0f);
+                    if (_uiIconLock != null)
+                    {
+                        GUI.DrawTexture(new Rect(gatePill.x + 8, gatePill.y + 3, 18, 18), _uiIconLock, ScaleMode.ScaleToFit);
+                    }
+
                     _skin.DrawShadowedLabel(
-                        gatePill,
-                        $"⚔ Quái còn lại: {vm.AliveEnemyCount}/{Math.Max(vm.AliveEnemyCount, vm.TotalFloorEnemies)}  ·  Diệt hết để mở cổng",
+                        new Rect(gatePill.x + 24, gatePill.y, gatePill.width - 28, gatePill.height),
+                        $"Quái còn lại: {vm.AliveEnemyCount}/{Math.Max(vm.AliveEnemyCount, vm.TotalFloorEnemies)}  ·  Diệt hết để mở cổng",
                         _skin.SmallCenteredStyle,
                         PixelUiSkin.ColorGoldAccent);
                 }
@@ -478,9 +512,16 @@ namespace Game.Presentation.UnityBridge
             }
 
             int phase = Math.Max(1, vm.ActiveBossPhase);
-            string phasePips = phase >= 3 ? "♦ ♦ ♦  CUỒNG NỘ" : (phase == 2 ? "♦ ♦ ◇  PHA 2" : "♦ ◇ ◇  PHA 1");
+            string phasePips = phase >= 3 ? "PHA 3 · CUỒNG NỘ" : (phase == 2 ? "PHA 2 · TĂNG TỐC" : "PHA 1");
+            float titleOffsetX = bx;
+            if (_uiIconBossSkull != null)
+            {
+                GUI.DrawTexture(new Rect(bx, 14, 26, 26), _uiIconBossSkull, ScaleMode.ScaleToFit);
+                titleOffsetX = bx + 32;
+            }
+
             _skin.DrawShadowedLabel(
-                new Rect(bx, 16, bw * 0.65f, 24),
+                new Rect(titleOffsetX, 16, bw * 0.62f, 24),
                 $"BOSS · {vm.ActiveBossName.ToUpperInvariant()}",
                 _skin.LabelStyle,
                 PixelUiSkin.ColorGoldAccent);
@@ -601,24 +642,29 @@ namespace Game.Presentation.UnityBridge
 
         private void DrawMainMenu(DungeonUiViewModel vm)
         {
-            // Left-aligned heroic panel so main_menu_bg.png shines on the right
-            float panelW = Mathf.Min(416.0f, Screen.width - 48.0f);
-            float panelH = 498.0f;
+            // Left-aligned heroic panel crowned by bespoke PixelLab Title Crest (equal 32px edges)
+            float panelW = Mathf.Min(420.0f, Screen.width - 48.0f);
+            float panelH = 548.0f;
             float panelX = Screen.width >= 960 ? 56.0f : (Screen.width - panelW) * 0.5f;
             float panelY = (Screen.height - panelH) * 0.5f;
             Rect box = new Rect(panelX, panelY, panelW, panelH);
 
             GUI.Box(box, string.Empty, _skin.PanelStyle);
 
-            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 18, box.width, 46), "CRYSTAL DEPTHS", _skin.TitleStyle, PixelUiSkin.ColorCyanAccent);
-            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 62, box.width, 26), "HẦM NGỤC PHA LÊ  ·  ROGUELIKE 2D", _skin.SubtitleStyle, PixelUiSkin.ColorGoldAccent);
-            _skin.DrawDivider(box.x + 28, box.y + 96, box.width - 56, PixelUiSkin.ColorCyanAccent);
+            if (_uiTitleCrest != null)
+            {
+                GUI.DrawTexture(new Rect(box.x + ((box.width - 136.0f) * 0.5f), box.y + 14, 136.0f, 68.0f), _uiTitleCrest, ScaleMode.ScaleToFit);
+            }
 
-            float y = box.y + 112;
-            float btnW = box.width - 68;
-            float btnX = box.x + 34;
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 82, box.width, 40), "CRYSTAL DEPTHS", _skin.TitleStyle, PixelUiSkin.ColorCyanAccent);
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 120, box.width, 24), "HẦM NGỤC PHA LÊ  ·  ROGUELIKE 2D", _skin.SubtitleStyle, PixelUiSkin.ColorGoldAccent);
+            _skin.DrawDivider(box.x + 32, box.y + 150, box.width - 64, PixelUiSkin.ColorCyanAccent);
 
-            if (GUI.Button(new Rect(btnX, y, btnW, 44), "⚔  CHƠI MỚI (CHỌN NHÂN VẬT)", _skin.PrimaryButtonStyle))
+            float y = box.y + 166;
+            float btnW = box.width - 64;
+            float btnX = box.x + 32;
+
+            if (_skin.DrawIconButton(new Rect(btnX, y, btnW, 44), _iconSword, "CHƠI MỚI (CHỌN NHÂN VẬT)", _skin.PrimaryButtonStyle))
             {
                 _isGuideOpen = false;
                 _isHeroSelectOpen = true;
@@ -627,8 +673,8 @@ namespace Game.Presentation.UnityBridge
             y += 54;
             bool canContinue = vm.MainMenuScreen != null && vm.MainMenuScreen.CanContinue;
             GUI.enabled = canContinue;
-            string continueLabel = canContinue ? "▶  CHƠI TIẾP (CONTINUE)" : "CHƠI TIẾP (CHƯA CÓ FILE LƯU)";
-            if (GUI.Button(new Rect(btnX, y, btnW, 40), continueLabel, _skin.ButtonStyle))
+            string continueLabel = canContinue ? "CHƠI TIẾP (TIẾP TỤC FILE LƯU)" : "CHƠI TIẾP (CHƯA CÓ FILE LƯU)";
+            if (_skin.DrawIconButton(new Rect(btnX, y, btnW, 40), _uiIconLevelUp, continueLabel, _skin.ButtonStyle))
             {
                 _isGuideOpen = false;
                 vm.OnContinueGame?.Invoke();
@@ -636,35 +682,35 @@ namespace Game.Presentation.UnityBridge
 
             GUI.enabled = true;
             y += 50;
-            if (GUI.Button(new Rect(btnX, y, btnW, 40), "CHỌN TẦNG & CHẾ ĐỘ", _skin.ButtonStyle))
+            if (_skin.DrawIconButton(new Rect(btnX, y, btnW, 40), _iconBoonCrystal, "CHỌN TẦNG & CHẾ ĐỘ", _skin.ButtonStyle))
             {
                 _isGuideOpen = false;
                 vm.OnOpenLevelSelect?.Invoke();
             }
 
             y += 50;
-            if (GUI.Button(new Rect(btnX, y, btnW, 40), "📖  HƯỚNG DẪN CHƠI CHI TIẾT", _skin.ButtonStyle))
+            if (_skin.DrawIconButton(new Rect(btnX, y, btnW, 40), _uiIconGuideBook, "HƯỚNG DẪN CHƠI CHI TIẾT", _skin.ButtonStyle))
             {
                 _isGuideOpen = true;
                 _guideTabIndex = 0;
             }
 
             y += 50;
-            if (GUI.Button(new Rect(btnX, y, btnW, 40), "BẢNG XẾP HẠNG (TOP SCORES)", _skin.ButtonStyle))
+            if (_skin.DrawIconButton(new Rect(btnX, y, btnW, 40), _uiIconTrophy, "BẢNG XẾP HẠNG (TOP SCORES)", _skin.ButtonStyle))
             {
                 _isGuideOpen = false;
                 vm.OnOpenHighScores?.Invoke();
             }
 
             y += 52;
-            if (GUI.Button(new Rect(btnX, y, btnW, 38), "THOÁT TRÒ CHƠI", _skin.DangerButtonStyle))
+            if (_skin.DrawIconButton(new Rect(btnX, y, btnW, 38), null, "THOÁT TRÒ CHƠI", _skin.DangerButtonStyle))
             {
                 vm.OnQuitGame?.Invoke();
             }
 
             _skin.DrawShadowedLabel(
                 new Rect(box.x + 16, box.yMax - 30, box.width - 32, 22),
-                "MI4090 OOP · Unity 6 URP 2D · Diệt hết quái để mở cổng!",
+                "MI4090 OOP · Unity 6 URP 2D · 3 Nhân vật · 3 Boss · 5 Phản ứng",
                 _skin.SmallCenteredStyle,
                 PixelUiSkin.ColorMutedText);
         }
@@ -943,9 +989,10 @@ namespace Game.Presentation.UnityBridge
             for (int i = 0; i < heroes.Length; i++)
             {
                 var h = heroes[i];
-                Rect card = new Rect(startX + (cardW + gap) * i, y, cardW, 278.0f);
-                GUI.Box(card, string.Empty, _skin.InsetStyle);
-                _skin.DrawBorderRect(card, h.Accent, 1.5f);
+                Rect baseCard = new Rect(startX + (cardW + gap) * i, y, cardW, 278.0f);
+                Rect card = _skin.GetHoverLiftedCardRect(baseCard, out bool isHov);
+                GUI.Box(card, string.Empty, isHov ? _skin.ActiveSlotStyle : _skin.InsetStyle);
+                _skin.DrawBorderRect(card, isHov ? PixelUiSkin.ColorGoldAccent : h.Accent, isHov ? 2.0f : 1.5f);
 
                 Rect well = new Rect(card.x + (cardW - 84) * 0.5f, card.y + 12, 84, 84);
                 GUI.Box(well, string.Empty, _skin.HudCardStyle);
@@ -998,6 +1045,11 @@ namespace Game.Presentation.UnityBridge
         {
             Rect box = CenteredRect(780, 520);
             GUI.Box(box, string.Empty, _skin.PanelStyle);
+
+            if (_uiIconGuideBook != null)
+            {
+                GUI.DrawTexture(new Rect(box.x + 28, box.y + 14, 30, 30), _uiIconGuideBook, ScaleMode.ScaleToFit);
+            }
 
             _skin.DrawShadowedLabel(new Rect(box.x, box.y + 14, box.width, 36), "HƯỚNG DẪN CHƠI CHI TIẾT — CRYSTAL DEPTHS", _skin.HeaderStyle, PixelUiSkin.ColorCyanAccent);
             _skin.DrawDivider(box.x + 26, box.y + 54, box.width - 52, PixelUiSkin.ColorGoldAccent);
@@ -1227,6 +1279,11 @@ namespace Game.Presentation.UnityBridge
             Rect box = CenteredRect(620, 450);
             GUI.Box(box, string.Empty, _skin.PanelStyle);
 
+            if (_uiIconTrophy != null)
+            {
+                GUI.DrawTexture(new Rect(box.x + 28, box.y + 16, 32, 32), _uiIconTrophy, ScaleMode.ScaleToFit);
+            }
+
             _skin.DrawShadowedLabel(new Rect(box.x, box.y + 16, box.width, 38), "BẢNG XẾP HẠNG (TOP SCORES)", _skin.HeaderStyle, PixelUiSkin.ColorGoldAccent);
             _skin.DrawDivider(box.x + 28, box.y + 58, box.width - 56, PixelUiSkin.ColorGoldAccent);
 
@@ -1345,10 +1402,11 @@ namespace Game.Presentation.UnityBridge
 
             for (int i = 0; i < count; i++)
             {
-                Rect card = new Rect(startX + (cardW + gap) * i, y, cardW, 252.0f);
-                GUI.Box(card, string.Empty, _skin.InsetStyle);
+                Rect baseCard = new Rect(startX + (cardW + gap) * i, y, cardW, 252.0f);
+                Rect card = _skin.GetHoverLiftedCardRect(baseCard, out bool isHov);
+                GUI.Box(card, string.Empty, isHov ? _skin.ActiveSlotStyle : _skin.InsetStyle);
                 Color acc = accents[i % accents.Length];
-                _skin.DrawBorderRect(card, acc, 1.5f);
+                _skin.DrawBorderRect(card, isHov ? PixelUiSkin.ColorGoldAccent : acc, isHov ? 2.0f : 1.5f);
 
                 // Top color ribbon
                 Color prev = GUI.color;
@@ -1554,6 +1612,12 @@ namespace Game.Presentation.UnityBridge
             _iconSword = LoadCrispIcon("Art/Loot/loot_crystal_sword");
             _iconShield = LoadCrispIcon("Art/Loot/loot_crystal_shield");
             _iconBoonCrystal = LoadCrispIcon("Art/UI/ui_boon_crystal");
+            _uiTitleCrest = LoadCrispIcon("Art/UI/ui_title_crest");
+            _uiIconBossSkull = LoadCrispIcon("Art/UI/ui_icon_boss_skull");
+            _uiIconLock = LoadCrispIcon("Art/UI/ui_icon_lock");
+            _uiIconGuideBook = LoadCrispIcon("Art/UI/ui_icon_guide_book");
+            _uiIconTrophy = LoadCrispIcon("Art/UI/ui_icon_trophy");
+            _uiIconLevelUp = LoadCrispIcon("Art/UI/ui_icon_levelup");
             _iconFireball = LoadCrispIcon("Art/Vfx/fx_fireball");
             _iconFrostLance = LoadCrispIcon("Art/Vfx/fx_frost_lance");
             _iconLightningOrb = LoadCrispIcon("Art/Vfx/fx_lightning_orb");

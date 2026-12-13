@@ -11,6 +11,10 @@ namespace Game.Core.Entities
         private const int DefaultInitialLevel = 1;
         private const int DefaultInitialExperience = 0;
         private const int BaseExperiencePerLevel = 100;
+        private const int MaxHealthGainPerLevel = 10;
+        private const int MaxManaGainPerLevel = 5;
+        private const int BonusAttackPerLevel = 2;
+        private const float DamageMultiplierStepPerLevel = 0.08f;
         private const int MinResourceValue = 0;
 
         public int CurrentMana { get; private set; }
@@ -19,6 +23,16 @@ namespace Game.Core.Entities
         public int Experience { get; private set; }
 
         public int ExperienceToNextLevel => Level * BaseExperiencePerLevel;
+
+        /// <summary>
+        /// Sát thương cộng thêm cho đòn đánh vũ khí dựa trên cấp độ hiện tại (+2 mỗi cấp từ LV.2).
+        /// </summary>
+        public int BonusAttackDamage => (Level - DefaultInitialLevel) * BonusAttackPerLevel;
+
+        /// <summary>
+        /// Hệ số khuếch đại sức mạnh phép thuật và kỹ năng theo cấp độ (+8% mỗi cấp từ LV.2).
+        /// </summary>
+        public float LevelDamageMultiplier => 1.0f + ((Level - DefaultInitialLevel) * DamageMultiplierStepPerLevel);
 
         public RoguePlayer(
             Guid id,
@@ -120,12 +134,33 @@ namespace Game.Core.Entities
             base.Update(deltaTime);
         }
 
+        /// <summary>
+        /// Khôi phục chính xác cấp độ và điểm kinh nghiệm khi tải dữ liệu lưu (Save/Load)
+        /// mà không cộng dồn lại MaxHP/MaxMP đã được lưu sẵn trong bản ghi.
+        /// </summary>
+        public void RestoreProgression(int level, int experience)
+        {
+            if (level < DefaultInitialLevel)
+            {
+                throw new ArgumentOutOfRangeException(nameof(level), "Cấp độ phải từ 1 trở lên.");
+            }
+
+            if (experience < MinResourceValue)
+            {
+                throw new ArgumentOutOfRangeException(nameof(experience), "Điểm kinh nghiệm không được âm.");
+            }
+
+            Level = level;
+            Experience = experience;
+        }
+
         private void LevelUp()
         {
             Level++;
-            // Khôi phục tài nguyên khi thăng cấp
+            // Tăng trần sinh lực & năng lượng, đồng thời hồi đầy 100% tài nguyên khi thăng cấp
+            IncreaseMaxHealth(MaxHealthGainPerLevel, restoreToFull: true);
+            MaxMana += MaxManaGainPerLevel;
             CurrentMana = MaxMana;
-            Heal(MaxHealth);
         }
     }
 }

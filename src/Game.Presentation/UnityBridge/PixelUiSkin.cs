@@ -299,6 +299,34 @@ namespace Game.Presentation.UnityBridge
             GUI.color = prev;
         }
 
+        /// <summary>
+        /// Renders a tactile pixel-art button with a quiet 2px hover lift micro-interaction
+        /// and an optional full-colour bespoke PixelLab icon (replacing Unicode emoji).
+        /// </summary>
+        public bool DrawIconButton(Rect rect, Texture2D icon, string label, GUIStyle style)
+        {
+            bool hovered = GUI.enabled && rect.Contains(Event.current.mousePosition);
+            Rect drawRect = hovered ? new Rect(rect.x, rect.y - 2.0f, rect.width, rect.height) : rect;
+            bool clicked = GUI.Button(drawRect, icon != null ? string.Empty : label, style);
+
+            if (icon != null)
+            {
+                float iconSize = Math.Min(24.0f, drawRect.height - 12.0f);
+                Rect iconRect = new Rect(drawRect.x + 14.0f, drawRect.y + ((drawRect.height - iconSize) * 0.5f), iconSize, iconSize);
+                GUI.DrawTexture(iconRect, icon, ScaleMode.ScaleToFit);
+                Rect textRect = new Rect(drawRect.x + 44.0f, drawRect.y, drawRect.width - 56.0f, drawRect.height);
+                DrawShadowedLabel(textRect, label, LabelStyle, hovered ? ColorGoldAccent : Color.white);
+            }
+
+            return clicked;
+        }
+
+        public Rect GetHoverLiftedCardRect(Rect card, out bool isHovered)
+        {
+            isHovered = card.Contains(Event.current.mousePosition);
+            return isHovered ? new Rect(card.x, card.y - 3.0f, card.width, card.height) : card;
+        }
+
         public void DrawCroppedStripFrame(Rect dest, Texture2D stripSheet, int frameIndex = 0)
         {
             if (stripSheet == null || stripSheet.height <= 0)

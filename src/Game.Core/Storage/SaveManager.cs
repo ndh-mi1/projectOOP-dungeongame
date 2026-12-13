@@ -205,10 +205,7 @@ namespace Game.Core.Storage
                 player.ConsumeMana(manaMissing);
             }
 
-            if (data.Experience > 0)
-            {
-                player.GainExperience(data.Experience);
-            }
+            player.RestoreProgression(data.Level, data.Experience);
 
             return player;
         }
