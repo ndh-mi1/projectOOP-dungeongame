@@ -182,5 +182,38 @@ namespace Game.Core.Tests.Physics
             Assert.Throws<ArgumentOutOfRangeException>(() => new AABB2D(0, 0, 0.0f, 1.0f));
             Assert.Throws<ArgumentOutOfRangeException>(() => new AABB2D(0, 0, 1.0f, -0.5f));
         }
+
+        [Test]
+        public void ResolveTileMovement_AlreadySlightlyOverlappingThinWall_BlocksForwardDashInsteadOfTunneling()
+        {
+            // Arrange: Hộp 0.70x0.70 bị chồng mép 0.025 vào tường rào 1 ô tại (3, 0), rồi lướt mạnh sang phải
+            var tileQuery = new FakeTileQuery();
+            tileQuery.Block(3, 0);
+            var box = new AABB2D(2.325f, 0.15f, 0.70f, 0.70f); // MaxX = 3.025 > 3.0
+
+            // Act
+            MovementResult result = CollisionDetector.ResolveTileMovement(box, 2.5f, 0.0f, tileQuery);
+
+            // Assert: Phải bị chặn đứng tại t = 0, tuyệt đối không xuyên qua ô tường (3, 0) sang x > 4.0
+            Assert.That(result.FirstHit.HasHit, Is.True);
+            Assert.That(result.FirstHit.HitTime, Is.EqualTo(0.0f).Within(0.0001f));
+            Assert.That(result.FinalX, Is.LessThanOrEqualTo(2.326f));
+        }
+
+        [Test]
+        public void ResolveTileMovement_AlreadySlightlyOverlappingThinWall_AllowsMovingAwayFromWall()
+        {
+            // Arrange: Cùng hộp đang chạm/chồng mép vào tường (3, 0), nhưng di chuyển ngược lại sang trái
+            var tileQuery = new FakeTileQuery();
+            tileQuery.Block(3, 0);
+            var box = new AABB2D(2.325f, 0.15f, 0.70f, 0.70f);
+
+            // Act
+            MovementResult result = CollisionDetector.ResolveTileMovement(box, -1.0f, 0.0f, tileQuery);
+
+            // Assert: Được phép bước lùi thoát ra khỏi mép tường bình thường
+            Assert.That(result.FirstHit.HasHit, Is.False);
+            Assert.That(result.FinalX, Is.EqualTo(1.325f).Within(0.001f));
+        }
     }
 }
