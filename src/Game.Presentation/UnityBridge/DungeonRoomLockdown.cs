@@ -122,6 +122,45 @@ namespace Game.Presentation.UnityBridge
             return _awakeEnemyIds.Contains(enemyId);
         }
 
+        /// <summary>
+        /// Hard-clamps the player inside the currently locked combat room's walkable interior
+        /// so high-speed dashes or knockback can never phase past the 1-tile lockdown barriers.
+        /// </summary>
+        public void ClampPlayerInsideLockedRoom(RoguePlayer player, float halfCollider = 0.35f)
+        {
+            if (_disposed || player == null || player.IsDead)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _encounters.Count; i++)
+            {
+                RoomEncounter enc = _encounters[i];
+                if (!enc.IsLocked)
+                {
+                    continue;
+                }
+
+                RoomNode rm = enc.Room;
+                float minX = rm.X + halfCollider + 0.01f;
+                float maxX = rm.X + rm.Width - halfCollider - 0.01f;
+                float minY = rm.Y + halfCollider + 0.01f;
+                float maxY = rm.Y + rm.Height - halfCollider - 0.01f;
+
+                if (minX > maxX) { minX = maxX = rm.X + (rm.Width * 0.5f); }
+                if (minY > maxY) { minY = maxY = rm.Y + (rm.Height * 0.5f); }
+
+                float clampedX = Mathf.Clamp(player.PositionX, minX, maxX);
+                float clampedY = Mathf.Clamp(player.PositionY, minY, maxY);
+                if (Mathf.Abs(clampedX - player.PositionX) > 0.0001f || Mathf.Abs(clampedY - player.PositionY) > 0.0001f)
+                {
+                    player.SetPosition(clampedX, clampedY);
+                }
+
+                return;
+            }
+        }
+
         public List<GridPos> GetUnvisitedCombatRoomCenters()
         {
             var result = new List<GridPos>();

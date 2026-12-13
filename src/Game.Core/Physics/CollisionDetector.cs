@@ -164,7 +164,9 @@ namespace Game.Core.Physics
                     }
 
                     AABB2D tileBox = AABB2D.ForTile(tx, ty);
-                    CollisionHit hit = SweptAABB(box, velX, velY, tileBox);
+                    CollisionHit hit = IsStrictlyOverlapping(box, tileBox)
+                        ? ResolveOverlapBlock(box, velX, velY, tileBox)
+                        : SweptAABB(box, velX, velY, tileBox);
 
                     if (hit.HasHit && (!earliest.HasHit || hit.HitTime < earliest.HitTime))
                     {
@@ -174,6 +176,42 @@ namespace Game.Core.Physics
             }
 
             return earliest;
+        }
+
+        private static bool IsStrictlyOverlapping(AABB2D a, AABB2D b)
+        {
+            return a.MinX < b.MaxX && a.MaxX > b.MinX && a.MinY < b.MaxY && a.MaxY > b.MinY;
+        }
+
+        private static CollisionHit ResolveOverlapBlock(AABB2D box, float velX, float velY, AABB2D tileBox)
+        {
+            float overlapX = Math.Min(box.MaxX, tileBox.MaxX) - Math.Max(box.MinX, tileBox.MinX);
+            float overlapY = Math.Min(box.MaxY, tileBox.MaxY) - Math.Max(box.MinY, tileBox.MinY);
+
+            float boxCenterX = (box.MinX + box.MaxX) * 0.5f;
+            float boxCenterY = (box.MinY + box.MaxY) * 0.5f;
+            float tileCenterX = (tileBox.MinX + tileBox.MaxX) * 0.5f;
+            float tileCenterY = (tileBox.MinY + tileBox.MaxY) * 0.5f;
+
+            float normalX = 0.0f;
+            float normalY = 0.0f;
+            if (overlapX <= overlapY)
+            {
+                normalX = boxCenterX < tileCenterX ? -1.0f : 1.0f;
+            }
+            else
+            {
+                normalY = boxCenterY < tileCenterY ? -1.0f : 1.0f;
+            }
+
+            // Chặn ngay tại t = 0 nếu vận tốc đang đẩy sâu thêm vào tường; vẫn cho phép thoát ra hướng ngược lại
+            float dot = (velX * normalX) + (velY * normalY);
+            if (dot < ZeroVelocityTolerance)
+            {
+                return new CollisionHit(true, ZeroVelocityTolerance, normalX, normalY);
+            }
+
+            return CollisionHit.None;
         }
 
         private static void ComputeAxisEntryExit(

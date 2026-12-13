@@ -412,7 +412,6 @@ namespace Game.Presentation.UnityBridge
                 _dashDirX = dashVec.x;
                 _dashDirY = dashVec.y;
                 _dashActiveTimer = 0.24f;
-                _session.InputAdapter.QueueDash();
                 _dashAnimTimer = 0.24f;
                 _dashCooldown = _boonWindStep ? 0.95f : 1.80f;
                 _afterimageSpawnTimer = 0.0f;
@@ -456,17 +455,21 @@ namespace Game.Presentation.UnityBridge
                     float dashDt = Math.Min(Time.deltaTime, _dashActiveTimer);
                     _dashActiveTimer = Math.Max(0.0f, _dashActiveTimer - Time.deltaTime);
                     const float dashSpeedTilesPerSec = 13.5f;
-                    var pBox = Game.Core.Physics.AABB2D.FromCenter(_player.PositionX, _player.PositionY, 0.65f, 0.65f);
+                    const float playerColliderSize = 0.70f;
+                    const float halfPlayerCollider = playerColliderSize * 0.5f;
+                    var pBox = Game.Core.Physics.AABB2D.FromCenter(_player.PositionX, _player.PositionY, playerColliderSize, playerColliderSize);
                     var resolvedDash = Game.Core.Physics.CollisionDetector.ResolveTileMovement(
                         pBox,
                         _dashDirX * dashSpeedTilesPerSec * dashDt,
                         _dashDirY * dashSpeedTilesPerSec * dashDt,
                         _activeFloor);
-                    _player.SetPosition(resolvedDash.FinalX + 0.325f, resolvedDash.FinalY + 0.325f);
+                    _player.SetPosition(resolvedDash.FinalX + halfPlayerCollider, resolvedDash.FinalY + halfPlayerCollider);
+                    _roomLockdown?.ClampPlayerInsideLockedRoom(_player, halfPlayerCollider);
                 }
 
                 _session.TickFrame(Time.deltaTime);
                 _roomLockdown?.Tick(Time.deltaTime, _player, HandleWakeEnemy, HandleRoomLocked, HandleRoomCleared);
+                _roomLockdown?.ClampPlayerInsideLockedRoom(_player, 0.35f);
                 _floorReactionListener?.Tick(Time.deltaTime);
                 _playerEffects?.TickAll(Time.deltaTime);
                 TickEnemyStatusEffects(Time.deltaTime);
