@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Game.Core.AI;
 using Game.Core.Combat;
 using Game.Core.Entities;
+using Game.Core.Events;
 using Game.Core.Items;
 using Game.Core.Loop;
 using Game.Core.Storage;
@@ -565,6 +566,8 @@ namespace Game.Presentation.UnityBridge
                 BoonVampireSoul = _boonVampireSoul,
                 BoonElementalStorm = _boonElementalStorm,
                 BoonWindStep = _boonWindStep,
+                PlayerExperience = _player != null ? _player.Experience : 0,
+                PlayerExperienceToNext = _player != null ? _player.ExperienceToNextLevel : 100,
                 SelectedHeroKey = _selectedHeroKey,
                 OnStartWithHero = HandleStartWithHero,
                 IsMuted = _isMuted,
@@ -823,6 +826,7 @@ namespace Game.Presentation.UnityBridge
             _enemyMeleeCooldowns.Clear();
             _allFloorEnemies.Clear();
             _session.EventBus.Subscribe<LootSpawnedEvent>(HandleLootSpawned);
+            _session.EventBus.Subscribe<EnemyKilledEvent>(HandleEnemyKilledForProgression);
 
             PlaceInteractiveHazards();
 
@@ -908,7 +912,7 @@ namespace Game.Presentation.UnityBridge
                         else if (roll == 3 && mimicsSpawned < 1) { ai = new AmbushAI(); enemyType = "mimic_gold"; mimicsSpawned++; }
                         else { ai = new SlamAI(); enemyType = "golem"; }
                     }
-                    (int roleHp, float roleSpeed) = ResolveEnemyRoleStats(enemyType, _floorNumber);
+                    (int roleHp, float roleSpeed, int roleXp) = ResolveEnemyRoleStats(enemyType, _floorNumber);
                     var enemy = new Enemy(
                         Guid.NewGuid(),
                         enemyType,
@@ -917,7 +921,7 @@ namespace Game.Presentation.UnityBridge
                         c.Y + 0.5f,
                         maxHealth: roleHp,
                         baseSpeed: roleSpeed,
-                        experienceReward: 25,
+                        experienceReward: roleXp,
                         initialAI: ai,
                         eventBus: _session.EventBus);
 
@@ -936,8 +940,8 @@ namespace Game.Presentation.UnityBridge
                     ? "Tù Trưởng Orc"
                     : (_floorNumber == 2 ? "Cự Nhân Dung Nham" : "Hắc Kỵ Sĩ Pha Lê");
                 string bossType = _floorNumber <= 1
-                    ? "OrcBoss"
-                    : (_floorNumber == 2 ? "MagmaBoss" : "CrystalBoss");
+                    ? "orc_chieftain"
+                    : (_floorNumber == 2 ? "golem_magma" : "dark_knight_boss");
                 int bossHp = _floorNumber <= 1 ? 155 : (_floorNumber == 2 ? 210 : 265);
                 float bossSpeed = _floorNumber <= 1 ? 2.7f : (_floorNumber == 2 ? 2.4f : 2.9f);
                 _activeBoss = new BossEnemy(
@@ -1085,7 +1089,7 @@ namespace Game.Presentation.UnityBridge
                 _inventory,
                 _activeFloor,
                 _dungeonSeed,
-                _session.Loop.Enemies,
+                _allFloorEnemies,
                 _session.Loop.ElapsedPlayTime,
                 _crystalShardsCollected,
                 _session.Loop.EnemiesKilled,
@@ -2292,6 +2296,7 @@ namespace Game.Presentation.UnityBridge
             if (_session != null)
             {
                 _session.EventBus.Unsubscribe<LootSpawnedEvent>(HandleLootSpawned);
+                _session.EventBus.Unsubscribe<EnemyKilledEvent>(HandleEnemyKilledForProgression);
             }
 
             _lootDirector?.Dispose();
@@ -2939,7 +2944,7 @@ namespace Game.Presentation.UnityBridge
                 if (isBoss)
                 {
                     int phase = _activeBoss.CurrentPhase;
-                    if (string.Equals(e.EnemyType, "OrcBoss", StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(e.EnemyType, "orc_chieftain", StringComparison.OrdinalIgnoreCase))
                     {
                         // Floor 1 Boss: Orc Chieftain — 3-shot Axe Fan (P1) / 8-shot Radial Shockwave (P2+)
                         int count = phase >= 2 ? 8 : 3;
@@ -2953,7 +2958,7 @@ namespace Game.Presentation.UnityBridge
 
                         PlaySfx(_sfxHeavyImpact, 0.72f);
                     }
-                    else if (string.Equals(e.EnemyType, "MagmaBoss", StringComparison.OrdinalIgnoreCase))
+                    else if (string.Equals(e.EnemyType, "golem_magma", StringComparison.OrdinalIgnoreCase))
                     {
                         // Floor 2 Boss: Magma Golem Colossus — 4-way Cross (P1) / 8-way Rotating Fire Spiral (P2+)
                         int count = phase >= 2 ? 8 : 4;
@@ -3136,14 +3141,35 @@ namespace Game.Presentation.UnityBridge
             return Math.Max(1, Mathf.RoundToInt(rawDamage * (isKnight ? 0.30f : 0.40f)));
         }
 
-        private static (int Hp, float Speed) ResolveEnemyRoleStats(string enemyType, int floorNumber)
+        private void HandleEnemyKilledForProgression(EnemyKilledEvent evt)
+        {
+            if (evt == null || _player == null || _player.IsDead) return;
+            int prevLevel = _player.Level;
+            int xpGain = Math.Max(10, evt.ExperienceReward);
+            _player.GainExperience(xpGain);
+
+            if (_player.Level > prevLevel)
+            {
+                // Level-Up celebration: full HP/MP already restored by RoguePlayer.LevelUp(), plus +8% spell power per level!
+                _boonSpellMultiplier += 0.08f * (_player.Level - prevLevel);
+                SpawnTransientVfx(_fxElementalBurstSprite, _player.PositionX, _player.PositionY + 0.2f, 0.45f, 1.55f, false);
+                _feelFeedback?.SpawnTelegraphPulse(_player.PositionX, _player.PositionY, new Color(1.0f, 0.85f, 0.28f, 1.0f), sizePx: 76.0f, duration: 0.50f);
+                PlaySfx(_sfxDoorOpen, 0.88f);
+                ShowCenterBanner(
+                    $"✦ THĂNG CẤP LV.{_player.Level}!",
+                    "Hồi đầy 100% HP & MP  ·  +8% Sức mạnh phép & chiến đấu!",
+                    2.4f);
+            }
+        }
+
+        private static (int Hp, float Speed, int Xp) ResolveEnemyRoleStats(string enemyType, int floorNumber)
         {
             // Glass-cannon ranged threats: low HP, must be prioritized first!
             if (string.Equals(enemyType, "mage_frost", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(enemyType, "skeleton", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(enemyType, "scorpion_red", StringComparison.OrdinalIgnoreCase))
             {
-                return (34 + (floorNumber * 8), 2.80f);
+                return (34 + (floorNumber * 8), 2.80f, 30);
             }
 
             // Fast melee skirmishers: nimble swarm pressure
@@ -3151,18 +3177,18 @@ namespace Game.Presentation.UnityBridge
                 string.Equals(enemyType, "goblin", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(enemyType, "scorpion", StringComparison.OrdinalIgnoreCase))
             {
-                return (38 + (floorNumber * 9), 3.15f);
+                return (38 + (floorNumber * 9), 3.15f, 25);
             }
 
             // Heavy bruisers / tanks: high HP, slower stride, reward Shatter x2.5 & kiting
             if (string.Equals(enemyType, "golem", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(enemyType, "golem_magma", StringComparison.OrdinalIgnoreCase))
             {
-                return (82 + (floorNumber * 18), 1.95f);
+                return (82 + (floorNumber * 18), 1.95f, 45);
             }
 
             // Mid-heavy fighters & ambushers (Orc, Hobgoblin, Mimic)
-            return (62 + (floorNumber * 14), 2.35f);
+            return (62 + (floorNumber * 14), 2.35f, 35);
         }
 
         private void HandleReactionVisualBurst(ReactionType type, float worldX, float worldY)

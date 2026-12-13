@@ -70,6 +70,8 @@ namespace Game.Presentation.UnityBridge
         public bool BoonVampireSoul { get; set; }
         public bool BoonElementalStorm { get; set; }
         public bool BoonWindStep { get; set; }
+        public int PlayerExperience { get; set; }
+        public int PlayerExperienceToNext { get; set; } = 100;
         public string SelectedHeroKey { get; set; } = "knight";
         public Action<string> OnStartWithHero { get; set; }
         public bool IsMuted { get; set; }
@@ -256,8 +258,8 @@ namespace Game.Presentation.UnityBridge
                 DrawLowHpVignette(pulse);
             }
 
-            // 1. TOP-LEFT: Compact Hero Portrait + Vitals Card
-            Rect card = new Rect(14, 14, 378, 114);
+            // 1. TOP-LEFT: Compact Hero Portrait + Vitals Card (HP, MP, XP + Stats)
+            Rect card = new Rect(14, 14, 378, 128);
             GUI.Box(card, string.Empty, _skin.HudCardStyle);
 
             Rect portraitBox = new Rect(card.x + 10, card.y + 12, 56, 56);
@@ -276,7 +278,7 @@ namespace Game.Presentation.UnityBridge
             float barX = card.x + 76;
             float barW = card.width - 88;
             _skin.DrawCrystalBar(
-                new Rect(barX, card.y + 13, barW, 24),
+                new Rect(barX, card.y + 12, barW, 22),
                 targetHpRatio,
                 _hpTrailRatio,
                 PixelUiSkin.ColorCrimson,
@@ -286,7 +288,7 @@ namespace Game.Presentation.UnityBridge
 
             float mpRatio = hud.PlayerMaxMana > 0 ? (float)hud.PlayerCurrentMana / hud.PlayerMaxMana : 0.0f;
             _skin.DrawCrystalBar(
-                new Rect(barX, card.y + 42, barW, 20),
+                new Rect(barX, card.y + 38, barW, 18),
                 mpRatio,
                 mpRatio,
                 PixelUiSkin.ColorMana,
@@ -294,8 +296,19 @@ namespace Game.Presentation.UnityBridge
                 $"MP  {hud.PlayerCurrentMana} / {hud.PlayerMaxMana}",
                 segments: 4);
 
-            // Compact bottom row: 3 Crystal Pips + Gold + Level + Armor + Kills
-            float rowY = card.y + 76;
+            // XP Progress Bar
+            float xpRatio = vm.PlayerExperienceToNext > 0 ? (float)vm.PlayerExperience / vm.PlayerExperienceToNext : 0.0f;
+            _skin.DrawCrystalBar(
+                new Rect(barX, card.y + 60, barW, 14),
+                xpRatio,
+                xpRatio,
+                new Color(0.76f, 0.58f, 0.14f, 1.0f),
+                PixelUiSkin.ColorGoldAccent,
+                $"LV.{hud.PlayerLevel} · XP {vm.PlayerExperience}/{vm.PlayerExperienceToNext}",
+                segments: 0);
+
+            // Compact bottom row: 3 Crystal Pips + Gold + Armor + Kills
+            float rowY = card.y + 88;
             for (int c = 0; c < 3; c++)
             {
                 Rect pip = new Rect(card.x + 12 + (c * 20), rowY + 2, 18, 22);
