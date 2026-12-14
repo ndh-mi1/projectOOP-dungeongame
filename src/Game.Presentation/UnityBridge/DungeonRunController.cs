@@ -137,6 +137,10 @@ namespace Game.Presentation.UnityBridge
         private WeaponAttackExecutor _weaponExecutor;
         private BossEnemy _activeBoss;
         private int _activeBiomeIndex;
+        private string _activeGameMode = "Story";
+        private int _activeMaxBspDepth = 3;
+        private int _targetVictoryFloor = 3;
+        private float _exitStepGraceTimer;
         private int _crystalShardsCollected;
         private bool _runInitialized;
         private string _selectedHeroKey = "knight";
@@ -748,7 +752,7 @@ namespace Game.Presentation.UnityBridge
             _activeBiomeIndex = (_floorNumber - 1) % BiomeTilesets.Length;
             LoadBiomeWangTiles(BiomeTilesets[_activeBiomeIndex]);
 
-            var config = new DungeonRunConfiguration(_floorNumber, _mapWidth, _mapHeight, 3, _dungeonSeed, _playerEntityKey);
+            var config = new DungeonRunConfiguration(_floorNumber, _mapWidth, _mapHeight, _activeMaxBspDepth, _dungeonSeed, _playerEntityKey);
             var generator = new DungeonGenerator(new System.Random(config.DungeonSeed));
             _activeFloor = generator.Generate(config.FloorNumber, config.MapWidth, config.MapHeight, config.MaxBspDepth);
             WidenCorridorsToTwoTiles();
@@ -821,6 +825,7 @@ namespace Game.Presentation.UnityBridge
             _dashActiveTimer = 0.0f;
             _exitUnlocked = false;
             _exitLockToastCooldown = 0.0f;
+            _exitStepGraceTimer = 0.0f;
             _exitSealObject = null;
             _exitHaloObject = null;
             _altarUsedThisFloor = false;
@@ -857,21 +862,16 @@ namespace Game.Presentation.UnityBridge
             IReadOnlyList<RoomNode> rooms = _activeFloor.Rooms;
             int spawned = 0;
 
-            int maxRegularEnemies = _floorNumber <= 1 ? 7 : (_floorNumber == 2 ? 8 : 7);
+            bool isBossRush = string.Equals(_activeGameMode, "BossRush", StringComparison.OrdinalIgnoreCase);
+            int maxRegularEnemies = isBossRush ? 2 : (_floorNumber <= 1 ? 7 : (_floorNumber == 2 ? 8 : 7));
             int mimicsSpawned = 0;
-            RoomNode bossRoom = null;
+            RoomNode bossRoom = FindBossRoom(rooms);
 
             for (int i = 0; i < rooms.Count && spawned < maxRegularEnemies; i++)
             {
                 RoomNode room = rooms[i];
-                if (room.Type == RoomType.Start)
+                if (room.Type == RoomType.Start || room == bossRoom)
                 {
-                    continue;
-                }
-
-                if (room.Type == RoomType.Boss || i == rooms.Count - 1)
-                {
-                    bossRoom = room;
                     continue;
                 }
 
@@ -945,7 +945,7 @@ namespace Game.Presentation.UnityBridge
                 string bossType = _floorNumber <= 1
                     ? "orc_chieftain"
                     : (_floorNumber == 2 ? "golem_magma" : "dark_knight_boss");
-                int bossHp = _floorNumber <= 1 ? 155 : (_floorNumber == 2 ? 210 : 265);
+                int bossHp = _floorNumber <= 1 ? 155 : (_floorNumber == 2 ? 210 : 265 + ((_floorNumber - 3) * 35));
                 float bossSpeed = _floorNumber <= 1 ? 2.7f : (_floorNumber == 2 ? 2.4f : 2.9f);
                 _activeBoss = new BossEnemy(
                     Guid.NewGuid(),
@@ -1017,6 +1017,11 @@ namespace Game.Presentation.UnityBridge
             _selectedHeroKey = string.IsNullOrWhiteSpace(heroKey) ? "knight" : heroKey;
             _heroClips = _spriteBank.Get(_selectedHeroKey) ?? _heroClips;
             _floorNumber = 1;
+            _mapWidth = 40;
+            _mapHeight = 40;
+            _activeMaxBspDepth = 3;
+            _activeGameMode = "Story";
+            _targetVictoryFloor = 3;
             _dungeonSeed++;
             InitializeNewRunState(_floorNumber, _dungeonSeed, openIntoMainMenu: false);
             string roleTitle = string.Equals(_selectedHeroKey, "mage", StringComparison.OrdinalIgnoreCase)
@@ -1038,19 +1043,29 @@ namespace Game.Presentation.UnityBridge
                 return;
             }
 
-            if (string.Equals(def.Mode, "BossRush", StringComparison.OrdinalIgnoreCase))
+            _activeGameMode = string.IsNullOrWhiteSpace(def.Mode) ? "Story" : def.Mode;
+            _activeMaxBspDepth = Math.Max(2, Math.Min(4, def.MaxBspDepth));
+
+            if (string.Equals(_activeGameMode, "BossRush", StringComparison.OrdinalIgnoreCase))
             {
                 _floorNumber = 3;
+                _targetVictoryFloor = 3;
+            }
+            else if (string.Equals(_activeGameMode, "Endless", StringComparison.OrdinalIgnoreCase))
+            {
+                _floorNumber = 1;
+                _targetVictoryFloor = int.MaxValue;
             }
             else
             {
                 _floorNumber = def.FloorNumber;
+                _targetVictoryFloor = def.FloorNumber > 3 ? 8 : 3;
             }
 
             _mapWidth = Math.Max(24, Math.Min(48, def.Width));
             _mapHeight = Math.Max(24, Math.Min(48, def.Height));
             InitializeNewRunState(_floorNumber, _dungeonSeed + levelIndex + 1, openIntoMainMenu: false);
-            if (string.Equals(def.Mode, "Story", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(_activeGameMode, "Story", StringComparison.OrdinalIgnoreCase))
             {
                 ShowToast($"Đã vào Tầng {_floorNumber}: {def.Name}");
             }
@@ -1085,6 +1100,27 @@ namespace Game.Presentation.UnityBridge
             _shop = new ShopSystem(ContentCatalogLoader.BuildShopOffers(_balancingCatalog));
             _weaponExecutor = new WeaponAttackExecutor(_combatResolver, new System.Random(save.DungeonSeed + 77));
             _player = SaveManager.RestorePlayer(save.Player);
+
+            _activeGameMode = "Story";
+            _targetVictoryFloor = save.FloorNumber > 3 ? 8 : 3;
+            _mapWidth = 40;
+            _mapHeight = 40;
+            _activeMaxBspDepth = 3;
+            if (_levelCatalog != null && _levelCatalog.Levels != null)
+            {
+                for (int i = 0; i < _levelCatalog.Levels.Count; i++)
+                {
+                    LevelDefinition lv = _levelCatalog.Levels[i];
+                    if (lv != null && lv.FloorNumber == save.FloorNumber &&
+                        string.Equals(lv.Mode, "Story", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _mapWidth = Math.Max(24, Math.Min(48, lv.Width));
+                        _mapHeight = Math.Max(24, Math.Min(48, lv.Height));
+                        _activeMaxBspDepth = Math.Max(2, Math.Min(4, lv.MaxBspDepth));
+                        break;
+                    }
+                }
+            }
 
             BuildFloorSession(save.FloorNumber, save.DungeonSeed, preservePlayerState: true);
             _player.SetPosition(save.Player.PositionX, save.Player.PositionY);
@@ -1450,6 +1486,11 @@ namespace Game.Presentation.UnityBridge
 
         private void CheckBossVictoryAndStairs()
         {
+            if (_exitStepGraceTimer > 0.0f)
+            {
+                _exitStepGraceTimer = Math.Max(0.0f, _exitStepGraceTimer - Time.deltaTime);
+            }
+
             if (_bossDeathPending)
             {
                 _bossDeathSequenceTimer -= Time.deltaTime;
@@ -1481,7 +1522,9 @@ namespace Game.Presentation.UnityBridge
                 float by = _activeBoss.PositionY;
                 _activeBoss = null;
 
-                if (_floorNumber >= 3)
+                bool isFinalVictoryBoss = !string.Equals(_activeGameMode, "Endless", StringComparison.OrdinalIgnoreCase) &&
+                    _floorNumber >= _targetVictoryFloor;
+                if (isFinalVictoryBoss)
                 {
                     _bossDeathX = bx;
                     _bossDeathY = by;
@@ -1492,7 +1535,7 @@ namespace Game.Presentation.UnityBridge
                     return;
                 }
 
-                // Floor 1 & Floor 2 Bosses: award Boss bounty & continue to stairs!
+                // Non-final Bosses: award Boss bounty & continue to stairs!
                 _wallet?.AddGold(50);
                 _session.Loop.AddGold(50);
                 SpawnTransientVfx(_fxElementalBurstSprite, bx, by + 0.25f, 0.45f, 1.8f, false);
@@ -1504,6 +1547,7 @@ namespace Game.Presentation.UnityBridge
             if (!_exitUnlocked && aliveEnemies == 0 && !_bossDeathPending)
             {
                 _exitUnlocked = true;
+                _exitStepGraceTimer = 0.85f;
                 if (_exitSealObject != null) _exitSealObject.SetActive(false);
                 if (_exitHaloObject != null) _exitHaloObject.SetActive(true);
                 PlaySfx(_sfxDoorOpen, 0.85f);
@@ -1513,7 +1557,7 @@ namespace Game.Presentation.UnityBridge
             GridPos exit = _activeFloor.ExitPosition;
             int px = (int)Math.Floor(_player.PositionX);
             int py = (int)Math.Floor(_player.PositionY);
-            if (px == exit.X && py == exit.Y && !_isBoonChoiceOpen)
+            if (px == exit.X && py == exit.Y && !_isBoonChoiceOpen && _exitStepGraceTimer <= 0.0f)
             {
                 if (!_exitUnlocked)
                 {
@@ -1792,16 +1836,35 @@ namespace Game.Presentation.UnityBridge
             }
         }
 
+        private static RoomNode FindBossRoom(IReadOnlyList<RoomNode> rooms)
+        {
+            if (rooms == null || rooms.Count == 0)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                if (rooms[i].Type == RoomType.Boss)
+                {
+                    return rooms[i];
+                }
+            }
+
+            return rooms.Count > 1 ? rooms[rooms.Count - 1] : null;
+        }
+
         private void RenderRoomLandmarksAndProps(System.Random rng)
         {
             IReadOnlyList<RoomNode> rooms = _activeFloor.Rooms;
+            RoomNode bossRoom = FindBossRoom(rooms);
             for (int i = 0; i < rooms.Count; i++)
             {
                 RoomNode room = rooms[i];
                 int northWallY = room.Y + room.Height;
                 int midX = room.X + (room.Width / 2);
                 int midY = room.Y + (room.Height / 2);
-                bool isBossRoom = room.Type == RoomType.Boss || i == rooms.Count - 1;
+                bool isBossRoom = room == bossRoom;
 
                 if (northWallY < _activeFloor.Height && !_activeFloor.IsWalkable(midX, northWallY))
                 {
@@ -2671,12 +2734,7 @@ namespace Game.Presentation.UnityBridge
 
             if (_session != null)
             {
-                int alive = 0;
-                IReadOnlyList<Enemy> list = _session.Loop.Enemies;
-                for (int i = 0; i < list.Count; i++)
-                {
-                    if (!list[i].IsDead) alive++;
-                }
+                int alive = CountAliveEnemies();
 
                 if (_previousAliveEnemies > 0 && alive == 0)
                 {
