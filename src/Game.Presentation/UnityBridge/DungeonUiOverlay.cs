@@ -150,6 +150,7 @@ namespace Game.Presentation.UnityBridge
         private bool _isGuideOpen;
         private bool _isHeroSelectOpen;
         private int _guideTabIndex;
+        private Vector2 _levelSelectScroll;
 
         private sealed class InventoryDisplayGroup
         {
@@ -717,33 +718,40 @@ namespace Game.Presentation.UnityBridge
 
         private void DrawLevelSelect(DungeonUiViewModel vm)
         {
-            Rect box = CenteredRect(640, 480);
+            Rect box = CenteredRect(680, 520);
             GUI.Box(box, string.Empty, _skin.PanelStyle);
 
-            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 16, box.width, 38), "CHỌN TẦNG & CHẾ ĐỘ CHƠI", _skin.HeaderStyle, PixelUiSkin.ColorCyanAccent);
-            _skin.DrawDivider(box.x + 28, box.y + 58, box.width - 56, PixelUiSkin.ColorGoldAccent);
+            _skin.DrawShadowedLabel(new Rect(box.x, box.y + 14, box.width, 34), "CHỌN TẦNG & CHẾ ĐỘ CHƠI", _skin.HeaderStyle, PixelUiSkin.ColorCyanAccent);
+            _skin.DrawDivider(box.x + 28, box.y + 52, box.width - 56, PixelUiSkin.ColorGoldAccent);
 
             IReadOnlyList<LevelDefinition> levels = vm.LevelSelectScreen != null
                 ? vm.LevelSelectScreen.Levels
                 : Array.Empty<LevelDefinition>();
 
-            float y = box.y + 74;
-            int maxShown = Math.Min(levels.Count, 8);
-            for (int i = 0; i < maxShown; i++)
+            Rect viewRect = new Rect(box.x + 20, box.y + 62, box.width - 40, 396);
+            Rect contentRect = new Rect(0, 0, box.width - 60, Math.Max(396, (levels.Count * 38) + 4));
+            _levelSelectScroll = GUI.BeginScrollView(viewRect, _levelSelectScroll, contentRect);
+
+            float y = 2;
+            for (int i = 0; i < levels.Count; i++)
             {
                 LevelDefinition lv = levels[i];
+                bool isStory = string.Equals(lv.Mode, "Story", StringComparison.OrdinalIgnoreCase);
+                string prefix = isStory ? $"Tầng {lv.FloorNumber}" : "Chế độ";
                 string bossTag = lv.HasBoss ? "  [★ BOSS]" : string.Empty;
-                string label = $"Tầng {lv.FloorNumber}  ·  {lv.Name}   [{lv.Biome} - {lv.Mode}]{bossTag}";
+                string label = $"{prefix}  ·  {lv.Name}   [{lv.Biome} - {lv.Mode}]{bossTag}";
                 GUIStyle st = lv.HasBoss ? _skin.PrimaryButtonStyle : _skin.ButtonStyle;
-                if (GUI.Button(new Rect(box.x + 28, y, box.width - 56, 38), label, st))
+                if (GUI.Button(new Rect(8, y, box.width - 64, 34), label, st))
                 {
                     vm.OnStartSelectedLevel?.Invoke(i);
                 }
 
-                y += 44;
+                y += 38;
             }
 
-            if (GUI.Button(new Rect(box.x + ((box.width - 220) * 0.5f), box.yMax - 52, 220, 38), "QUAY LẠI MENU", _skin.ButtonStyle))
+            GUI.EndScrollView();
+
+            if (GUI.Button(new Rect(box.x + ((box.width - 220) * 0.5f), box.yMax - 50, 220, 36), "QUAY LẠI MENU", _skin.ButtonStyle))
             {
                 vm.OnReturnToMainMenu?.Invoke();
             }

@@ -1038,11 +1038,26 @@ namespace Game.Presentation.UnityBridge
                 return;
             }
 
-            _floorNumber = def.FloorNumber;
+            if (string.Equals(def.Mode, "BossRush", StringComparison.OrdinalIgnoreCase))
+            {
+                _floorNumber = 3;
+            }
+            else
+            {
+                _floorNumber = def.FloorNumber;
+            }
+
             _mapWidth = Math.Max(24, Math.Min(48, def.Width));
             _mapHeight = Math.Max(24, Math.Min(48, def.Height));
-            InitializeNewRunState(_floorNumber, _dungeonSeed + def.FloorNumber, openIntoMainMenu: false);
-            ShowToast($"Da vao Tang {def.FloorNumber}: {def.Name}");
+            InitializeNewRunState(_floorNumber, _dungeonSeed + levelIndex + 1, openIntoMainMenu: false);
+            if (string.Equals(def.Mode, "Story", StringComparison.OrdinalIgnoreCase))
+            {
+                ShowToast($"Đã vào Tầng {_floorNumber}: {def.Name}");
+            }
+            else
+            {
+                ShowToast($"Đã vào {def.Name}!");
+            }
         }
 
         private void HandleContinueGame()
